@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PawScreen review</title>
+<style>
+  :root {
+    --bg: #121316;
+    --panel: #1a1c21;
+    --panel2: #202329;
+    --line: #2d313a;
+    --text: #e9eaee;
+    --muted: #8b919d;
+    --good: #35c759;
+    --bad: #ff453a;
+    --warn: #ffd60a;
+    --accent: #5b8cff;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.4 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  #app { display: flex; flex-direction: column; height: 100%; }
+  header {
+    display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap;
+    padding: 10px 16px; border-bottom: 1px solid var(--line); background: #0f1013;
+  }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; letter-spacing: .2px; }
+  header .run { color: var(--muted); font-size: 13px; }
+  header .counts { margin-left: auto; color: var(--muted); font-size: 12px; display: flex; gap: 12px; }
+  header .counts b { color: var(--text); font-weight: 600; }
+  main {
+    display: grid; grid-template-columns: 300px minmax(0, 1fr) 360px;
+    gap: 0; flex: 1; min-height: 0;
+  }
+  aside, section { min-height: 0; overflow-y: auto; }
+  #listPanel { border-right: 1px solid var(--line); background: #15171b; }
+  #list { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .item {
+    display: flex; align-items: center; gap: 9px; width: 100%;
+    padding: 8px 9px; border: 1px solid transparent; border-radius: 7px;
+    background: transparent; color: var(--text); text-align: left; cursor: pointer;
+    font: inherit;
+  }
+  .item:hover { background: var(--panel); }
+  .item.active { background: #232732; border-color: #3b4250; }
+  .item .main { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+  .item .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+  .item .meta { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; background: #4a4f59; }
+  .dot.good { background: var(--good); box-shadow: 0 0 7px #35c75988; }
+  .dot.bad { background: var(--bad); box-shadow: 0 0 7px #ff453a88; }
+  .dot.warn { background: var(--warn); box-shadow: 0 0 7px #ffd60a77; }
+  .dot.none { background: #414650; }
+  .staleTag {
+    font-size: 9px; color: #ffb86b; border: 1px solid #6d4a24;
+    border-radius: 4px; padding: 0 3px; margin-left: 4px;
+  }
+  #center { padding: 14px 18px 40px; }
+  .clipTitle { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .clipTitle h2 { margin: 0; font-size: 18px; }
+  .metaLine { color: var(--muted); font-size: 12px; margin-top: 3px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .metaLine code { color: #aab2c0; }
+  .block { margin-top: 16px; }
+  .block h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); margin: 0 0 7px; font-weight: 600; }
+  .videoRow { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .phone {
+    width: 270px; max-width: 100%; aspect-ratio: 9 / 16; background: #000;
+    border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+    position: relative;
+  }
+  .phone video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
+  .phone .caption {
+    position: absolute; left: 8px; bottom: 8px; z-index: 2;
+    background: #000a; color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 4px;
+  }
+  .infoBox {
+    background: #162033; border: 1px solid #2f4a78; color: #bcd2ff;
+    border-radius: 7px; padding: 8px 10px; font-size: 12px;
+  }
+  .seamWrap { flex: 1; min-width: 300px; }
+  .seamVideo {
+    width: 100%; max-height: 520px; background: #000; display: block;
+    border: 1px solid var(--line); border-radius: 8px;
+  }
+  .btnRow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+  button.small {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; padding: 4px 9px; font: inherit; font-size: 12px; cursor: pointer;
+  }
+  button.small:hover { border-color: #4c5463; }
+  button.small.active { background: #2c3550; border-color: var(--accent); color: #dfe7ff; }
+  a { color: #8fb0ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .images { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .images figure { margin: 0; }
+  .images img { width: 100%; display: block; border: 1px solid var(--line); border-radius: 8px; background: #0a0a0a; cursor: zoom-in; }
+  .images figcaption { color: var(--muted); font-size: 11px; margin-top: 4px; }
+  #hints { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 3px 14px; }
+  .hint { font-size: 11.5px; color: #9aa1ad; display: flex; gap: 6px; }
+  .hint .k { color: #777f8c; }
+  .hint .v { color: #b9c0cc; }
+  .hint.notes { grid-column: 1 / -1; }
+  .hint.notes .v { white-space: pre-wrap; }
+  #panel { border-left: 1px solid var(--line); background: #15171b; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+  .panelTitle { display: flex; align-items: center; justify-content: space-between; }
+  .panelTitle h2 { margin: 0; font-size: 14px; }
+  .reviewer { color: var(--muted); font-size: 12px; }
+  .verdictButtons { display: grid; grid-template-columns: 1fr; gap: 7px; }
+  .verdict {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--panel2); color: var(--text); font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .verdict:hover { border-color: #4c5463; }
+  .verdict.good.active { background: #16351f; border-color: var(--good); color: #d7ffe0; }
+  .verdict.bad.active { background: #3a1716; border-color: var(--bad); color: #ffdedb; }
+  .verdict.warn.active { background: #3a3310; border-color: var(--warn); color: #fff6cc; }
+  .verdict kbd { color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-size: 11px; }
+  .verdict.active kbd { color: inherit; border-color: currentColor; }
+  .sectionTitle { font-size: 11px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); margin-bottom: 7px; font-weight: 600; }
+  .defects { display: grid; grid-template-columns: 1fr; gap: 5px; }
+  .defect { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #c9ced8; cursor: pointer; }
+  .defect input { accent-color: var(--accent); width: 15px; height: 15px; }
+  .fieldRow { display: flex; align-items: center; gap: 8px; }
+  .fieldRow label { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  input[type="number"], textarea {
+    width: 100%; background: #101216; color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; padding: 7px 8px; font: inherit;
+  }
+  textarea { min-height: 76px; resize: vertical; }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  .saveState { font-size: 11.5px; color: var(--muted); min-height: 16px; }
+  .saveState.error { color: var(--bad); }
+  .navRow { display: flex; gap: 8px; margin-top: auto; }
+  .navRow button {
+    flex: 1; padding: 9px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--panel2); color: var(--text); font: inherit; cursor: pointer;
+  }
+  .navRow button:hover { border-color: #4c5463; }
+  .staleBox {
+    background: #241f16; border: 1px solid #6d4a24; color: #e8c89a;
+    border-radius: 7px; padding: 8px 10px; font-size: 12px;
+  }
+  .staleBox code { color: #f0b56d; }
+  .empty { color: var(--muted); padding: 30px; text-align: center; }
+  .errorBox { background: #3a1716; border: 1px solid var(--bad); color: #ffdedb; border-radius: 7px; padding: 10px; }
+  .sev { color: #9aa1ad; font-size: 11px; }
+  @media (max-width: 1150px) {
+    main { grid-template-columns: 240px minmax(0, 1fr) 320px; }
+  }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; overflow-y: auto; }
+    aside, section { overflow: visible; }
+    #listPanel { border-right: 0; border-bottom: 1px solid var(--line); }
+    #panel { border-left: 0; border-top: 1px solid var(--line); }
+    .images { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>PawScreen review</h1>
+    <span class="run" id="runName">загрузка…</span>
+    <span class="counts" id="counts"></span>
+  </header>
+  <main>
+    <aside id="listPanel"><div id="list"></div></aside>
+    <section id="center"><div class="empty">загрузка…</div></section>
+    <aside id="panel"></aside>
+  </main>
+</div>
+<script>
+const METRIC_LABELS = {
+  wrap_dog: "шов (хвост → начало), собака",
+  wrap_head: "шов, голова",
+  wrap_tail: "шов, хвост",
+  ratio_dog: "шов / медиана, собака",
+  ratio_head: "шов / медиана, голова",
+  ratio_tail: "шов / медиана, хвост",
+  median_dog: "медиана кадр-кадр, собака",
+  median_head: "медиана кадр-кадр, голова",
+  median_tail: "медиана кадр-кадр, хвост",
+  bg_jump: "скачок фона",
+  first_vs_base: "f1 к базе",
+  last_vs_base: "f121 к базе",
+  colour_drift: "дрейф цвета",
+  head_jump: "скачок головы",
+  identity_drift: "дрейф идентичности",
+  tag_blank: "жетон пустой",
+  object_type: "предмет",
+  object_entry: "появление предмета",
+  object_exit: "исчезновение предмета",
+  object_plausible: "предмет правдоподобен",
+  strict_pass: "strict pass",
+  base_match: "совпадение с базой",
+  verdict: "вердикт метрик (подсказка)",
+  notes: "заметки",
+  frames: "кадров",
+  dur_s: "длительность, с",
+  cost_est_usd: "оценка $",
+  maxDogErased: "стёрто собаки, макс",
+  maxMatteErased: "стёрто маски, макс",
+  maxNearPlate: "у плато, макс",
+  decMaxDogErased: "стёрто собаки (H.264), макс",
+  decMaxMatteErased: "стёрто маски (H.264), макс",
+  decMaxDogErasedTile3: "стёрто собаки (плитка 3), макс",
+  loopWrap: "loop wrap",
+  startMae: "MAE старт",
+  endMae: "MAE конец",
+  patchDev: "отклонение патча",
+  roomMean: "среднее комнаты",
+  roomMax: "макс комнаты",
+  lockRoomMean: "среднее комнаты (lock)",
+  lockPatchDev: "патч (lock)",
+  poseStart: "поза старт",
+  poseEnd: "поза конец",
+  phases: "фазы",
+  dog_median: "медиана кадр-кадр, dog-box",
+  dog_max: "макс кадр-кадр, dog-box",
+  jerk_count: "рывков",
+  jerk: "рывки",
+  jerk_more: "ещё рывки",
+  seam_dog: "замыкание, dog-box",
+  seam_full: "замыкание, полный кадр",
+  seam_bg: "замыкание, фон",
+  seam_in_dog: "вход перехода, dog-box",
+  seam_in_full: "вход перехода, полный кадр",
+  seam_in_bg: "вход перехода, фон",
+  seam_out_dog: "выход перехода, dog-box",
+  seam_out_full: "выход перехода, полный кадр",
+  seam_out_bg: "выход перехода, фон",
+  transition: "переход",
+  bases: "базы",
+  kind: "тип",
+  source: "источник",
+};
+const STRING_KEYS = new Set(["verdict", "notes", "object_type", "object_entry", "object_exit", "identity_drift", "strict_pass", "base_match", "tag_blank", "object_plausible", "poseStart", "poseEnd", "phases"]);
+const VERDICT_CLASS = { "годен": "good", "брак": "bad", "с оговоркой": "warn" };
+
+const el = (id) => document.getElementById(id);
+let state = null;
+let current = null;
+let draft = null;
+let dirty = false;
+let saveTimer = null;
+let saveToken = 0;
+let saving = false;
+let savedLabel = "";
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function fmtNum(value) {
+  if (typeof value !== "number" || !Number.isFinite(value)) return String(value ?? "");
+  if (Math.abs(value) >= 1000) return String(Math.round(value));
+  if (Number.isInteger(value)) return String(value);
+  if (Math.abs(value) < 1) return String(Math.round(value * 1000) / 1000);
+  return String(Math.round(value * 100) / 100);
+}
+
+function statusOf(clip) {
+  const verdict = clip.currentVerdict && clip.currentVerdict.verdict;
+  if (verdict === "годен") return "good";
+  if (verdict === "брак") return "bad";
+  if (verdict === "с оговоркой") return "warn";
+  return "none";
+}
+
+function shortSha(sha) {
+  return sha ? sha.slice(0, 10) : "";
+}
+
+function counts() {
+  let good = 0, bad = 0, warn = 0, none = 0, stale = 0;
+  for (const clip of state.clips) {
+    const status = statusOf(clip);
+    if (status === "good") good += 1;
+    else if (status === "bad") bad += 1;
+    else if (status === "warn") warn += 1;
+    else none += 1;
+    if (!clip.currentVerdict && clip.staleCount) stale += 1;
+  }
+  return { good, bad, warn, none, stale, total: state.clips.length };
+}
+
+function renderCounts() {
+  const c = counts();
+  el("counts").innerHTML =
+    `<span>не смотрел <b>${c.none}</b></span>` +
+    `<span style="color:var(--good)">годен <b style="color:var(--good)">${c.good}</b></span>` +
+    `<span style="color:var(--bad)">брак <b style="color:var(--bad)">${c.bad}</b></span>` +
+    `<span style="color:var(--warn)">оговорка <b style="color:var(--warn)">${c.warn}</b></span>` +
+    (c.stale ? `<span style="color:#ffb86b">старых <b style="color:#ffb86b">${c.stale}</b></span>` : "");
+}
+
+function renderList() {
+  const list = el("list");
+  const scrollTop = list.scrollTop;
+  list.innerHTML = "";
+  state.clips.forEach((clip, index) => {
+    const button = document.createElement("button");
+    button.className = "item" + (current && current.id === clip.id ? " active" : "");
+    button.dataset.id = clip.id;
+    const verdict = clip.currentVerdict && clip.currentVerdict.verdict;
+    const staleLabel = !verdict && clip.staleVerdict ? "prev: " + (clip.staleVerdict.verdict || "—") : null;
+    const meta = [clip.kind, clip.raw ? "raw" : "bookend", verdict || staleLabel || "не смотрел", clip.severity ? "sev " + fmtNum(clip.severity) : null]
+      .filter(Boolean).join(" · ");
+    const staleTag = !clip.currentVerdict && clip.staleCount ? `<span class="staleTag">prev</span>` : "";
+    button.innerHTML =
+      `<span class="dot ${statusOf(clip)}"></span>` +
+      `<span class="main"><span class="name">${esc(clip.id)}${staleTag}</span>` +
+      `<span class="meta">${esc(meta)}</span></span>` +
+      `<span class="sev">${index + 1}</span>`;
+    button.addEventListener("click", () => selectClip(clip.id));
+    list.appendChild(button);
+  });
+  list.scrollTop = scrollTop;
+}
+
+function metricRows(clip) {
+  const metrics = clip.metrics || {};
+  const rows = [];
+  const seen = new Set();
+  for (const [key, value] of Object.entries(metrics)) {
+    if (value === null || value === undefined || value === "") continue;
+    if (STRING_KEYS.has(key)) continue;
+    if (typeof value !== "number") continue;
+    rows.push({ key, label: METRIC_LABELS[key] || key, value: fmtNum(value) });
+    seen.add(key);
+  }
+  for (const hint of clip.hints || []) {
+    if (hint.key === "notes") continue;
+    if (seen.has(hint.key)) continue;
+    rows.push({ key: hint.key, label: METRIC_LABELS[hint.key] || hint.key, value: hint.value });
+  }
+  const notes = (clip.hints || []).find((hint) => hint.key === "notes");
+  return { rows, notes: notes ? notes.value : "" };
+}
+
+function renderCenter(clip) {
+  const center = el("center");
+  const { rows, notes } = metricRows(clip);
+  const media = (name) => `/media/${encodeURIComponent(name)}`;
+  const isTransition = clip.kind === "transition";
+  const mediaFor = (item) => item.kind === "transition" ? item.transitionPhone : item.loopPhone;
+  const fullFor = (item) => item.kind === "transition" ? item.transition : item.loop;
+  const counterpart = clip.counterpart;
+  const canCompare = Boolean(counterpart && mediaFor(clip) && mediaFor(counterpart));
+  const bookend = clip.raw ? counterpart : clip;
+  const rawClip = clip.raw ? clip : counterpart;
+  const kindLabel = clip.subkind ? `${clip.kind} / ${clip.subkind}` : clip.kind;
+  const src = "хвост клипа → начало клипа (замыкание лупа)";
+
+  const compareBlock = canCompare ? `
+    <div class="block">
+      <h3>Сравнение: bookend / raw</h3>
+      <div class="videoRow">
+        <div class="phone">
+          <video id="cmpBook" src="${media(mediaFor(bookend))}" controls muted playsinline loop preload="metadata"></video>
+          <div class="caption">bookend</div>
+        </div>
+        <div class="phone">
+          <video id="cmpRaw" src="${media(mediaFor(rawClip))}" controls muted playsinline loop preload="metadata"></video>
+          <div class="caption">raw</div>
+        </div>
+      </div>
+      <div class="btnRow">
+        <button type="button" class="small" id="cmpPlay">▷ оба с начала</button>
+        <button type="button" class="small" id="cmpSlow">0.25×</button>
+        <span class="sev">${isTransition ? "переход (не луп)" : "луп ×3"} · телефонный размер 360×640</span>
+      </div>
+      <div class="metaLine" style="margin-top:8px">
+        полный размер:
+        <a href="${media(fullFor(bookend))}" target="_blank" rel="noopener">bookend</a> ·
+        <a href="${media(fullFor(rawClip))}" target="_blank" rel="noopener">raw</a>
+      </div>
+    </div>
+  ` : "";
+
+  const mainBlock = canCompare ? "" : (isTransition ? `
+    <div class="block">
+      <h3>Переход (не луп)</h3>
+      <div class="videoRow">
+        <div class="phone">
+          <video id="transVideo" src="${media(clip.transitionPhone)}" controls muted playsinline loop preload="metadata"></video>
+          <div class="caption">переход</div>
+        </div>
+        <div class="seamWrap">
+          <div class="metaLine"><code>${esc(clip.transitionLabel || "")}</code></div>
+          <div class="btnRow">
+            <button type="button" class="small" id="trans025x">0.25×</button>
+            <span class="sev">хвост предыдущего → переход → начало следующего</span>
+          </div>
+          <div class="metaLine" style="margin-top:8px">
+            полный размер: <a href="${media(clip.transition)}" target="_blank" rel="noopener">${esc(clip.transition)}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  ` : `
+    <div class="block">
+      <h3>Луп ×3</h3>
+      <div class="videoRow">
+        <div class="phone"><video id="loopPhone" src="${media(clip.loopPhone)}" controls muted playsinline loop autoplay></video></div>
+        <div class="seamWrap">
+          <div class="btnRow">
+            <span class="sev">полный размер:</span>
+            <a href="${media(clip.loop)}" target="_blank" rel="noopener">${esc(clip.loop)}</a>
+          </div>
+          <div class="metaLine" style="margin-top:8px">Телефонный луп 360×640. Полный размер открывается отдельно.</div>
+        </div>
+      </div>
+    </div>
+  `);
+
+  const seamBlock = isTransition ? `
+    <div class="block">
+      <h3>Швы перехода</h3>
+      <div class="metaLine" style="margin-bottom:8px"><code>${esc(clip.transitionLabel || "")}</code></div>
+      <div class="images">
+        ${clip.transitionInZoom ? `<figure>
+          <a href="${media(clip.transitionInZoom)}" target="_blank" rel="noopener"><img src="${media(clip.transitionInZoom)}" alt="вход перехода"></a>
+          <figcaption>вход: хвост предыдущего → начало перехода. Красная линия — шов.</figcaption>
+        </figure>` : ""}
+        ${clip.transitionOutZoom ? `<figure>
+          <a href="${media(clip.transitionOutZoom)}" target="_blank" rel="noopener"><img src="${media(clip.transitionOutZoom)}" alt="выход перехода"></a>
+          <figcaption>выход: конец перехода → начало следующего. Красная линия — шов.</figcaption>
+        </figure>` : ""}
+        <figure>
+          <a href="${media(clip.strip)}" target="_blank" rel="noopener"><img src="${media(clip.strip)}" alt="раскадровка перехода"></a>
+          <figcaption>Раскадровка перехода: каждый 8-й кадр (f0, f8, f16…).</figcaption>
+        </figure>
+      </div>
+    </div>
+  ` : `
+    <div class="block">
+      <h3>Шов</h3>
+      <video id="seamVideo" class="seamVideo" src="${media(clip.seam)}" controls playsinline preload="metadata"></video>
+      <div class="btnRow">
+        <button type="button" class="small active" id="seam1x">1× — обычная скорость</button>
+        <button type="button" class="small" id="seam025x">0.25× — замедленная часть</button>
+        <span class="sev">${esc(src)}</span>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Кадры у шва и раскадровка</h3>
+      <div class="images">
+        <figure>
+          <a href="${media(clip.seamZoom)}" target="_blank" rel="noopener"><img src="${media(clip.seamZoom)}" alt="zoom у шва"></a>
+          <figcaption>2 кадра до / 2 после шва: голова, хвост, предмет (2×). Красная линия — шов. Номера кадров 0-based.</figcaption>
+        </figure>
+        <figure>
+          <a href="${media(clip.strip)}" target="_blank" rel="noopener"><img src="${media(clip.strip)}" alt="раскадровка"></a>
+          <figcaption>Каждый 8-й кадр (f0, f8, f16…), порядок слева направо, сверху вниз.</figcaption>
+        </figure>
+      </div>
+    </div>
+  `;
+
+  const jerkFigures = (clip.jerks || [])
+    .filter((jerk) => jerk.image)
+    .map((jerk) => `
+      <figure>
+        <a href="${media(jerk.image)}" target="_blank" rel="noopener"><img src="${media(jerk.image)}" alt="рывок на кадре ${jerk.frame}"></a>
+        <figcaption>рывок на кадре ${jerk.frame} · diff ${fmtNum(jerk.diff)} · медиана ${fmtNum(jerk.median)}${typeof jerk.ratio === "number" ? " (" + fmtNum(jerk.ratio) + "×)" : ""}</figcaption>
+      </figure>`).join("");
+  const jerkBlock = jerkFigures ? `
+    <div class="block">
+      <h3>Рывки (подсказки)</h3>
+      <div class="images">${jerkFigures}</div>
+    </div>
+  ` : "";
+
+  center.innerHTML = `
+    <div class="clipTitle">
+      <h2>${esc(clip.id)}</h2>
+      <span class="sev">${esc(kindLabel)}${clip.raw ? " · raw" : " · bookend"}${clip.severity ? " · sev " + fmtNum(clip.severity) : ""}</span>
+    </div>
+    <div class="metaLine">
+      <span><code>${esc(clip.file)}</code></span>
+      <span>sha <code>${shortSha(clip.sha)}</code></span>
+      ${clip.startBase || clip.endBase ? `<span>базы: <code>${esc(clip.startBase || "?")} → ${esc(clip.endBase || "?")}</code></span>` : ""}
+      ${clip.staleCount ? `<span style="color:#ffb86b">есть вердикт для предыдущей версии</span>` : ""}
+    </div>
+
+    ${compareBlock}
+    ${mainBlock}
+    ${seamBlock}
+    ${jerkBlock}
+
+    <div class="block">
+      <h3>Метрики и подсказки (только сортируют, не решают)</h3>
+      <div id="hints">
+        ${rows.map((row) => `<div class="hint"><span class="k">${esc(row.label)}:</span><span class="v">${esc(row.value)}</span></div>`).join("")}
+        ${notes ? `<div class="hint notes"><span class="k">заметки:</span><span class="v">${esc(notes)}</span></div>` : ""}
+        ${rows.length === 0 && !notes ? `<div class="hint"><span class="v">метрик нет</span></div>` : ""}
+      </div>
+    </div>
+  `;
+
+  const seam = el("seamVideo");
+  if (seam) {
+    const normalSec = Number(clip.seamNormalSec) || 0;
+    el("seam1x").addEventListener("click", () => {
+      seam.currentTime = 0;
+      seam.playbackRate = 1;
+      el("seam1x").classList.add("active");
+      el("seam025x").classList.remove("active");
+      seam.play().catch(() => {});
+    });
+    el("seam025x").addEventListener("click", () => {
+      seam.currentTime = normalSec > 0 ? Math.min(normalSec, Math.max(0, (seam.duration || normalSec) - 0.01)) : 0;
+      seam.playbackRate = 1;
+      el("seam025x").classList.add("active");
+      el("seam1x").classList.remove("active");
+      seam.play().catch(() => {});
+    });
+    seam.addEventListener("timeupdate", () => {
+      const slow = normalSec > 0 && seam.currentTime >= normalSec - 0.05;
+      el("seam025x").classList.toggle("active", slow);
+      el("seam1x").classList.toggle("active", !slow);
+    });
+  }
+
+  const cmpPlay = el("cmpPlay");
+  if (cmpPlay) {
+    const bookVideo = el("cmpBook");
+    const rawVideo = el("cmpRaw");
+    const videos = [bookVideo, rawVideo].filter(Boolean);
+    cmpPlay.addEventListener("click", () => {
+      for (const video of videos) {
+        try {
+          video.currentTime = 0;
+          video.play().catch(() => {});
+        } catch {}
+      }
+    });
+    const cmpSlow = el("cmpSlow");
+    if (cmpSlow) {
+      cmpSlow.addEventListener("click", () => {
+        const slow = videos.some((video) => video.playbackRate !== 0.25);
+        for (const video of videos) video.playbackRate = slow ? 0.25 : 1;
+        cmpSlow.classList.toggle("active", slow);
+        for (const video of videos) video.play().catch(() => {});
+      });
+    }
+  }
+
+  const trans = el("transVideo");
+  const transSlow = el("trans025x");
+  if (trans && transSlow) {
+    transSlow.addEventListener("click", () => {
+      const slow = trans.playbackRate !== 0.25;
+      trans.playbackRate = slow ? 0.25 : 1;
+      transSlow.classList.toggle("active", slow);
+      trans.play().catch(() => {});
+    });
+  }
+
+  for (const img of center.querySelectorAll(".images img")) {
+    img.addEventListener("click", (event) => {
+      event.preventDefault();
+      window.open(img.closest("a").href, "_blank", "noopener");
+    });
+  }
+}
+
+function renderPanel(clip) {
+  const panel = el("panel");
+  const record = clip.currentVerdict;
+  const stale = clip.staleVerdict;
+  const verdict = draft.verdict || "";
+  const defects = new Set(draft.defects || []);
+  const staleBox = !record && stale
+    ? `<div class="staleBox">Старый вердикт: <b>${esc(stale.verdict || "—")}</b> для предыдущей версии (<code>${esc(shortSha(stale.sha))}</code>, ${esc(stale.timestamp || "")}). Текущая версия не проверена.</div>`
+    : "";
+  panel.innerHTML = `
+    <div class="panelTitle"><h2>Вердикт</h2><span class="reviewer">проверяет: ${esc(state.reviewer)}</span></div>
+    ${staleBox}
+    ${clip.kind === "transition" ? `<div class="infoBox">Это переход, а не луп: на экране хвост предыдущего клипа → переход → начало следующего. Проверяйте вход и выход.</div>` : ""}
+    <div class="verdictButtons">
+      <button type="button" class="verdict good ${verdict === "годен" ? "active" : ""}" data-verdict="годен">годен <kbd>1</kbd></button>
+      <button type="button" class="verdict bad ${verdict === "брак" ? "active" : ""}" data-verdict="брак">брак <kbd>2</kbd></button>
+      <button type="button" class="verdict warn ${verdict === "с оговоркой" ? "active" : ""}" data-verdict="с оговоркой">годен с оговоркой <kbd>3</kbd></button>
+    </div>
+
+    <div>
+      <div class="sectionTitle">Дефекты</div>
+      <div class="defects">
+        ${state.defects.map((label) => `<label class="defect"><input type="checkbox" data-defect="${esc(label)}" ${defects.has(label) ? "checked" : ""}> ${esc(label)}</label>`).join("")}
+      </div>
+    </div>
+
+    <div>
+      <div class="sectionTitle">Кадр и комментарий</div>
+      <div class="fieldRow" style="margin-bottom:7px">
+        <label for="frame">кадр (0-based)</label>
+        <input id="frame" type="number" min="0" step="1" value="${draft.frame ?? ""}" placeholder="например 120">
+      </div>
+      <textarea id="comment" placeholder="комментарий…">${esc(draft.comment || "")}</textarea>
+    </div>
+
+    <div class="saveState ${savedLabel.startsWith("ОШИБКА") ? "error" : ""}" id="saveState">${esc(savedLabel)}</div>
+
+    <div class="navRow">
+      <button type="button" id="prevClip">P — предыдущий</button>
+      <button type="button" id="nextClip">N — следующий</button>
+    </div>
+  `;
+
+  for (const button of panel.querySelectorAll("[data-verdict]")) {
+    button.addEventListener("click", () => {
+      draft.verdict = button.dataset.verdict;
+      renderPanel(current);
+      saveNow();
+    });
+  }
+  for (const checkbox of panel.querySelectorAll("[data-defect]")) {
+    checkbox.addEventListener("change", () => {
+      draft.defects = [...panel.querySelectorAll("[data-defect]:checked")].map((item) => item.dataset.defect);
+      saveNow();
+    });
+  }
+  el("frame").addEventListener("change", () => {
+    const value = el("frame").value;
+    draft.frame = value === "" ? null : Math.max(0, Math.floor(Number(value)));
+    saveNow();
+  });
+  el("comment").addEventListener("input", () => {
+    draft.comment = el("comment").value;
+    scheduleSave();
+  });
+  el("prevClip").addEventListener("click", () => moveClip(-1));
+  el("nextClip").addEventListener("click", () => moveClip(1));
+}
+
+function selectClip(id, { skipFlush = false } = {}) {
+  if (!state) return;
+  if (!skipFlush && dirty) saveNow();
+  const clip = state.clips.find((item) => item.id === id);
+  if (!clip) return;
+  current = clip;
+  const record = clip.currentVerdict;
+  draft = {
+    verdict: record ? record.verdict || "" : "",
+    defects: record ? [...(record.defects || [])] : [],
+    frame: record ? (record.frame ?? null) : null,
+    comment: record ? record.comment || "" : "",
+  };
+  dirty = false;
+  savedLabel = record ? "загружен сохранённый вердикт" : (clip.staleCount ? "текущая версия не проверена" : "ещё не смотрели");
+  renderList();
+  renderCenter(clip);
+  renderPanel(clip);
+}
+
+function moveClip(delta) {
+  if (!state || !current) return;
+  const index = state.clips.findIndex((clip) => clip.id === current.id);
+  const next = state.clips[index + delta];
+  if (next) selectClip(next.id);
+}
+
+function scheduleSave() {
+  dirty = true;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => saveNow(), 450);
+}
+
+async function saveNow() {
+  if (!current) return;
+  clearTimeout(saveTimer);
+  const clip = current;
+  const token = ++saveToken;
+  dirty = false;
+  saving = true;
+  savedLabel = "сохранение…";
+  const stateEl = el("saveState");
+  if (stateEl) stateEl.textContent = savedLabel;
+  try {
+    const response = await fetch("/api/verdict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        clip: clip.id,
+        verdict: draft.verdict || null,
+        defects: draft.defects,
+        frame: draft.frame,
+        comment: draft.comment,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || response.statusText);
+    if (token !== saveToken) return;
+    const previous = clip.currentVerdict;
+    if (data.sha && data.sha !== clip.sha) {
+      if (previous) {
+        clip.staleVerdict = previous;
+        clip.staleCount = Math.max(1, clip.staleCount || 0);
+      }
+      clip.sha = data.sha;
+    }
+    clip.currentVerdict = {
+      clip: clip.id,
+      sha: data.sha,
+      verdict: data.verdict,
+      defects: data.defects,
+      frame: data.frame,
+      comment: data.comment,
+      reviewer: data.reviewer,
+      timestamp: data.timestamp,
+    };
+    savedLabel = "сохранено " + new Date().toLocaleTimeString("ru-RU");
+    renderList();
+    renderCounts();
+  } catch (error) {
+    savedLabel = "ОШИБКА: " + error.message;
+    dirty = true;
+  } finally {
+    saving = false;
+    const stateEl2 = el("saveState");
+    if (stateEl2) {
+      stateEl2.textContent = savedLabel;
+      stateEl2.classList.toggle("error", savedLabel.startsWith("ОШИБКА"));
+    }
+  }
+}
+
+document.addEventListener("keydown", (event) => {
+  const target = event.target;
+  const tag = target && target.tagName;
+  const typing = target && (
+    tag === "TEXTAREA" ||
+    tag === "SELECT" ||
+    (tag === "INPUT" && !["checkbox", "radio"].includes(target.type)) ||
+    target.isContentEditable
+  );
+  if (typing) return;
+  if (!current) return;
+  if (event.key === "1") {
+    event.preventDefault();
+    draft.verdict = "годен";
+    renderPanel(current);
+    saveNow();
+  } else if (event.key === "2") {
+    event.preventDefault();
+    draft.verdict = "брак";
+    renderPanel(current);
+    saveNow();
+  } else if (event.key === "3") {
+    event.preventDefault();
+    draft.verdict = "с оговоркой";
+    renderPanel(current);
+    saveNow();
+  } else if (event.code === "KeyN" || event.key.toLowerCase() === "n" || event.key.toLowerCase() === "т") {
+    event.preventDefault();
+    moveClip(1);
+  } else if (event.code === "KeyP" || event.key.toLowerCase() === "p" || event.key.toLowerCase() === "з") {
+    event.preventDefault();
+    moveClip(-1);
+  }
+});
+
+async function boot() {
+  try {
+    const response = await fetch("/api/state");
+    if (!response.ok) throw new Error("state " + response.status);
+    state = await response.json();
+    el("runName").textContent = state.run + (state.generatedAt ? " · собрано " + new Date(state.generatedAt).toLocaleString("ru-RU") : "");
+    renderCounts();
+    renderList();
+    if (state.clips.length) selectClip(state.clips[0].id, { skipFlush: true });
+    else el("center").innerHTML = '<div class="empty">нет клипов</div>';
+    if (state.failed && state.failed.length) {
+      el("center").insertAdjacentHTML("afterbegin",
+        `<div class="errorBox" style="margin-bottom:14px">Не собрались: ${state.failed.map((item) => esc(item.id)).join(", ")}</div>`);
+    }
+  } catch (error) {
+    el("center").innerHTML = `<div class="errorBox">Не удалось загрузить состояние: ${esc(error.message)}</div>`;
+  }
+}
+
+boot();
+</script>
+</body>
+</html>
