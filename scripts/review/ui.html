@@ -188,7 +188,7 @@ const METRIC_LABELS = {
   median_tail: "медиана кадр-кадр, хвост",
   bg_jump: "скачок фона",
   first_vs_base: "f1 к базе",
-  last_vs_base: "f121 к базе",
+  last_vs_base: "последний кадр к базе",
   colour_drift: "дрейф цвета",
   head_jump: "скачок головы",
   identity_drift: "дрейф идентичности",
@@ -226,6 +226,16 @@ const METRIC_LABELS = {
   jerk_count: "рывков",
   jerk: "рывки",
   jerk_more: "ещё рывки",
+  cushion: "двигается лежанка",
+  cushion_max: "лежанка, макс откл.",
+  cushion_max_frame: "лежанка, кадр макс.",
+  cushion_flag: "лежанка двигается",
+  ramp: "подтяжка bookend",
+  ramp_added_max: "подтяжка bookend, макс",
+  ramp_source_max: "подтяжка bookend, исходная",
+  ramp_max: "подтяжка bookend, декод",
+  ramp_head_max: "подтяжка в начале, декод",
+  ramp_tail_max: "подтяжка в конце, декод",
   seam_dog: "замыкание, dog-box",
   seam_full: "замыкание, полный кадр",
   seam_bg: "замыкание, фон",
@@ -324,6 +334,14 @@ function renderList() {
   list.scrollTop = scrollTop;
 }
 
+function metricLabel(key, clip) {
+  if (key === "last_vs_base") {
+    const frames = Number(clip.metrics && clip.metrics.frames);
+    if (Number.isFinite(frames) && frames > 0) return `f${frames - 1} к базе`;
+  }
+  return METRIC_LABELS[key] || key;
+}
+
 function metricRows(clip) {
   const metrics = clip.metrics || {};
   const rows = [];
@@ -332,13 +350,13 @@ function metricRows(clip) {
     if (value === null || value === undefined || value === "") continue;
     if (STRING_KEYS.has(key)) continue;
     if (typeof value !== "number") continue;
-    rows.push({ key, label: METRIC_LABELS[key] || key, value: fmtNum(value) });
+    rows.push({ key, label: metricLabel(key, clip), value: fmtNum(value) });
     seen.add(key);
   }
   for (const hint of clip.hints || []) {
     if (hint.key === "notes") continue;
     if (seen.has(hint.key)) continue;
-    rows.push({ key: hint.key, label: METRIC_LABELS[hint.key] || hint.key, value: hint.value });
+    rows.push({ key: hint.key, label: metricLabel(hint.key, clip), value: hint.value });
   }
   const notes = (clip.hints || []).find((hint) => hint.key === "notes");
   return { rows, notes: notes ? notes.value : "" };
@@ -603,7 +621,7 @@ function renderPanel(clip) {
       <div class="sectionTitle">Кадр и комментарий</div>
       <div class="fieldRow" style="margin-bottom:7px">
         <label for="frame">кадр (0-based)</label>
-        <input id="frame" type="number" min="0" step="1" value="${draft.frame ?? ""}" placeholder="например 120">
+        <input id="frame" type="number" min="0" step="1" value="${draft.frame ?? ""}" placeholder="например 288">
       </div>
       <textarea id="comment" placeholder="комментарий…">${esc(draft.comment || "")}</textarea>
     </div>

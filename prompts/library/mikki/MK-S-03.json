@@ -1,0 +1,92 @@
+{
+  "id": "MK-S-03",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_sitting",
+  "start": "out/base-v2/base_day_sitting_S18_c2.png",
+  "end": "out/base-v2/base_day_sitting_S18_c2.png",
+  "duration": 5,
+  "family": "idle_sitting",
+  "status": "годен",
+  "registry": "MK-S-03",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-11-28",
+      "action": "The dog is sitting on the cushion.",
+      "suffix_ids": [
+        "legacy_loop@1"
+      ],
+      "full_prompt": "The dog is sitting on the cushion. Subtle idle motion only: slow breathing, one blink, a small ear twitch, a slight head tilt. The dog keeps looking at the viewer as in the image. Static camera, the room and lighting do not change. The clip ends in exactly the original pose.",
+      "why": "loop-test A1: first Seedance sitting idle on the Mikki base."
+    },
+    {
+      "v": 2,
+      "date": "2026-11-29",
+      "action": "The dog stays sitting on the cushion, breathing slowly with tiny natural weight shifts.",
+      "suffix_ids": [
+        "idle@1",
+        "shared@1"
+      ],
+      "full_prompt": "The dog stays sitting on the cushion, breathing slowly with tiny natural weight shifts. Subtle, natural motion: slow breathing, one blink, a small ear twitch. The dog keeps looking at the viewer as in the image. The dog starts in exactly the first image pose and ends in exactly the last image pose. The dog stays on the cushion the whole time. Static camera. The room, the armchair and the plaid do not move or change. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps.",
+      "why": "episode-test Part 1 idle on base-v2."
+    },
+    {
+      "v": 3,
+      "date": "2026-11-29",
+      "action": "The dog stays sitting on the cushion, breathing slowly with tiny natural weight shifts.",
+      "suffix_ids": [
+        "idle@1",
+        "shared@3"
+      ],
+      "full_prompt": "The dog stays sitting on the cushion, breathing slowly with tiny natural weight shifts. Subtle, natural motion: slow breathing, one blink, a small ear twitch. The dog keeps looking at the viewer as in the image. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Canonical going-forward prompt: shared@3, positive stillness and named cushion. No take."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "loop-test/day_sitting_A_A1_seedance",
+      "file": "out/loop-test/clips/day_sitting_A_A1_seedance.mp4",
+      "prediction_id": "8bzj168fmdrmr0d2447awf4gag",
+      "cost": 1.512,
+      "verdict": "брак",
+      "defects": [
+        "фон плывёт"
+      ],
+      "note": "есть искажение пространства над головой",
+      "raw_verdict": null,
+      "raw_defects": [],
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": false
+      },
+      "verdict_at": "2026-11-28T19:16:20.532Z",
+      "verdict_reviewer": "Pavel"
+    },
+    {
+      "v": 2,
+      "run": "episode-test/idle_sitting",
+      "file": "out/episode-test/bookend/clips/idle_sitting.mp4",
+      "prediction_id": "qebej5vfj5rmw0d24vr8cavpsm",
+      "cost": 1.512,
+      "verdict": "годен",
+      "defects": [],
+      "note": "",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "flags": {
+        "jerks": false,
+        "ramp": false,
+        "cushion": false,
+        "return_to_anchor": true
+      },
+      "verdict_at": "2026-11-29T15:08:11.735Z",
+      "verdict_reviewer": "Pavel",
+      "raw_note": "",
+      "raw_verdict_at": "2026-11-29T15:08:14.214Z"
+    }
+  ]
+}

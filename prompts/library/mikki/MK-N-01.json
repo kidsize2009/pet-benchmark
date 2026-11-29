@@ -1,0 +1,90 @@
+{
+  "id": "MK-N-01",
+  "animal": "mikki",
+  "type": "night",
+  "anchor": "night_lying",
+  "start": "out/taksa2-base/base_night_lying.png",
+  "end": "out/taksa2-base/base_night_lying.png",
+  "duration": 5,
+  "family": "night_idle",
+  "status": "с оговоркой",
+  "registry": null,
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-11-28",
+      "action": "The dog is lying on the cushion.",
+      "suffix_ids": [
+        "legacy_loop@1"
+      ],
+      "full_prompt": "The dog is lying on the cushion. Subtle idle motion only: slow breathing, one blink, a small ear twitch, a slight head tilt. The dog keeps looking at the viewer as in the image. Static camera, the room and lighting do not change. The clip ends in exactly the original pose.",
+      "why": "loop-test A1 night idle. A1 was too bright; the colour lock forced it down."
+    },
+    {
+      "v": 2,
+      "date": "2026-11-28",
+      "action": "The dog is lying on the cushion. A small, slow tail wag.",
+      "suffix_ids": [
+        "legacy_loop@1"
+      ],
+      "full_prompt": "The dog is lying on the cushion. Subtle idle motion only: slow breathing, one blink, a small ear twitch, a slight head tilt. The dog keeps looking at the viewer as in the image. Static camera, the room and lighting do not change. The clip ends in exactly the original pose. A small, slow tail wag.",
+      "why": "loop-test A2 night idle with a small tail wag."
+    },
+    {
+      "v": 3,
+      "date": "2026-11-29",
+      "action": "The dog stays lying on the cushion, breathing slowly with tiny natural weight shifts.",
+      "suffix_ids": [
+        "shared@3"
+      ],
+      "full_prompt": "The dog stays lying on the cushion, breathing slowly with tiny natural weight shifts. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Canonical going-forward prompt: shared@3, positive stillness and named cushion. No take."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "loop-test/night_lying_A_A1_seedance",
+      "file": "out/loop-test/clips/night_lying_A_A1_seedance.mp4",
+      "prediction_id": "wfj388g351rmw0d24488wckx88",
+      "cost": 1.512,
+      "verdict": "с оговоркой",
+      "defects": [
+        "свет/ночь"
+      ],
+      "note": "видно вокруг собаки что она вырезана из светлой комнаты",
+      "raw_verdict": null,
+      "raw_defects": [],
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": false
+      },
+      "verdict_at": "2026-11-28T19:12:16.533Z",
+      "verdict_reviewer": "Pavel"
+    },
+    {
+      "v": 2,
+      "run": "loop-test/night_lying_A_A2_seedance",
+      "file": "out/loop-test/clips/night_lying_A_A2_seedance.mp4",
+      "prediction_id": "mdrqzf8grdrmw0d24488x582gm",
+      "cost": 1.512,
+      "verdict": "с оговоркой",
+      "defects": [
+        "мебель изменилась"
+      ],
+      "note": "двигается плед",
+      "raw_verdict": null,
+      "raw_defects": [],
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": false
+      },
+      "verdict_at": "2026-11-28T19:23:11.582Z",
+      "verdict_reviewer": "Pavel"
+    }
+  ]
+}

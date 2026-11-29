@@ -1,0 +1,135 @@
+{
+  "id": "E3",
+  "animal": "mikki",
+  "type": "episode",
+  "anchor": "day_standing",
+  "start": "out/base-v2/base_day_standing_S18.png",
+  "end": "out/base-v2/base_day_standing_S18.png",
+  "duration": 12,
+  "family": "circle_on_cushion",
+  "status": "тест",
+  "registry": null,
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-11-29",
+      "action": "The dog turns around once in a small circle on the cushion, like getting comfortable, and stops in exactly the starting pose.",
+      "suffix_ids": [
+        "idle@1",
+        "shared@1"
+      ],
+      "full_prompt": "The dog turns around once in a small circle on the cushion, like getting comfortable, and stops in exactly the starting pose. Subtle, natural motion: slow breathing, one blink, a small ear twitch. The dog keeps looking at the viewer as in the image. The dog starts in exactly the first image pose and ends in exactly the last image pose. The dog stays on the cushion the whole time. Static camera. The room, the armchair and the plaid do not move or change. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps.",
+      "why": "E3: turnaround on the cushion. History: the cushion rotated."
+    },
+    {
+      "v": 2,
+      "date": "2026-11-29",
+      "action": "The dog turns around once in a small circle on the spot, stepping with its paws on the cushion, like getting comfortable, then faces the viewer again and stops in exactly the starting pose.",
+      "suffix_ids": [
+        "idle@1",
+        "shared@1"
+      ],
+      "full_prompt": "The dog turns around once in a small circle on the spot, stepping with its paws on the cushion, like getting comfortable, then faces the viewer again and stops in exactly the starting pose. The cushion stays completely still: it does not rotate, slide or change shape, and its blue and white stripes stay exactly in place. Only the dog moves. All four paws stay on the cushion. Static camera. The room, the armchair and the plaid do not move or change. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "E3b: stronger cushion sentence. History: the cushion still rotated."
+    },
+    {
+      "v": 3,
+      "date": "2026-11-29",
+      "action": "The dog turns around once in a small circle on the spot, stepping with its paws on the cushion, like getting comfortable, then faces the viewer again and stops in exactly the starting pose.",
+      "suffix_ids": [
+        "idle@1",
+        "shared@1"
+      ],
+      "full_prompt": "The dog turns around once in a small circle on the spot, stepping with its paws on the cushion, like getting comfortable, then faces the viewer again and stops in exactly the starting pose. The cushion stays completely still: it does not rotate, slide or change shape, and its blue and white stripes stay exactly in place. Only the dog moves. All four paws stay on the cushion. Static camera. The room, the armchair and the plaid do not move or change. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "E3c: second retake. History: the cushion still rotated."
+    },
+    {
+      "v": 4,
+      "date": "2026-11-29",
+      "action": "The dog slowly steps in place with all four paws to turn around in one complete 360-degree circle on the striped cushion, settling comfortably before facing the camera again. Smooth, natural, continuous motion.",
+      "suffix_ids": [
+        "shared@3"
+      ],
+      "full_prompt": "Static tripod shot. The dog slowly steps in place with all four paws to turn around in one complete 360-degree circle on the striped cushion, settling comfortably before facing the camera again. Smooth, natural, continuous motion. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Pavel's own prompt. Clean 360-degree turn with the cushion static. Verdict pending."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "episode-test/E3_standing",
+      "file": "out/episode-test/bookend/clips/E3_standing.mp4",
+      "prediction_id": "sdh0fk1sv1rmr0d24vv80zrk30",
+      "cost": 3.6288,
+      "verdict": "брак",
+      "defects": [],
+      "note": "непонятно что за промпт был - крутиться сама лежанка, собака стоит  на ней, нужно переделать промпт вероятно  cushion rotated.",
+      "raw_verdict": "брак",
+      "raw_defects": [],
+      "flags": {
+        "jerks": false,
+        "ramp": false,
+        "cushion": true,
+        "return_to_anchor": true
+      },
+      "verdict_at": "2026-11-29T15:06:00.784Z",
+      "verdict_reviewer": "Pavel",
+      "raw_note": "",
+      "raw_verdict_at": "2026-11-29T15:06:10.912Z"
+    },
+    {
+      "v": 2,
+      "run": "episode-test/E3b_standing",
+      "file": "out/episode-test/bookend/clips/E3b_standing.mp4",
+      "prediction_id": "ycn60jj3gdrmy0d24zn9t3a87g",
+      "cost": 3.6288,
+      "verdict": "не смотрел",
+      "defects": [],
+      "note": "No verdict. History: cushion rotated.",
+      "raw_verdict": null,
+      "raw_defects": [],
+      "flags": {
+        "jerks": false,
+        "ramp": false,
+        "cushion": true,
+        "return_to_anchor": true
+      }
+    },
+    {
+      "v": 3,
+      "run": "episode-test/E3c_standing",
+      "file": "out/episode-test/bookend/clips/E3c_standing.mp4",
+      "prediction_id": "3sr7d74fy5rmw0d24zzr6mk3fc",
+      "cost": 3.6288,
+      "verdict": "не смотрел",
+      "defects": [],
+      "note": "No verdict. History: cushion rotated.",
+      "raw_verdict": null,
+      "raw_defects": [],
+      "flags": {
+        "jerks": false,
+        "ramp": false,
+        "cushion": true,
+        "return_to_anchor": true
+      }
+    },
+    {
+      "v": 4,
+      "run": "episode-test/E3d_standing",
+      "file": "out/episode-test/bookend/clips/E3d_standing.mp4",
+      "prediction_id": null,
+      "cost": null,
+      "verdict": "ожидает",
+      "defects": [],
+      "note": "Generated by Pavel with his own prompt. Verdict pending.",
+      "raw_verdict": null,
+      "raw_defects": [],
+      "flags": {
+        "jerks": true,
+        "ramp": false,
+        "cushion": false,
+        "return_to_anchor": true
+      }
+    }
+  ]
+}

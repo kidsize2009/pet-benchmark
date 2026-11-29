@@ -1,0 +1,110 @@
+{
+  "id": "MK-S-11",
+  "animal": "mikki",
+  "type": "transition",
+  "anchor": "day_sitting",
+  "start": "out/taksa2-base/base_day_sitting.png",
+  "end": "out/taksa2-base/base_day_standing.png",
+  "duration": 5,
+  "family": "sit_stand",
+  "status": "годен",
+  "registry": "MK-S-11",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-11-28",
+      "action": "The dog rises smoothly from sitting into a standing position on the cushion.",
+      "suffix_ids": [
+        "idle@1",
+        "shared@1"
+      ],
+      "full_prompt": "The dog rises smoothly from sitting into a standing position on the cushion. Subtle, natural motion: slow breathing, one blink, a small ear twitch. The dog keeps looking at the viewer as in the image. The dog starts in exactly the first image pose and ends in exactly the last image pose. The dog stays on the cushion the whole time. Static camera. The room, the armchair and the plaid do not move or change.",
+      "why": "seam-test v1/v2 transition prompt. The idle@1 text is historical and is not used for new transitions."
+    },
+    {
+      "v": 2,
+      "date": "2026-11-29",
+      "action": "The dog rises smoothly from sitting into a standing position on the cushion.",
+      "suffix_ids": [
+        "idle@1",
+        "shared@1"
+      ],
+      "full_prompt": "The dog rises smoothly from sitting into a standing position on the cushion. Subtle, natural motion: slow breathing, one blink, a small ear twitch. The dog keeps looking at the viewer as in the image. The dog starts in exactly the first image pose and ends in exactly the last image pose. The dog stays on the cushion the whole time. Static camera. The room, the armchair and the plaid do not move or change. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps.",
+      "why": "episode-test Part 1 transition on base-v2."
+    },
+    {
+      "v": 3,
+      "date": "2026-11-29",
+      "action": "The dog rises smoothly from sitting into a standing position on the cushion.",
+      "suffix_ids": [
+        "shared@3"
+      ],
+      "full_prompt": "The dog rises smoothly from sitting into a standing position on the cushion. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Canonical going-forward prompt: shared@3, positive stillness and named cushion. No take."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "seam-test/standup_v1_seedance",
+      "file": "out/seam-test/bookend-v2/clips/standup_v1_seedance.mp4",
+      "prediction_id": "1jne4cktrnrmy0d24esvr6d7t0",
+      "cost": 1.512,
+      "verdict": "брак",
+      "defects": [
+        "шов/скачок"
+      ],
+      "note": "не зациклен шов",
+      "raw_verdict": null,
+      "raw_defects": [],
+      "flags": {
+        "jerks": true,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      }
+    },
+    {
+      "v": 1,
+      "run": "seam-test/standup_v2_seedance",
+      "file": "out/seam-test/bookend-v2/clips/standup_v2_seedance.mp4",
+      "prediction_id": "qenmnyvt1nrmw0d24esvb94fg0",
+      "cost": 1.512,
+      "verdict": "брак",
+      "defects": [
+        "шов/скачок"
+      ],
+      "note": "видео не зациклено",
+      "raw_verdict": null,
+      "raw_defects": [],
+      "flags": {
+        "jerks": true,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      }
+    },
+    {
+      "v": 2,
+      "run": "episode-test/standup",
+      "file": "out/episode-test/bookend/clips/standup.mp4",
+      "prediction_id": "59hyz8vfsnrmy0d24vs86a3ec8",
+      "cost": 1.512,
+      "verdict": "годен",
+      "defects": [],
+      "note": "собака встала - не зацикленный ролик - так и должно?",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "flags": {
+        "jerks": false,
+        "ramp": false,
+        "cushion": false,
+        "return_to_anchor": null
+      },
+      "verdict_at": "2026-11-29T15:07:07.782Z",
+      "verdict_reviewer": "Pavel",
+      "raw_note": "",
+      "raw_verdict_at": "2026-11-29T15:07:18.598Z"
+    }
+  ]
+}

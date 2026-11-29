@@ -1,0 +1,59 @@
+{
+  "id": "MK-G-01",
+  "animal": "mikki",
+  "type": "episode",
+  "anchor": "day_sitting",
+  "start": "out/base-v2/base_day_sitting_S18_c2.png",
+  "end": "out/base-v2/base_day_sitting_S18_c2.png",
+  "duration": 12,
+  "family": "yawn",
+  "status": "годен",
+  "registry": "MK-G-01",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-11-29",
+      "action": "The dog stays sitting on the cushion. It yawns widely, licks its nose, blinks slowly, looks at the window, then back at the viewer.",
+      "suffix_ids": [
+        "idle@1",
+        "shared@1"
+      ],
+      "full_prompt": "The dog stays sitting on the cushion. It yawns widely, licks its nose, blinks slowly, looks at the window, then back at the viewer. Subtle, natural motion: slow breathing, one blink, a small ear twitch. The dog keeps looking at the viewer as in the image. The dog starts in exactly the first image pose and ends in exactly the last image pose. The dog stays on the cushion the whole time. Static camera. The room, the armchair and the plaid do not move or change. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps.",
+      "why": "episode-test 12 s episode E4_sitting."
+    },
+    {
+      "v": 2,
+      "date": "2026-11-29",
+      "action": "The dog stays sitting on the cushion. It yawns widely, licks its nose, blinks slowly, looks at the window, then back at the viewer.",
+      "suffix_ids": [
+        "shared@3"
+      ],
+      "full_prompt": "The dog stays sitting on the cushion. It yawns widely, licks its nose, blinks slowly, looks at the window, then back at the viewer. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Canonical going-forward prompt: shared@3, positive stillness and named cushion. No take."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "episode-test/E4_sitting",
+      "file": "out/episode-test/bookend/clips/E4_sitting.mp4",
+      "prediction_id": "7bppn4f4x9rmw0d24vv8tgec7c",
+      "cost": 3.6288,
+      "verdict": "годен",
+      "defects": [],
+      "note": "",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "flags": {
+        "jerks": false,
+        "ramp": false,
+        "cushion": false,
+        "return_to_anchor": true
+      },
+      "verdict_at": "2026-11-29T15:02:14.021Z",
+      "verdict_reviewer": "Pavel",
+      "raw_note": "",
+      "raw_verdict_at": "2026-11-29T15:02:40.406Z"
+    }
+  ]
+}

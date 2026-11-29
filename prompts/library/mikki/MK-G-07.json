@@ -1,0 +1,60 @@
+{
+  "id": "MK-G-07",
+  "animal": "mikki",
+  "type": "episode",
+  "anchor": "day_standing",
+  "start": "out/base-v2/base_day_standing_S18.png",
+  "end": "out/base-v2/base_day_standing_S18.png",
+  "duration": 12,
+  "family": "look_window_sniff",
+  "status": "годен",
+  "registry": "MK-G-07",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-11-29",
+      "action": "The dog stays standing on the cushion. It looks toward the window, sniffs the air, wags its tail, then turns its head back to the viewer.",
+      "suffix_ids": [
+        "idle@1",
+        "shared@1"
+      ],
+      "full_prompt": "The dog stays standing on the cushion. It looks toward the window, sniffs the air, wags its tail, then turns its head back to the viewer. Subtle, natural motion: slow breathing, one blink, a small ear twitch. The dog keeps looking at the viewer as in the image. The dog starts in exactly the first image pose and ends in exactly the last image pose. The dog stays on the cushion the whole time. Static camera. The room, the armchair and the plaid do not move or change. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps.",
+      "why": "episode-test 12 s episode E1_standing."
+    },
+    {
+      "v": 2,
+      "date": "2026-11-29",
+      "action": "The dog stays standing on the cushion. It looks toward the window, sniffs the air, wags its tail, then turns its head back to the viewer.",
+      "suffix_ids": [
+        "shared@3"
+      ],
+      "full_prompt": "The dog stays standing on the cushion. It looks toward the window, sniffs the air, wags its tail, then turns its head back to the viewer. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Canonical going-forward prompt: shared@3, positive stillness and named cushion. No take."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "episode-test/E1_standing",
+      "file": "out/episode-test/bookend/clips/E1_standing.mp4",
+      "prediction_id": "fjxehs5zj5rmw0d24vs85s8jy4",
+      "cost": 3.6288,
+      "verdict": "годен",
+      "defects": [],
+      "note": "",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "flags": {
+        "jerks": false,
+        "ramp": false,
+        "cushion": false,
+        "return_to_anchor": true
+      },
+      "verdict_at": "2026-11-29T15:04:17.448Z",
+      "verdict_reviewer": "Pavel",
+      "raw_note": "",
+      "raw_verdict_at": "2026-11-29T15:04:42.608Z"
+    }
+  ],
+  "registry_new": true
+}

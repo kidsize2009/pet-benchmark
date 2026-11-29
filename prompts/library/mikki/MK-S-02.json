@@ -1,0 +1,59 @@
+{
+  "id": "MK-S-02",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_standing",
+  "start": "out/taksa2-base/base_day_standing.png",
+  "end": "out/taksa2-base/base_day_standing.png",
+  "duration": 5,
+  "family": "idle_standing",
+  "status": "не берём",
+  "registry": "MK-S-02",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-11-28",
+      "action": "The dog is standing on the cushion. A small, slow tail wag.",
+      "suffix_ids": [
+        "legacy_loop@1"
+      ],
+      "full_prompt": "The dog is standing on the cushion. Subtle idle motion only: slow breathing, one blink, a small ear twitch, a slight head tilt. The dog keeps looking at the viewer as in the image. Static camera, the room and lighting do not change. The clip ends in exactly the original pose. A small, slow tail wag.",
+      "why": "loop-test A2: A1 plus a small, slow tail wag."
+    },
+    {
+      "v": 2,
+      "date": "2026-11-29",
+      "action": "The dog is standing on the cushion. A small, slow tail wag.",
+      "suffix_ids": [
+        "idle@1",
+        "shared@3"
+      ],
+      "full_prompt": "The dog is standing on the cushion. A small, slow tail wag. Subtle, natural motion: slow breathing, one blink, a small ear twitch. The dog keeps looking at the viewer as in the image. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Canonical going-forward prompt: shared@3, positive stillness and named cushion. No take."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "loop-test/day_standing_A_A2_seedance",
+      "file": "out/loop-test/clips/day_standing_A_A2_seedance.mp4",
+      "prediction_id": "tjfs5zggjsrmt0d2447bqtr16m",
+      "cost": 1.512,
+      "verdict": "брак",
+      "defects": [
+        "фон плывёт"
+      ],
+      "note": "искривление пространства за головой",
+      "raw_verdict": null,
+      "raw_defects": [],
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": false
+      },
+      "verdict_at": "2026-11-28T19:23:51.033Z",
+      "verdict_reviewer": "Pavel"
+    }
+  ]
+}

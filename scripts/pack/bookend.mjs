@@ -35,6 +35,8 @@
  *   --out <dir>              Required output folder.
  *   --baseline <dir>         Earlier run to compare against (default:
  *                            sibling folder "bookend" when present).
+ *   --canon <dir>            Reuse canon PNGs from an earlier run instead of
+ *                            rebuilding them from this manifest's endpoints.
  *   --compare-metrics <csv>  Raw seam table to compare against (default:
  *                            <out>/../metrics.csv when present).
  *   --dog-box x0,y0,x1,y1    Dog box (default: 30,660,450,1200).
@@ -79,6 +81,7 @@ Options:
   --manifest <file>        Input manifest (required)
   --out <dir>              Output folder (required)
   --baseline <dir>         Earlier run to compare against (default: sibling "bookend")
+  --canon <dir>            Reuse canon PNGs from an earlier run
   --compare-metrics <csv>  Raw seam table to compare against
   --dog-box x0,y0,x1,y1    Dog box (default: 30,660,450,1200)
   --crf <n>                x264 CRF (default: 18)
@@ -96,6 +99,7 @@ function parseArgs(argv) {
     manifest: null,
     out: null,
     baseline: null,
+    canon: null,
     compareMetrics: null,
     dogBox: DEFAULT_DOG_BOX,
     crf: DEFAULT_CRF,
@@ -109,6 +113,7 @@ function parseArgs(argv) {
     else if (arg === "--manifest") opts.manifest = argv[++i];
     else if (arg === "--out") opts.out = argv[++i];
     else if (arg === "--baseline") opts.baseline = argv[++i];
+    else if (arg === "--canon") opts.canon = argv[++i];
     else if (arg === "--compare-metrics") opts.compareMetrics = argv[++i];
     else if (arg === "--dog-box") {
       const box = String(argv[++i] || "").split(",").map((value) => Number(value.trim()));
@@ -677,10 +682,29 @@ async function main() {
     canonSamples.get(clip.end).push({ clipId: clip.id, which: "last", file: last });
   }
 
-  // Build canon PNGs.
+  // Build canon PNGs, or reuse an earlier run's canon.
   const canon = new Map();
   const canonReport = [];
+  const reuseCanonDir = opts.canon ? path.resolve(opts.canon) : null;
   for (const [base, samples] of canonSamples) {
+    if (reuseCanonDir) {
+      const file = path.join(reuseCanonDir, `${safeName(base)}.png`);
+      if (!existsSync(file)) throw new Error(`${base}: reused canon not found: ${file}`);
+      const rgb = await readRgb(file);
+      if (rgb.width !== canvas.width || rgb.height !== canvas.height) {
+        throw new Error(`${base}: canon ${file} is ${rgb.width}x${rgb.height}`);
+      }
+      canon.set(base, { file, data: rgb.data, samples });
+      canonReport.push({
+        base,
+        file,
+        reused: true,
+        samples: samples.map((sample) => `${sample.clipId}:${sample.which}`),
+        count: samples.length,
+      });
+      console.log(`  canon ${base}: reused ${file}`);
+      continue;
+    }
     const buffers = [];
     for (const sample of samples) {
       const rgb = await readRgb(sample.file);
@@ -1245,7 +1269,7 @@ async function main() {
     "- `clips/` - bookended H.264 clips.",
     "- `raw/` - byte copies of the input clips used for the review comparison.",
     "- `canon/` - per-base canon PNGs.",
-    "- `chain_*.mp4` - chain files (3 cycles in the seam-test manifest).",
+    "- `*.mp4` - chain files declared in the manifest (cycles per entry).",
     "- `manifest.json` - resolved manifest for the review tool.",
     "- `seams.csv`, `ramps.csv`, `verify.json` - measurements.",
     "",

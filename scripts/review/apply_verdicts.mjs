@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { loadEntries, writeEntryFile } from "../prompts/lib.mjs";
 
 const VERDICTS = ["годен", "брак", "с оговоркой"];
 const DEFECTS = [
@@ -67,6 +68,58 @@ function latest(list) {
 function esc(value) {
   return String(value ?? "").replaceAll("|", "\\|").replaceAll("\n", " ");
 }
+
+function latestFor(records, clip) {
+  return latest(records.filter((record) => record.clip === clip));
+}
+
+function takeClip(take) {
+  const value = String(take.run || "");
+  const slash = value.indexOf("/");
+  return slash >= 0 ? value.slice(slash + 1) : value;
+}
+
+async function applyToLibrary(records, runName) {
+  const entries = await loadEntries();
+  let entriesUpdated = 0;
+  let takesUpdated = 0;
+  for (const { file, entry } of entries) {
+    let changed = false;
+    for (const take of entry.takes || []) {
+      const clip = takeClip(take);
+      if (!clip) continue;
+      const current = latestFor(records, clip);
+      const raw = latestFor(records, `${clip}__raw`);
+      if (!current && !raw) continue;
+      const before = JSON.stringify(take);
+      if (current) {
+        take.verdict = current.verdict;
+        take.defects = [...(current.defects || [])];
+        const keepCushion = /cushion rotated/i.test(take.note || "") && !/cushion rotated/i.test(current.comment || "");
+        take.note = `${current.comment || take.note || ""}${keepCushion ? " cushion rotated." : ""}`.trim();
+        take.verdict_at = current.timestamp || null;
+        take.verdict_reviewer = current.reviewer || null;
+      }
+      if (raw) {
+        take.raw_verdict = raw.verdict;
+        take.raw_defects = [...(raw.defects || [])];
+        take.raw_note = raw.comment || "";
+        take.raw_verdict_at = raw.timestamp || null;
+      }
+      if (JSON.stringify(take) !== before) {
+        takesUpdated += 1;
+        changed = true;
+      }
+    }
+    if (changed) {
+      await writeEntryFile(file, entry);
+      entriesUpdated += 1;
+    }
+  }
+  return { runName, entriesUpdated, takesUpdated };
+}
+
+const applied = await applyToLibrary(records, path.basename(runDir));
 
 const rows = [];
 for (const clip of index.clips || []) {
@@ -170,3 +223,4 @@ lines.push("");
 await writeFile(summaryPath, lines.join("\n"), "utf8");
 console.log("");
 console.log(`Wrote ${summaryPath}`);
+console.log(`Library (${applied.runName}): ${applied.takesUpdated} take(s) updated in ${applied.entriesUpdated} entr${applied.entriesUpdated === 1 ? "y" : "ies"}.`);

@@ -1,0 +1,27 @@
+{
+  "legacy_loop@1": {
+    "date": "2026-11-28",
+    "text": "Subtle idle motion only: slow breathing, one blink, a small ear twitch, a slight head tilt. The dog keeps looking at the viewer as in the image. Static camera, the room and lighting do not change. The clip ends in exactly the original pose.",
+    "reason": "Historical loop-test tail. It is not a shared tail: it has idle-only wording and an older static-camera sentence. Kept so old takes resolve their suffix ids."
+  },
+  "shared@1": {
+    "date": "2026-11-28",
+    "text": "The dog stays on the cushion the whole time. Static camera. The room, the armchair and the plaid do not move or change. The cushion stays completely still and does not rotate. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+    "reason": "Historical episode-test style_suffix before E3d. Kept for traceability only; it is superseded by shared@2 and shared@3."
+  },
+  "shared@2": {
+    "date": "2026-11-29",
+    "text": "Static camera. The room, the armchair and the plaid do not move or change. The cushion stays completely still and does not rotate. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+    "reason": "Action-safe tail after E3/E3b/E3c: the cushion must not rotate, and fast action must not snap."
+  },
+  "idle@1": {
+    "date": "2026-11-28",
+    "text": "Subtle, natural motion: slow breathing, one blink, a small ear twitch. The dog keeps looking at the viewer as in the image.",
+    "reason": "Idle-only tail. It conflicts with episode actions such as a full turn or a yawn, so episodes never use it."
+  },
+  "shared@3": {
+    "date": "2026-11-29",
+    "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+    "reason": "E3d showed that stillness must be stated positively and the cushion named by its look. New entries use this tail."
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "MK-V-09",
+  "animal": "mikki",
+  "type": "episode",
+  "anchor": "day_standing",
+  "start": "out/base-v2/base_day_standing_S18.png",
+  "end": "out/base-v2/base_day_standing_S18.png",
+  "duration": 12,
+  "family": "head_tilt_viewer",
+  "status": "годен",
+  "registry": "MK-V-09",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-11-29",
+      "action": "The dog stays standing on the cushion. It notices the viewer, tilts its head to one side and then to the other side, wags its tail happily, then settles.",
+      "suffix_ids": [
+        "idle@1",
+        "shared@1"
+      ],
+      "full_prompt": "The dog stays standing on the cushion. It notices the viewer, tilts its head to one side and then to the other side, wags its tail happily, then settles. Subtle, natural motion: slow breathing, one blink, a small ear twitch. The dog keeps looking at the viewer as in the image. The dog starts in exactly the first image pose and ends in exactly the last image pose. The dog stays on the cushion the whole time. Static camera. The room, the armchair and the plaid do not move or change. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps.",
+      "why": "episode-test 12 s episode E2_standing."
+    },
+    {
+      "v": 2,
+      "date": "2026-11-29",
+      "action": "The dog stays standing on the cushion. It notices the viewer, tilts its head to one side and then to the other side, wags its tail happily, then settles.",
+      "suffix_ids": [
+        "shared@3"
+      ],
+      "full_prompt": "The dog stays standing on the cushion. It notices the viewer, tilts its head to one side and then to the other side, wags its tail happily, then settles. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Canonical going-forward prompt: shared@3, positive stillness and named cushion. No take."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "episode-test/E2_standing",
+      "file": "out/episode-test/bookend/clips/E2_standing.mp4",
+      "prediction_id": "s29dtex9vxrmy0d24vst6rywvw",
+      "cost": 3.6288,
+      "verdict": "годен",
+      "defects": [],
+      "note": "",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "flags": {
+        "jerks": false,
+        "ramp": false,
+        "cushion": false,
+        "return_to_anchor": true
+      },
+      "verdict_at": "2026-11-29T15:03:12.226Z",
+      "verdict_reviewer": "Pavel",
+      "raw_note": "",
+      "raw_verdict_at": "2026-11-29T15:03:47.896Z"
+    }
+  ],
+  "registry_new": true
+}

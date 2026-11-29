@@ -6,6 +6,7 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promis
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { parse as parseCsv } from "csv-parse/sync";
 import sharp from "sharp";
 
@@ -17,11 +18,16 @@ const TAIL_FRAMES = 24;
 const HEAD_FRAMES = 24;
 const LOOP_REPEATS = 3;
 const SEAM_REPEATS = 5;
-const RAMP_FRAMES = 4;
 const DOG_BOX = [30, 660, 450, 1200];
+const CUSHION_BOX = [80, 1112, 360, 1162];
+const CUSHION_ABSOLUTE = 10;
 const MAX_JERK_IMAGES = 8;
-const JERK_RATIO = 4;
+const JERK_SPIKE_RATIO = 3;
 const JERK_ABSOLUTE = 3.0;
+const JERK_EDGE_IGNORE = 4;
+const JERK_NEIGHBOR_SPAN = 2;
+const JERK_STRONG_ABSOLUTE = 5.0;
+const JERK_STRONG_RATIO = 1.8;
 
 const HELP = `Usage: node scripts/review/build_review.mjs <run-folder> [options]
 
@@ -185,11 +191,11 @@ function maeMetrics(a, b, width, height, dogBox) {
   };
 }
 
-async function dogBoxDiffs(file, dogBox) {
-  const [x0, y0, x1, y1] = dogBox;
+async function decodeCropFrames(file, box) {
+  const [x0, y0, x1, y1] = box;
   const width = x1 - x0;
   const height = y1 - y0;
-  if (width <= 0 || height <= 0) throw new Error("invalid dog box");
+  if (width <= 0 || height <= 0) throw new Error("invalid crop box");
   const { buffer } = await runFfmpegBuffer([
     "-v", "error",
     "-i", file,
@@ -198,6 +204,12 @@ async function dogBoxDiffs(file, dogBox) {
   ]);
   const frameSize = width * height * 3;
   const frames = Math.floor(buffer.length / frameSize);
+  if (frames < 1) throw new Error(`cannot read frames from ${file}`);
+  return { width, height, frames, buffer, frameSize };
+}
+
+async function dogBoxDiffs(file, dogBox) {
+  const { frames, buffer, frameSize } = await decodeCropFrames(file, dogBox);
   if (frames < 2) throw new Error(`cannot read frames from ${file}`);
   const diffs = new Array(frames - 1);
   for (let i = 0; i < frames - 1; i += 1) {
@@ -212,6 +224,69 @@ async function dogBoxDiffs(file, dogBox) {
     diffs[i] = sum / frameSize;
   }
   return { frames, diffs };
+}
+
+// Cushion band below the paws: mean absolute RGB diff of every frame against
+// frame 0. A static cushion stays near the codec floor; the retake defect
+// showed 20-37 here while other clips were around 2.
+async function cushionDiffs(file, box = CUSHION_BOX) {
+  const { frames, buffer, frameSize } = await decodeCropFrames(file, box);
+  const diffs = new Array(frames);
+  diffs[0] = 0;
+  let max = 0;
+  let maxFrame = 0;
+  for (let f = 1; f < frames; f += 1) {
+    const a = 0;
+    const b = f * frameSize;
+    let sum = 0;
+    for (let p = 0; p < frameSize; p += 3) {
+      sum += Math.abs(buffer[a + p] - buffer[b + p])
+        + Math.abs(buffer[a + p + 1] - buffer[b + p + 1])
+        + Math.abs(buffer[a + p + 2] - buffer[b + p + 2]);
+    }
+    const diff = sum / frameSize;
+    diffs[f] = diff;
+    if (diff > max) { max = diff; maxFrame = f; }
+  }
+  return { frames, diffs, max, maxFrame, flagged: max > CUSHION_ABSOLUTE };
+}
+
+// d[frame] is the mean dog-box diff between frame-1 and frame.
+function frameDiff(diffs, frame) {
+  return frame >= 1 && frame - 1 < diffs.length ? diffs[frame - 1] : 0;
+}
+
+// A Seedance snap is an isolated one-frame spike: the diff into the frame is
+// > 3.0 and > 3x every diff within two frames on either side. Fast continuous
+// motion raises several neighbours and therefore no longer flags.
+//
+// A very large absolute jump (> 5.0) is accepted at 1.8x instead of 3x. This
+// keeps the known sitting A2 snap at frame 57 (diff 5.24, neighbour max 2.82,
+// ratio 1.86x) without reintroducing any episode-test flags.
+function detectJerks(diffs, frames, medianDiff = 0) {
+  const jerks = [];
+  const first = JERK_EDGE_IGNORE;
+  const last = frames - 1 - JERK_EDGE_IGNORE;
+  for (let frame = first; frame <= last; frame += 1) {
+    const diff = frameDiff(diffs, frame);
+    if (diff <= JERK_ABSOLUTE) continue;
+    let neighborMax = 0;
+    for (let offset = -JERK_NEIGHBOR_SPAN; offset <= JERK_NEIGHBOR_SPAN; offset += 1) {
+      if (offset === 0) continue;
+      const neighbor = frameDiff(diffs, frame + offset);
+      if (neighbor > neighborMax) neighborMax = neighbor;
+    }
+    const isolated = diff > JERK_SPIKE_RATIO * neighborMax;
+    const strong = diff > JERK_STRONG_ABSOLUTE && diff > JERK_STRONG_RATIO * neighborMax;
+    if (isolated || strong) {
+      jerks.push({
+        frame,
+        diff,
+        ratio: medianDiff > 0 ? diff / medianDiff : null,
+      });
+    }
+  }
+  return jerks;
 }
 
 function normalizeChains(raw) {
@@ -396,7 +471,7 @@ async function readCsvRows(filePath) {
   }
 }
 
-async function collectMetrics(runDir, base) {
+async function collectMetrics(runDir, base, includeRamp = true) {
   const metrics = {};
   const sources = [];
   const hints = [];
@@ -444,6 +519,21 @@ async function collectMetrics(runDir, base) {
       } catch {
         continue;
       }
+    }
+  }
+
+  if (includeRamp) {
+    const rampFiles = await walkFiles(runDir, 4, (name) => name === "ramps.csv");
+    for (const file of rampFiles) {
+      const rows = await readCsvRows(file);
+      const match = rows.find((row) => String(row.clip || "") === base);
+      if (!match) continue;
+      for (const key of ["ramp_added_max", "ramp_source_max", "ramp_max", "ramp_head_max", "ramp_tail_max"]) {
+        const value = Number(match[key]);
+        if (Number.isFinite(value)) metrics[key] = value;
+      }
+      sources.push(path.relative(runDir, file));
+      break;
     }
   }
 
@@ -911,7 +1001,7 @@ async function buildStrip({ frames, out }) {
 async function buildClip(entry, opts, runDir, reviewDir, ctx) {
   const info = await probeVideo(entry.sourcePath);
   const base = entry.base;
-  const collected = await collectMetrics(runDir, base);
+  const collected = await collectMetrics(runDir, base, !entry.raw);
   const baseInfo = resolveBaseInfo(entry, ctx.baseMap, collected);
   const isTransition = baseInfo.isTransition;
   const kind = isTransition ? "transition" : "loop";
@@ -948,6 +1038,8 @@ async function buildClip(entry, opts, runDir, reviewDir, ctx) {
     await buildStrip({ frames: stripFrames, out: path.join(reviewDir, stripFile) });
 
     const metrics = { ...collected.metrics };
+    metrics.frames = info.frames;
+    metrics.dur_s = Number((info.frames / info.fps).toFixed(3));
     const hints = [...collected.hints];
     let seamInfo = null;
     let transitionLabel = null;
@@ -1068,26 +1160,28 @@ async function buildClip(entry, opts, runDir, reviewDir, ctx) {
       }
     }
 
-    // Jerk detector: ignore the first and last 4 frames, flag later frames whose
-    // dog-box consecutive diff is > 4x the clip median and > 3.0.
+    // Jerk detector: ignore the first and last 4 frames. A snap must be an
+    // isolated one-frame spike (see detectJerks); continuous action no longer
+    // trips it.
     const dogData = await dogBoxDiffs(entry.sourcePath, opts.dogBox);
     const dogMedian = median(dogData.diffs);
     const dogMax = maxOf(dogData.diffs).max;
-    const jerks = [];
-    const lastInside = dogData.frames - RAMP_FRAMES - 1;
-    for (let i = RAMP_FRAMES; i <= lastInside - 1; i += 1) {
-      const diff = dogData.diffs[i];
-      if (diff > JERK_RATIO * dogMedian && diff > JERK_ABSOLUTE) {
-        jerks.push({
-          frame: i + 1,
-          diff,
-          ratio: dogMedian > 0 ? diff / dogMedian : null,
-        });
-      }
-    }
+    const jerks = detectJerks(dogData.diffs, dogData.frames, dogMedian);
     metrics.dog_median = dogMedian;
     metrics.dog_max = dogMax;
     metrics.jerk_count = jerks.length;
+
+    // Cushion band: static-cushion check against frame 0.
+    const cushion = await cushionDiffs(entry.sourcePath);
+    metrics.cushion_max = cushion.max;
+    metrics.cushion_max_frame = cushion.maxFrame;
+    metrics.cushion_flag = cushion.flagged ? 1 : 0;
+    if (cushion.flagged) {
+      hints.push({
+        key: "cushion",
+        value: `двигается лежанка: макс ${cushion.max.toFixed(2)} на кадре ${cushion.maxFrame}`,
+      });
+    }
 
     const selectedJerks = [...jerks]
       .sort((a, b) => b.diff - a.diff)
@@ -1125,6 +1219,9 @@ async function buildClip(entry, opts, runDir, reviewDir, ctx) {
       hints.push({ key: "bases", value: `${baseInfo.start ?? "?"} -> ${baseInfo.end ?? "?"}` });
     }
     if (entry.raw) hints.push({ key: "source", value: "raw (без пост-обработки)" });
+    if (!entry.raw && Number.isFinite(Number(metrics.ramp_added_max)) && Number(metrics.ramp_added_max) > 1.5) {
+      hints.push({ key: "ramp", value: "сильная подтяжка в начале/конце" });
+    }
     for (const jerk of jerks) hints.push({ key: "jerk", value: `рывок на кадре ${jerk.frame}` });
     if (jerks.length > selectedJerks.length) {
       hints.push({ key: "jerk_more", value: `ещё ${jerks.length - selectedJerks.length} рывков` });
@@ -1279,6 +1376,17 @@ async function main() {
     return { base, clips, maxSeverity };
   });
   orderedGroups.sort((a, b) => (b.maxSeverity - a.maxSeverity) || a.base.localeCompare(b.base));
+
+  // Retakes E3b/E3c sit next to E3 regardless of the severity sort.
+  const retakes = orderedGroups.filter((group) => /^E3[bcd]_/.test(group.base));
+  if (retakes.length) {
+    const rest = orderedGroups.filter((group) => !retakes.includes(group));
+    const e3Index = rest.findIndex((group) => group.base === "E3_standing");
+    const insertAt = e3Index >= 0 ? e3Index + 1 : rest.length;
+    rest.splice(insertAt, 0, ...retakes.sort((a, b) => a.base.localeCompare(b.base)));
+    orderedGroups.length = 0;
+    orderedGroups.push(...rest);
+  }
   const ordered = orderedGroups.flatMap((group) => group.clips);
 
   const byBase = new Map();
@@ -1303,6 +1411,16 @@ async function main() {
   built.length = 0;
   built.push(...ordered);
 
+  const rampValues = built
+    .filter((clip) => !clip.raw)
+    .map((clip) => Number(clip.metrics?.ramp_added_max))
+    .filter((value) => Number.isFinite(value))
+    .sort((a, b) => a - b);
+  if (rampValues.length) {
+    const q = (p) => rampValues[Math.min(rampValues.length - 1, Math.max(0, Math.round((rampValues.length - 1) * p)))];
+    console.log(`Ramp added max: n=${rampValues.length}, min=${rampValues[0].toFixed(3)}, p50=${q(0.5).toFixed(3)}, p90=${q(0.9).toFixed(3)}, max=${rampValues[rampValues.length - 1].toFixed(3)}; >1.5: ${rampValues.filter((v) => v > 1.5).length}`);
+  }
+
   const indexPayload = {
     version: REVIEW_VERSION,
     run: path.basename(runDir),
@@ -1314,6 +1432,11 @@ async function main() {
       clips: built.length,
       failed: failed.length,
       raw: built.filter((clip) => clip.raw).length,
+    },
+    rampAdded: {
+      threshold: 1.5,
+      values: rampValues,
+      above: rampValues.filter((value) => value > 1.5).length,
     },
     failed,
     clips: built,
@@ -1329,7 +1452,26 @@ async function main() {
   console.log(`Order (bookend/raw adjacent, worst groups first): ${built.map((clip) => clip.id).join(", ")}`);
 }
 
-main().catch((error) => {
-  console.error(`build_review: ${error.stack || error.message}`);
-  process.exitCode = 1;
-});
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+if (isMain) {
+  main().catch((error) => {
+    console.error(`build_review: ${error.stack || error.message}`);
+    process.exitCode = 1;
+  });
+}
+
+export {
+  CUSHION_BOX,
+  CUSHION_ABSOLUTE,
+  JERK_ABSOLUTE,
+  JERK_SPIKE_RATIO,
+  JERK_EDGE_IGNORE,
+  JERK_NEIGHBOR_SPAN,
+  JERK_STRONG_ABSOLUTE,
+  JERK_STRONG_RATIO,
+  cushionDiffs,
+  detectJerks,
+  dogBoxDiffs,
+  decodeCropFrames,
+  median,
+};
