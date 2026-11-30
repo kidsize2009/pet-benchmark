@@ -51,7 +51,7 @@
       "file": "out/night-test/20261129T190121/MK-S-09.mp4",
       "prediction_id": "3xbpfsdv25rmw0d252sr73wtr0",
       "cost": 1.512,
-      "verdict": null,
+      "verdict": "годен",
       "defects": [],
       "note": "generated 2026-11-29T19:09:38.500Z; provider did not report cost; estimate used",
       "flags": {
@@ -59,7 +59,35 @@
         "ramp": null,
         "cushion": null,
         "return_to_anchor": null
-      }
+      },
+      "verdict_at": "2026-11-30T18:05:54.636Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-11-30T18:05:56.897Z"
+    },
+    {
+      "v": 3,
+      "run": "out/base-pack/b1/20261130T164347",
+      "file": "out/base-pack/b1/20261130T164347/MK-S-09.mp4",
+      "prediction_id": "tx6shc10r9rmy0d25nh8q1ryem",
+      "cost": 1.512,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-11-30T16:58:39.581Z; provider did not report cost; estimate used",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_at": "2026-11-30T18:05:54.636Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-11-30T18:05:56.897Z"
     }
   ]
 }

@@ -98,6 +98,28 @@
       "verdict_reviewer": "Pavel",
       "raw_note": "",
       "raw_verdict_at": "2026-11-29T15:08:29.673Z"
+    },
+    {
+      "v": 4,
+      "run": "out/base-pack/b1/20261130T164347",
+      "file": "out/base-pack/b1/20261130T164347/MK-S-01.mp4",
+      "prediction_id": "z18h8j31tdrmr0d25nbsve6xv4",
+      "cost": 1.512,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-11-30T16:46:17.766Z; provider did not report cost; estimate used",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_at": "2026-11-30T18:02:40.806Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-11-30T18:02:55.166Z"
     }
   ]
 }

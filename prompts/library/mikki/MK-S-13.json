@@ -22,5 +22,28 @@
       "why": "base pack, room v2, 2026-11-30"
     }
   ],
-  "takes": []
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b1/20261130T164347",
+      "file": "out/base-pack/b1/20261130T164347/MK-S-13.mp4",
+      "prediction_id": "xn2hgsh7rxrmy0d25nps85hdw0",
+      "cost": 1.512,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-11-30T17:11:11.260Z; provider did not report cost; estimate used",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_at": "2026-11-30T17:57:18.987Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-11-30T17:57:30.866Z"
+    }
+  ]
 }

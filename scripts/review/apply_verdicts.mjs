@@ -73,10 +73,22 @@ function latestFor(records, clip) {
   return latest(records.filter((record) => record.clip === clip));
 }
 
-function takeClip(take) {
-  const value = String(take.run || "");
-  const slash = value.indexOf("/");
-  return slash >= 0 ? value.slice(slash + 1) : value;
+function takeClips(take) {
+  const run = String(take.run || "");
+  const slash = run.indexOf("/");
+  const candidates = [slash >= 0 ? run.slice(slash + 1) : run];
+  if (take.file) candidates.push(path.basename(String(take.file), path.extname(String(take.file))));
+  if (run) candidates.push(path.basename(run));
+  return [...new Set(candidates.filter(Boolean))];
+}
+
+function findTakeRecords(records, take) {
+  for (const clip of takeClips(take)) {
+    const current = latestFor(records, clip);
+    const raw = latestFor(records, `${clip}__raw`);
+    if (current || raw) return { clip, current, raw };
+  }
+  return null;
 }
 
 async function applyToLibrary(records, runName) {
@@ -86,11 +98,9 @@ async function applyToLibrary(records, runName) {
   for (const { file, entry } of entries) {
     let changed = false;
     for (const take of entry.takes || []) {
-      const clip = takeClip(take);
-      if (!clip) continue;
-      const current = latestFor(records, clip);
-      const raw = latestFor(records, `${clip}__raw`);
-      if (!current && !raw) continue;
+      const match = findTakeRecords(records, take);
+      if (!match) continue;
+      const { current, raw } = match;
       const before = JSON.stringify(take);
       if (current) {
         take.verdict = current.verdict;

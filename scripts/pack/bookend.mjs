@@ -37,6 +37,10 @@
  *                            sibling folder "bookend" when present).
  *   --canon <dir>            Reuse canon PNGs from an earlier run instead of
  *                            rebuilding them from this manifest's endpoints.
+ *   --mix-canon              With --canon: reuse existing PNGs, build the
+ *                            missing bases from this manifest, and copy the
+ *                            reused PNGs into <out>/canon so the output folder
+ *                            holds the combined canon set.
  *   --compare-metrics <csv>  Raw seam table to compare against (default:
  *                            <out>/../metrics.csv when present).
  *   --dog-box x0,y0,x1,y1    Dog box (default: 30,660,450,1200).
@@ -82,6 +86,7 @@ Options:
   --out <dir>              Output folder (required)
   --baseline <dir>         Earlier run to compare against (default: sibling "bookend")
   --canon <dir>            Reuse canon PNGs from an earlier run
+  --mix-canon              Reuse existing canon, build missing, copy reused PNGs to <out>/canon
   --compare-metrics <csv>  Raw seam table to compare against
   --dog-box x0,y0,x1,y1    Dog box (default: 30,660,450,1200)
   --crf <n>                x264 CRF (default: 18)
@@ -100,6 +105,7 @@ function parseArgs(argv) {
     out: null,
     baseline: null,
     canon: null,
+    mixCanon: false,
     compareMetrics: null,
     dogBox: DEFAULT_DOG_BOX,
     crf: DEFAULT_CRF,
@@ -114,6 +120,7 @@ function parseArgs(argv) {
     else if (arg === "--out") opts.out = argv[++i];
     else if (arg === "--baseline") opts.baseline = argv[++i];
     else if (arg === "--canon") opts.canon = argv[++i];
+    else if (arg === "--mix-canon") opts.mixCanon = true;
     else if (arg === "--compare-metrics") opts.compareMetrics = argv[++i];
     else if (arg === "--dog-box") {
       const box = String(argv[++i] || "").split(",").map((value) => Number(value.trim()));
@@ -130,6 +137,7 @@ function parseArgs(argv) {
   if (!opts.help) {
     if (!opts.manifest) throw new Error("--manifest is required");
     if (!opts.out) throw new Error("--out is required");
+    if (opts.mixCanon && !opts.canon) throw new Error("--mix-canon requires --canon");
     if (!Number.isFinite(opts.crf) || opts.crf < 0) throw new Error("--crf must be a number");
   }
   return opts;
@@ -688,22 +696,30 @@ async function main() {
   const reuseCanonDir = opts.canon ? path.resolve(opts.canon) : null;
   for (const [base, samples] of canonSamples) {
     if (reuseCanonDir) {
-      const file = path.join(reuseCanonDir, `${safeName(base)}.png`);
-      if (!existsSync(file)) throw new Error(`${base}: reused canon not found: ${file}`);
-      const rgb = await readRgb(file);
-      if (rgb.width !== canvas.width || rgb.height !== canvas.height) {
-        throw new Error(`${base}: canon ${file} is ${rgb.width}x${rgb.height}`);
+      const reuseFile = path.join(reuseCanonDir, `${safeName(base)}.png`);
+      if (existsSync(reuseFile)) {
+        const rgb = await readRgb(reuseFile);
+        if (rgb.width !== canvas.width || rgb.height !== canvas.height) {
+          throw new Error(`${base}: canon ${reuseFile} is ${rgb.width}x${rgb.height}`);
+        }
+        let file = reuseFile;
+        if (opts.mixCanon) {
+          file = path.join(canonDir, `${safeName(base)}.png`);
+          await copyFile(reuseFile, file);
+        }
+        canon.set(base, { file, data: rgb.data, samples });
+        canonReport.push({
+          base,
+          file,
+          reused: true,
+          samples: samples.map((sample) => `${sample.clipId}:${sample.which}`),
+          count: samples.length,
+        });
+        console.log(`  canon ${base}: reused ${reuseFile}`);
+        continue;
       }
-      canon.set(base, { file, data: rgb.data, samples });
-      canonReport.push({
-        base,
-        file,
-        reused: true,
-        samples: samples.map((sample) => `${sample.clipId}:${sample.which}`),
-        count: samples.length,
-      });
-      console.log(`  canon ${base}: reused ${file}`);
-      continue;
+      if (!opts.mixCanon) throw new Error(`${base}: reused canon not found: ${reuseFile}`);
+      console.log(`  canon ${base}: not in ${reuseCanonDir}, building from this manifest`);
     }
     const buffers = [];
     for (const sample of samples) {
