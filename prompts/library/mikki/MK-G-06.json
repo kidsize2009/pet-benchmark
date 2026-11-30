@@ -22,5 +22,22 @@
       "why": "base pack, room v2, 2026-11-30"
     }
   ],
-  "takes": []
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b3/20261130T192128",
+      "file": "out/base-pack/b3/20261130T192128/MK-G-06.mp4",
+      "prediction_id": "qe626xsszxrmt0d25qts3294bm",
+      "cost": 3.6288,
+      "verdict": null,
+      "defects": [],
+      "note": "generated 2026-11-30T19:40:01.900Z; provider did not report cost; estimate used",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      }
+    }
+  ]
 }

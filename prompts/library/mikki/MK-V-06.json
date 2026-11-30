@@ -29,7 +29,7 @@
       "file": "out/base-pack/b2/20261130T183402/MK-V-06.mp4",
       "prediction_id": "f75xxsja8nrmr0d25q0rpa381r",
       "cost": 1.8144,
-      "verdict": null,
+      "verdict": "годен",
       "defects": [],
       "note": "generated 2026-11-30T18:41:53.637Z; provider did not report cost; estimate used",
       "flags": {
@@ -37,7 +37,9 @@
         "ramp": null,
         "cushion": null,
         "return_to_anchor": null
-      }
+      },
+      "verdict_at": "2026-11-30T19:08:45.782Z",
+      "verdict_reviewer": "Pavel"
     }
   ]
 }

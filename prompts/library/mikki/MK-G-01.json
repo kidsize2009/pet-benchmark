@@ -64,6 +64,22 @@
       "verdict_reviewer": "Pavel",
       "raw_note": "",
       "raw_verdict_at": "2026-11-29T15:02:40.406Z"
+    },
+    {
+      "v": 3,
+      "run": "out/base-pack/b3/20261130T192128",
+      "file": "out/base-pack/b3/20261130T192128/MK-G-01.mp4",
+      "prediction_id": "1003k0xy49rmy0d25qkrv5m9mm",
+      "cost": 3.6288,
+      "verdict": null,
+      "defects": [],
+      "note": "generated 2026-11-30T19:25:10.999Z; provider did not report cost; estimate used",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      }
     }
   ]
 }
