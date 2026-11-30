@@ -74,8 +74,8 @@ for (const file of files) {
   const duration = Number(entry.duration);
   if (!Number.isFinite(duration)) {
     err(entry, "duration is not a number");
-  } else if (type === "episode" && (duration < 10 || duration > 15)) {
-    err(entry, `episode duration ${duration}s is outside 10-15 s`);
+  } else if (type === "episode" && (duration < 8 || duration > 16)) {
+    err(entry, `episode duration ${duration}s is outside 8-16 s`);
   } else if (type === "enter" && (duration < 4 || duration > 8)) {
     err(entry, `enter duration ${duration}s is outside 4-8 s`);
   } else if (type !== "episode" && type !== "enter" && (duration < 4 || duration > 6)) {

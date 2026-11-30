@@ -20,6 +20,16 @@
       ],
       "full_prompt": "The dog sees the viewer and wags its tail so fast that its whole long body sways from side to side, then settles, smiling at the viewer. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
       "why": "base pack, room v2, 2026-11-30"
+    },
+    {
+      "v": 2,
+      "date": "2026-11-30",
+      "action": "The dog sees the viewer and happily wags its thin, smooth, short-haired tail from side to side, so its long body sways a little, then settles, smiling at the viewer. The tail stays thin and smooth exactly as in the image and never looks fluffy.",
+      "suffix_ids": [
+        "shared@3"
+      ],
+      "full_prompt": "The dog sees the viewer and happily wags its thin, smooth, short-haired tail from side to side, so its long body sways a little, then settles, smiling at the viewer. The tail stays thin and smooth exactly as in the image and never looks fluffy. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Pavel batch-3: 'хвост распушился' — fast wagging made Seedance draw a fluffy/blurred tail. v2 describes the tail as thin and smooth and avoids 'so fast'."
     }
   ],
   "takes": [
@@ -32,6 +42,22 @@
       "verdict": null,
       "defects": [],
       "note": "generated 2026-11-30T20:05:04.303Z; provider did not report cost; estimate used",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      }
+    },
+    {
+      "v": 2,
+      "run": "out/base-pack/b3-fix/20261130T205911",
+      "file": "out/base-pack/b3-fix/20261130T205911/MK-H-16.mp4",
+      "prediction_id": "wqbzdreegxrmw0d25s1tsm2mec",
+      "cost": 3.6288,
+      "verdict": null,
+      "defects": [],
+      "note": "generated 2026-11-30T21:07:35.739Z; provider did not report cost; estimate used",
       "flags": {
         "jerks": null,
         "ramp": null,
