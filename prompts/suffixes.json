@@ -23,5 +23,30 @@
     "date": "2026-11-29",
     "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
     "reason": "E3d showed that stillness must be stated positively and the cushion named by its look. New entries use this tail."
+  },
+  "night@1": {
+    "date": "2026-11-29",
+    "text": "The room stays dark with the same night lighting; nothing gets brighter.",
+    "reason": "Night-test Part A: rejects bright night takes at the prompt level, before the shared@3 tail."
+  },
+  "place@1": {
+    "date": "2026-11-30",
+    "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. The dog stays in the same spot the whole time and does not walk anywhere. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+    "reason": "Off-cushion places (for example the armchair) cannot use the all-four-paws-on-the-cushion sentence; this keeps the same stillness lock but pins the dog to its own spot."
+  },
+  "exit@1": {
+    "date": "2026-11-30",
+    "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. Smooth, natural, continuous walking motion, no sudden snaps. The dog begins in the exact pose of the first frame and the room is empty in the final frame.",
+    "reason": "Exit clips end on the empty room, so the shared last-pose sentence is wrong; this states the first-frame pose and the empty final frame instead."
+  },
+  "enter@1": {
+    "date": "2026-11-30",
+    "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. Smooth, natural, continuous walking motion, no sudden snaps. The room is empty in the first frame and the dog settles smoothly into the exact pose of the final frame.",
+    "reason": "Enter clips start on the empty room, so the shared first-pose sentence is wrong; this states the empty first frame and the final-frame pose instead."
+  },
+  "paws_free@1": {
+    "date": "2026-11-30",
+    "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. The dog stays on the cushion the whole time. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+    "reason": "Actions such as rolling over or begging lift the paws off the cushion surface, so the all-four-paws-stay sentence would fight the action; the dog still stays on the cushion."
   }
 }

@@ -1,0 +1,26 @@
+{
+  "id": "MK-S-16",
+  "animal": "mikki",
+  "type": "exit",
+  "anchor": "day_standing",
+  "start": "out/room-v2/bases/base_day_standing_S18.png",
+  "end": "out/room-v2/room_v2_final.png",
+  "duration": 5,
+  "family": "exit",
+  "status": "промпт",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-11-30",
+      "action": "The dog steps off the cushion and walks out past the right edge of the frame.",
+      "suffix_ids": [
+        "exit@1"
+      ],
+      "full_prompt": "The dog steps off the cushion and walks out past the right edge of the frame. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. Smooth, natural, continuous walking motion, no sudden snaps. The dog begins in the exact pose of the first frame and the room is empty in the final frame.",
+      "why": "base pack, room v2, 2026-11-30"
+    }
+  ],
+  "takes": []
+}

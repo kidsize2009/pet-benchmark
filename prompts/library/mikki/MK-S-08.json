@@ -1,0 +1,65 @@
+{
+  "id": "MK-S-08",
+  "animal": "mikki",
+  "type": "night",
+  "anchor": "night_sleeping",
+  "start": "out/room-v2/bases/base_night_sleeping_S18_c3.png",
+  "end": "out/room-v2/bases/base_night_sleeping_S18_c3.png",
+  "duration": 5,
+  "family": "night_sleep",
+  "status": "промпт",
+  "registry": null,
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-11-29",
+      "action": "The dog sleeps curled up on the cushion with its eyes closed: slow, deep breathing, the belly rising and falling, one small ear twitch.",
+      "suffix_ids": [
+        "night@1",
+        "shared@3"
+      ],
+      "full_prompt": "The dog sleeps curled up on the cushion with its eyes closed: slow, deep breathing, the belly rising and falling, one small ear twitch. The room stays dark with the same night lighting; nothing gets brighter. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Night-test Part A: sleeping idle loop on the night_sleeping base (c1 placeholder until Pavel picks the sleep frame)."
+    },
+    {
+      "v": 2,
+      "date": "2026-11-29",
+      "action": "The dog sleeps curled up on the cushion with its eyes closed: slow, deep breathing, the belly rising and falling, one small ear twitch.",
+      "suffix_ids": [
+        "night@1",
+        "shared@3"
+      ],
+      "full_prompt": "The dog sleeps curled up on the cushion with its eyes closed: slow, deep breathing, the belly rising and falling, one small ear twitch. The room stays dark with the same night lighting; nothing gets brighter. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Pavel picked c3"
+    },
+    {
+      "v": 3,
+      "date": "2026-11-30",
+      "action": "The dog sleeps curled up on the cushion with its eyes closed: slow, deep breathing, the belly rising and falling, one small ear twitch.",
+      "suffix_ids": [
+        "night@1",
+        "shared@3"
+      ],
+      "full_prompt": "The dog sleeps curled up on the cushion with its eyes closed: slow, deep breathing, the belly rising and falling, one small ear twitch. The room stays dark with the same night lighting; nothing gets brighter. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "base pack, room v2, 2026-11-30"
+    }
+  ],
+  "takes": [
+    {
+      "v": 2,
+      "run": "out/night-test/20261129T190121",
+      "file": "out/night-test/20261129T190121/MK-S-08.mp4",
+      "prediction_id": "q9ykekqmmxrmy0d252qa3sjnmw",
+      "cost": 1.512,
+      "verdict": null,
+      "defects": [],
+      "note": "generated 2026-11-29T19:06:34.982Z; provider did not report cost; estimate used",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      }
+    }
+  ]
+}

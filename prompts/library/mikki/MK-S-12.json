@@ -1,0 +1,54 @@
+{
+  "id": "MK-S-12",
+  "animal": "mikki",
+  "type": "transition",
+  "anchor": "night_standing",
+  "start": "out/room-v2/bases/base_night_standing_S18.png",
+  "end": "out/room-v2/bases/base_night_lying_S18.png",
+  "duration": 5,
+  "family": "stand_lying",
+  "status": "промпт",
+  "registry": null,
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-11-29",
+      "action": "The standing dog slowly steps in place on the cushion and lies down, front paws forward, head up, looking at the viewer.",
+      "suffix_ids": [
+        "night@1",
+        "shared@3"
+      ],
+      "full_prompt": "The standing dog slowly steps in place on the cushion and lies down, front paws forward, head up, looking at the viewer. The room stays dark with the same night lighting; nothing gets brighter. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Night-test Part A: night standing to night lying transition on the existing night bases."
+    },
+    {
+      "v": 2,
+      "date": "2026-11-30",
+      "action": "The standing dog slowly steps in place on the cushion and lies down, front paws forward, head up, looking at the viewer.",
+      "suffix_ids": [
+        "night@1",
+        "shared@3"
+      ],
+      "full_prompt": "The standing dog slowly steps in place on the cushion and lies down, front paws forward, head up, looking at the viewer. The room stays dark with the same night lighting; nothing gets brighter. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "base pack, room v2, 2026-11-30"
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/night-test/20261129T190121",
+      "file": "out/night-test/20261129T190121/MK-S-12.mp4",
+      "prediction_id": "5zgnxrccgxrmy0d252vagr73zg",
+      "cost": 1.512,
+      "verdict": null,
+      "defects": [],
+      "note": "generated 2026-11-29T19:11:59.061Z; provider did not report cost; estimate used",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      }
+    }
+  ]
+}

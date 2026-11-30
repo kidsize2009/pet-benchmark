@@ -19,6 +19,8 @@ export const TYPE_DEFAULTS = {
   exit: { duration: 5, suffixes: ["shared@3"], loop: false },
   enter: { duration: 5, suffixes: ["shared@3"], loop: false },
   night: { duration: 5, suffixes: ["shared@3"], loop: true },
+  sleep: { duration: 5, suffixes: ["shared@3"], loop: true },
+  reaction: { duration: 6, suffixes: ["shared@3"], loop: true },
 };
 
 export function today() {

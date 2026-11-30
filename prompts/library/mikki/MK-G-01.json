@@ -3,11 +3,11 @@
   "animal": "mikki",
   "type": "episode",
   "anchor": "day_sitting",
-  "start": "out/base-v2/base_day_sitting_S18_c2.png",
-  "end": "out/base-v2/base_day_sitting_S18_c2.png",
+  "start": "out/room-v2/bases/base_day_sitting_S18_c2.png",
+  "end": "out/room-v2/bases/base_day_sitting_S18_c2.png",
   "duration": 12,
   "family": "yawn",
-  "status": "годен",
+  "status": "промпт",
   "registry": "MK-G-01",
   "versions": [
     {
@@ -30,6 +30,16 @@
       ],
       "full_prompt": "The dog stays sitting on the cushion. It yawns widely, licks its nose, blinks slowly, looks at the window, then back at the viewer. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
       "why": "Canonical going-forward prompt: shared@3, positive stillness and named cushion. No take."
+    },
+    {
+      "v": 3,
+      "date": "2026-11-30",
+      "action": "The dog stays sitting on the cushion. It yawns widely, licks its nose, blinks slowly, looks at the window, then back at the viewer.",
+      "suffix_ids": [
+        "shared@3"
+      ],
+      "full_prompt": "The dog stays sitting on the cushion. It yawns widely, licks its nose, blinks slowly, looks at the window, then back at the viewer. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "base pack, room v2, 2026-11-30"
     }
   ],
   "takes": [

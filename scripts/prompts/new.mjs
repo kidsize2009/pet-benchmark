@@ -13,9 +13,11 @@ import {
 
 const HELP = `Usage: node scripts/prompts/new.mjs --id <ID> --type <type> --anchor <pose> --start <file> --end <file> --family <family> --action "<text>" [options]
 
-Types: idle, episode, transition, exit, enter, night.
+Types: idle, episode, transition, exit, enter, night, sleep, reaction.
 Options:
   --duration <s>       Default from the type template.
+  --suffixes <list>    Comma-separated suffix ids (default: type template).
+  --place <name>       Dog spot: cushion, armchair, ... (default: cushion).
   --registry <id>      Registry ID (default: null).
   --status <text>      Default: тест.
   --why <text>         Why this prompt exists.
@@ -23,7 +25,7 @@ Options:
 `;
 
 function parseArgs(argv) {
-  const opts = { status: "тест", registry: null, duration: null, why: "", force: false };
+  const opts = { status: "тест", registry: null, duration: null, why: "", force: false, place: "cushion", suffixes: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--help" || arg === "-h") opts.help = true;
@@ -35,6 +37,8 @@ function parseArgs(argv) {
     else if (arg === "--family") opts.family = argv[++i];
     else if (arg === "--action") opts.action = argv[++i];
     else if (arg === "--duration") opts.duration = Number(argv[++i]);
+    else if (arg === "--suffixes") opts.suffixes = String(argv[++i] || "").split(",").map((value) => value.trim()).filter(Boolean);
+    else if (arg === "--place") opts.place = String(argv[++i] || "").trim() || "cushion";
     else if (arg === "--registry") opts.registry = argv[++i];
     else if (arg === "--status") opts.status = argv[++i];
     else if (arg === "--why") opts.why = argv[++i];
@@ -71,6 +75,10 @@ for (const file of [opts.start, opts.end]) {
 }
 
 const suffixes = await loadSuffixes();
+const suffixIds = opts.suffixes ? opts.suffixes : [...template.suffixes];
+for (const id of suffixIds) {
+  if (!suffixes[id]) throw new Error(`Unknown suffix: ${id}`);
+}
 const file = path.join(LIBRARY_DIR, `${opts.id}.json`);
 if (!opts.force && (await exists(file))) throw new Error(`Entry exists: ${file}. Use --force to overwrite.`);
 
@@ -85,13 +93,14 @@ const entry = {
   family: opts.family,
   status: opts.status,
   registry: opts.registry,
+  place: opts.place,
   versions: [
     {
       v: 1,
       date: today(),
       action: opts.action.trim(),
-      suffix_ids: template.suffixes,
-      full_prompt: composePrompt(opts.action, template.suffixes, suffixes),
+      suffix_ids: suffixIds,
+      full_prompt: composePrompt(opts.action, suffixIds, suffixes),
       why: opts.why || `Created from the ${opts.type} template.`,
     },
   ],
@@ -100,4 +109,4 @@ const entry = {
 
 await writeEntryFile(file, entry);
 console.log(`Wrote ${path.relative(process.cwd(), file)}`);
-console.log(`Duration ${duration}s; suffixes ${template.suffixes.join(", ")}`);
+console.log(`Duration ${duration}s; suffixes ${suffixIds.join(", ")}`);

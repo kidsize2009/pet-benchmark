@@ -1,0 +1,26 @@
+{
+  "id": "MK-G-06",
+  "animal": "mikki",
+  "type": "episode",
+  "anchor": "day_lying",
+  "start": "out/room-v2/bases/base_day_lying_S18.png",
+  "end": "out/room-v2/bases/base_day_lying_S18.png",
+  "duration": 12,
+  "family": "sigh",
+  "status": "промпт",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-11-30",
+      "action": "The dog sighs, lowers its chin onto its front paws, rests for a moment, then lifts its head again and looks at the viewer.",
+      "suffix_ids": [
+        "shared@3"
+      ],
+      "full_prompt": "The dog sighs, lowers its chin onto its front paws, rests for a moment, then lifts its head again and looks at the viewer. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "base pack, room v2, 2026-11-30"
+    }
+  ],
+  "takes": []
+}

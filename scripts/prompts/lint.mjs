@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import path from "node:path";
 import {
-  DEFAULT_SUFFIX,
   ROOT,
   TYPE_DEFAULTS,
   exists,
@@ -77,7 +76,9 @@ for (const file of files) {
     err(entry, "duration is not a number");
   } else if (type === "episode" && (duration < 10 || duration > 15)) {
     err(entry, `episode duration ${duration}s is outside 10-15 s`);
-  } else if (type !== "episode" && (duration < 4 || duration > 6)) {
+  } else if (type === "enter" && (duration < 4 || duration > 8)) {
+    err(entry, `enter duration ${duration}s is outside 4-8 s`);
+  } else if (type !== "episode" && type !== "enter" && (duration < 4 || duration > 6)) {
     err(entry, `${type} duration ${duration}s is outside 4-6 s`);
   }
 
@@ -88,21 +89,38 @@ for (const file of files) {
   }
   const prompt = String(latest.full_prompt || "");
   const suffixIds = Array.isArray(latest.suffix_ids) ? latest.suffix_ids : [];
+  const place = String(entry.place || "cushion");
+  const isPavel = entry.source === "pavel";
 
-  if (!suffixIds.includes(DEFAULT_SUFFIX)) {
-    err(entry, `latest version v${latest.v} must use ${DEFAULT_SUFFIX}`);
-  }
-  if (!/static tripod shot/i.test(prompt)) {
-    err(entry, `latest version v${latest.v} is missing "Static tripod shot."`);
-  }
-  if (!/remain completely frozen, rigid, and locked in position/i.test(prompt)) {
-    err(entry, `latest version v${latest.v} is missing the positive stillness sentence`);
-  }
-  if (!/first (image pose|frame)/i.test(prompt)) {
-    err(entry, `latest version v${latest.v} is missing a first-frame/start-pose sentence`);
-  }
-  if (!/(last image pose|final frame)/i.test(prompt)) {
-    err(entry, `latest version v${latest.v} is missing a last-frame/end-pose sentence`);
+  if (!isPavel) {
+    const tailIds = ["shared@3", "paws_free@1", "place@1", "exit@1", "enter@1"];
+    const tails = suffixIds.filter((id) => tailIds.includes(id));
+    if (tails.length !== 1) {
+      err(entry, `latest version v${latest.v} must use exactly one tail (${tailIds.join(", ")}); found ${tails.length}`);
+    } else {
+      const tail = tails[0];
+      if (type === "exit" && tail !== "exit@1") {
+        err(entry, `exit entry must use exit@1, not ${tail}`);
+      } else if (type === "enter" && tail !== "enter@1") {
+        err(entry, `enter entry must use enter@1, not ${tail}`);
+      } else if (type !== "exit" && type !== "enter" && place !== "cushion" && tail !== "place@1") {
+        err(entry, `place "${place}" must use place@1, not ${tail}`);
+      } else if (type !== "exit" && type !== "enter" && place === "cushion" && tail !== "shared@3" && tail !== "paws_free@1") {
+        err(entry, `cushion entry must use shared@3 or paws_free@1, not ${tail}`);
+      }
+    }
+    if (!/static tripod shot/i.test(prompt)) {
+      err(entry, `latest version v${latest.v} is missing "Static tripod shot."`);
+    }
+    if (!/remain completely frozen, rigid, and locked in position/i.test(prompt)) {
+      err(entry, `latest version v${latest.v} is missing the positive stillness sentence`);
+    }
+    if (type !== "enter" && !/first (image pose|frame)/i.test(prompt)) {
+      err(entry, `latest version v${latest.v} is missing a first-frame/start-pose sentence`);
+    }
+    if (type !== "exit" && !/(last image pose|final frame)/i.test(prompt)) {
+      err(entry, `latest version v${latest.v} is missing a last-frame/end-pose sentence`);
+    }
   }
 
   const hasIdle = suffixIds.includes("idle@1");
@@ -140,7 +158,7 @@ for (const file of files) {
   }
 
   if (entry.registry_new && !entry.registry) warn(entry, "registry_new is set but registry is null");
-  if (latest.date && latest.date < "2026-11-29" && suffixIds.includes(DEFAULT_SUFFIX)) {
+  if (latest.date && latest.date < "2026-11-29" && suffixIds.includes("shared@3")) {
     warn(entry, "shared@3 is back-dated before 2026-11-29");
   }
 }
