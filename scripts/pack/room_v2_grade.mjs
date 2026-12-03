@@ -64,8 +64,39 @@ function morph(mask, radius, dilate) {
   return out;
 }
 
-function buildGlassMask(day) {
-  const X0 = 30, X1 = 188, Y0 = 392, Y1 = 1038;
+// Precise window glass geometry: the brown frame/mullions/transoms form a
+// closed outline. Flood the non-frame from the image border; the enclosed
+// non-frame region is the glass. This excludes the bright wall just outside the
+// arch, which a pure colour key cannot separate from cloud.
+function buildPreciseGlassMask(day) {
+  const frame = new Uint8Array(NPIX);
+  for (let p = 0; p < NPIX; p++) {
+    const o = p * 3, r = day[o], g = day[o + 1], b = day[o + 2], l = (r + g + b) / 3;
+    if ((r > g + 8 && r > b + 24 && l < 215) || l < 95) frame[p] = 1;
+  }
+  const frameD = morph(frame, 1, true);
+  const outside = new Uint8Array(NPIX);
+  const queue = new Int32Array(NPIX);
+  let head = 0, tail = 0;
+  const push = (p) => { if (!outside[p] && !frameD[p]) { outside[p] = 1; queue[tail++] = p; } };
+  for (let x = 0; x < W; x++) { push(x); push((H - 1) * W + x); }
+  for (let y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
+  while (head < tail) {
+    const p = queue[head++], x = p % W, y = (p - x) / W;
+    if (x > 0) push(p - 1);
+    if (x < W - 1) push(p + 1);
+    if (y > 0) push(p - W);
+    if (y < H - 1) push(p + W);
+  }
+  const mask = new Uint8Array(NPIX);
+  for (let y = 370; y < 895; y++) for (let x = 16; x < 196; x++) {
+    const p = y * W + x;
+    if (!frameD[p] && !outside[p]) mask[p] = 1;
+  }
+  return mask;
+}
+
+function buildGlassMask(day) {  const X0 = 30, X1 = 188, Y0 = 392, Y1 = 1038;
   const raw = new Uint8Array(NPIX);
   for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) {
     const p = y * W + x, o = p * 3;
@@ -108,13 +139,111 @@ function buildGlassMask(day) {
   return { binary: mask, core, alpha, stats: { area, fraction: area / NPIX, x0: minx, y0: miny, x1: maxx + 1, y1: maxy + 1 } };
 }
 
-function keyPx(r, g, b) {
+export function keyPx(r, g, b) {
   const l = (r + g + b) / 3, mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx - mn;
   const s = clamp01;
   const blue = s((b - r - 3) / 14) * s((l - 60) / 50) * s((b - g + 12) / 16);
   const green = s((g - b - 15) / 25) * s((g - r + 14) / 18) * s((l - 80) / 50);
   const cloud = s((l - 160) / 45) * s((60 - sat) / 24) * s((b - r + 45) / 22);
   return Math.max(blue, green, cloud);
+}
+
+const smoothstep01 = (lo, hi, v) => {
+  const t = clamp01((v - lo) / Math.max(1e-6, hi - lo));
+  return t * t * (3 - 2 * t);
+};
+
+// Soft per-frame window alpha: the frame itself supplies the glass key, but it
+// is only allowed inside the registered plate glass mask dilated by `dilate`.
+export function windowAlphaFor(frame, regionReg, occl = null, { lo = 0.08, hi = 0.32, gate = null } = {}) {
+  const alpha = new Float32Array(NPIX);
+  for (let p = 0; p < NPIX; p++) {
+    if (!regionReg[p]) continue;
+    if (occl && occl[p]) continue;
+    const o = p * 3;
+    let a = smoothstep01(lo, hi, keyPx(frame[o], frame[o + 1], frame[o + 2]));
+    if (gate) a *= gate[p];
+    alpha[p] = a;
+  }
+  return alpha;
+}
+
+// Extend the target glass under the registered mullions/frame so an antialiased
+// glass key never blends in the target's structure colour. The plate glass mask
+// (not an eroded or rectangular mask) is the source, and the fill is limited to
+// the region that the per-frame key can reach.
+export function extendTargetGlass(targetReg, sourceReg, regionReg) {  const out = Buffer.from(targetReg);
+  const known = Uint8Array.from(sourceReg);
+  const queue = new Int32Array(regionReg.length);
+  let head = 0, tail = 0;
+  for (let p = 0; p < NPIX; p++) if (known[p] && regionReg[p]) queue[tail++] = p;
+  while (head < tail) {
+    const p = queue[head++];
+    const x = p % W, y = (p - x) / W;
+    for (let d = 0; d < 4; d++) {
+      const nx = x + (d === 0 ? -1 : d === 1 ? 1 : 0);
+      const ny = y + (d === 2 ? -1 : d === 3 ? 1 : 0);
+      if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+      const q = ny * W + nx;
+      if (!regionReg[q] || known[q]) continue;
+      let r = 0, g = 0, b = 0, n = 0;
+      for (let e = 0; e < 4; e++) {
+        const ax = nx + (e === 0 ? -1 : e === 1 ? 1 : 0);
+        const ay = ny + (e === 2 ? -1 : e === 3 ? 1 : 0);
+        if (ax < 0 || ax >= W || ay < 0 || ay >= H) continue;
+        const aq = ay * W + ax;
+        if (!known[aq]) continue;
+        const ao = aq * 3;
+        r += out[ao]; g += out[ao + 1]; b += out[ao + 2]; n++;
+      }
+      if (!n) continue;
+      const o = q * 3;
+      out[o] = Math.round(r / n);
+      out[o + 1] = Math.round(g / n);
+      out[o + 2] = Math.round(b / n);
+      known[q] = 1;
+      queue[tail++] = q;
+    }
+  }
+  return smoothRegionRgb(out, regionReg, 2);
+}
+
+// Box-smooth the inpainted target glass only inside the reachable region, so
+// the BFS extension cannot leave blocky steps along the arch or right frame.
+function smoothRegionRgb(buffer, region, radius) {
+  const out = Buffer.from(buffer);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const p = y * W + x;
+    if (!region[p]) continue;
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let dy = -radius; dy <= radius; dy++) for (let dx = -radius; dx <= radius; dx++) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+      const q = ny * W + nx;
+      if (!region[q]) continue;
+      const o = q * 3;
+      r += buffer[o]; g += buffer[o + 1]; b += buffer[o + 2]; n++;
+    }
+    if (!n) continue;
+    const o = p * 3;
+    out[o] = Math.round(r / n); out[o + 1] = Math.round(g / n); out[o + 2] = Math.round(b / n);
+  }
+  return out;
+}
+
+// Plate-space helpers for the on-device grade kit.
+export function buildPlateGateMask(binary, dilateRadius = 1, blurRadius = 1) {
+  return boxBlurF(Float32Array.from(morph(binary, dilateRadius, true)), blurRadius);
+}
+
+export function buildPlateTargetGlass(target, binary) {
+  const source = morph(binary, 4, false);
+  const fill = morph(binary, 24, true);
+  return extendTargetGlass(target, source, fill);
+}
+
+export function buildPlateGlassCore(binary, radius = 3) {
+  return morph(binary, radius, false);
 }
 
 const KEYWIN = { x0: 16, x1: 200, y0: 376, y1: 1056 };
@@ -357,7 +486,7 @@ function buildGain(target, gradedDay, sigma, glassMask) {
   return upsampleGain(blurred, w2, h2);
 }
 
-export function gradeFrame(src, luts, m, gain, alpha, occl, plate, alphaBytes = false) {
+export function gradeFrame(src, luts, m, gain, alpha, occl, plate, alphaBytes = false, windowLumaWeight = 0.5) {
   const out = Buffer.alloc(NPIX * 3);
   const L0 = luts[0], L1 = luts[1], L2 = luts[2];
   const m00 = m[0][0], m01 = m[0][1], m02 = m[0][2];
@@ -376,9 +505,16 @@ export function gradeFrame(src, luts, m, gain, alpha, occl, plate, alphaBytes = 
       let a = alpha[p] * aScale;
       if (occl && occl[p]) a = 0;
       if (a > 0.001) {
-        R = R * (1 - a) + plate[o] * a;
-        G = G * (1 - a) + plate[o + 1] * a;
-        B = B * (1 - a) + plate[o + 2] * a;
+        // Luminance-aware target-glass composite. The target supplies the
+        // chroma; a configurable fraction of its luminance difference is kept.
+        // At 0.5 the glass edge keeps about half of the day/grade luminance
+        // slope, which avoids a bright target-glass step against the mullions.
+        const Lg = 0.299 * R + 0.587 * G + 0.114 * B;
+        const Lt = 0.299 * plate[o] + 0.587 * plate[o + 1] + 0.114 * plate[o + 2];
+        const drop = (1 - windowLumaWeight) * (Lt - Lg);
+        R += a * ((plate[o] - R) - drop);
+        G += a * ((plate[o + 1] - G) - drop);
+        B += a * ((plate[o + 2] - B) - drop);
       }
     }
     out[o] = Math.round(R); out[o + 1] = Math.round(G); out[o + 2] = Math.round(B);
@@ -400,8 +536,10 @@ export async function buildRoomV2Models({ dayPath, morningPath, eveningPath }) {
   const day = await readRgb(dayPath);
   const targets = { morning: await readRgb(morningPath), evening: await readRgb(eveningPath) };
   const win = buildGlassMask(day);
+  win.windowMask = buildPreciseGlassMask(day);
   const plateKey = buildPlateKey(day);
   const gainGlass = buildGainGlassMask(plateKey, win.binary);
+  const lightExclusion = morph(win.binary, 12, true);
   const keep = new Uint8Array(NPIX);
   for (let p = 0; p < NPIX; p++) keep[p] = win.binary[p] ? 0 : 1;
 
@@ -419,8 +557,10 @@ export async function buildRoomV2Models({ dayPath, morningPath, eveningPath }) {
     const { m } = fitMatrix(curvedBuf, target, keep);
     const global = gradeGlobal(day, luts, m);
     const gradedF = gradePlateFloat(day, luts, m);
-    const gain25 = buildGain(target, gradedF, 25, null);
-    const gainV3 = buildGain(target, gradedF, 25, gainGlass);
+    // The light map must not sample the bright window glass: otherwise the
+    // sigma-25 blur tints the wall next to the window.
+    const gain25 = buildGain(target, gradedF, 25, lightExclusion);
+    const gainV3 = buildGain(target, gradedF, 25, lightExclusion);
     models[name] = { luts, m, global, gain25, gainV3 };
   }
 
@@ -528,6 +668,7 @@ export function buildRegistered({ day, target, gains, win, s, tx, ty }) {
   const alphaReg = new Float32Array(NPIX);
   const coreReg = new Uint8Array(NPIX);
   const binaryReg = new Uint8Array(NPIX);
+  const windowMask = win.windowMask ?? win.binary;
   const gainsReg = {};
   for (const k of Object.keys(gains)) {
     gainsReg[k] = [new Float32Array(NPIX), new Float32Array(NPIX), new Float32Array(NPIX)];
@@ -538,10 +679,20 @@ export function buildRegistered({ day, target, gains, win, s, tx, ty }) {
     for (let c = 0; c < 3; c++) { dayReg[o + c] = Math.round(d[c]); targetReg[o + c] = Math.round(t[c]); }
     alphaReg[p] = bilF(win.alpha, p);
     coreReg[p] = bilF(win.core, p) >= 0.5 ? 1 : 0;
-    binaryReg[p] = bilF(win.binary, p) >= 0.5 ? 1 : 0;
+    binaryReg[p] = bilF(windowMask, p) >= 0.5 ? 1 : 0;
     for (const [k, g] of Object.entries(gains)) for (let c = 0; c < 3; c++) gainsReg[k][c][p] = bilF(g[c], p);
   }
-  return { dayReg, targetReg, alphaReg, coreReg, binaryReg, gainsReg, transform: { s, tx, ty } };
+  // The per-frame key may reach 6 px outside the registered plate glass mask,
+  // so antialiased mullion/frame edges are fully covered by the paste. The
+  // target glass is sampled only from a 4 px-eroded core, so target structure
+  // that does not line up with the plate is never pasted.
+  const regionReg = morph(binaryReg, 6, true);
+  const sourceReg = morph(binaryReg, 4, false);
+  const fillReg = morph(binaryReg, 24, true);
+  // Soft plate gate: allows 2 px of registration slack and a 2 px feather, but
+  // stops the bright wall just outside the arch from being keyed as glass.
+  const gateReg = boxBlurF(Float32Array.from(morph(binaryReg, 1, true)), 1);
+  return { dayReg, targetReg, alphaReg, coreReg, binaryReg, regionReg, sourceReg, fillReg, gateReg, gainsReg, transform: { s, tx, ty } };
 }
 
 export function keyRegionFrom(binaryReg) {
