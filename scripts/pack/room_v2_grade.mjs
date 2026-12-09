@@ -625,11 +625,27 @@ export function dogMaskFor(frame, dayReg, { threshold = 25, dilate = 3 } = {}) {
   return dilate > 0 ? morph(mask, dilate, true) : mask;
 }
 
+function roundToEven(value) {
+  const floor = Math.floor(value);
+  const diff = value - floor;
+  if (diff > 0.5) return floor + 1;
+  if (diff < 0.5) return floor;
+  return floor % 2 === 0 ? floor : floor + 1;
+}
+
 export function blendRgb(original, canon, canonWeight) {
   if (canonWeight >= 1) return Buffer.from(canon);
   if (canonWeight <= 0) return Buffer.from(original);
   const out = Buffer.alloc(original.length);
-  for (let i = 0; i < original.length; i++) out[i] = Math.round(canon[i] * canonWeight + original[i] * (1 - canonWeight));
+  for (let c = 0; c < 3; c += 1) {
+    let carry = 0;
+    for (let i = c; i < original.length; i += 3) {
+      const exact = canon[i] * canonWeight + original[i] * (1 - canonWeight) + carry;
+      const rounded = Math.round(exact);
+      out[i] = rounded;
+      carry = exact - rounded;
+    }
+  }
   return out;
 }
 

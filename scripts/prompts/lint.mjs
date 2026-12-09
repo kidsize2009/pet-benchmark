@@ -45,11 +45,15 @@ function warn(entry, message) {
   warnings.push(`${entry.id || path.basename(entry.__file)}: ${message}`);
 }
 
+function forbiddenEars(text) {
+  return /\bears?\s+(?:perk\s+)?up\b/i.test(text);
+}
+
 function forbiddenLeg(text) {
   const matches = [...text.matchAll(/\blegs?\b/gi)];
   for (const match of matches) {
     const before = text.slice(Math.max(0, match.index - 24), match.index).toLowerCase();
-    if (/\b(hind|front|four|its|dog's|dog’s|paw|paws)\s*$/.test(before)) continue;
+    if (/\b(hind|front|back|four|its|his|her|dog's|dogвЂ™s|paw|paws)\s*$/.test(before)) continue;
     return true;
   }
   return false;
@@ -74,11 +78,15 @@ for (const file of files) {
   const duration = Number(entry.duration);
   if (!Number.isFinite(duration)) {
     err(entry, "duration is not a number");
-  } else if (type === "episode" && (duration < 8 || duration > 16)) {
-    err(entry, `episode duration ${duration}s is outside 8-16 s`);
+  } else if (type === "episode" && (duration < 6 || duration > 16)) {
+    err(entry, `episode duration ${duration}s is outside 6-16 s`);
+  } else if (type === "story" && (duration < 8 || duration > 16)) {
+    err(entry, `story duration ${duration}s is outside 8-16 s`);
   } else if (type === "enter" && (duration < 4 || duration > 8)) {
     err(entry, `enter duration ${duration}s is outside 4-8 s`);
-  } else if (type !== "episode" && type !== "enter" && (duration < 4 || duration > 6)) {
+  } else if (type === "transition" && (duration < 4 || duration > 8)) {
+    err(entry, `transition duration ${duration}s is outside 4-8 s`);
+  } else if (type !== "episode" && type !== "story" && type !== "enter" && type !== "transition" && (duration < 4 || duration > 6)) {
     err(entry, `${type} duration ${duration}s is outside 4-6 s`);
   }
 
@@ -93,7 +101,7 @@ for (const file of files) {
   const isPavel = entry.source === "pavel";
 
   if (!isPavel) {
-    const tailIds = ["shared@3", "paws_free@1", "place@1", "exit@1", "enter@1"];
+    const tailIds = ["shared@3", "paws_free@1", "place@1", "exit@1", "enter@1", "empty@1", "fast@1", "transition_noend@1", "roundtrip@1"];
     const tails = suffixIds.filter((id) => tailIds.includes(id));
     if (tails.length !== 1) {
       err(entry, `latest version v${latest.v} must use exactly one tail (${tailIds.join(", ")}); found ${tails.length}`);
@@ -103,10 +111,15 @@ for (const file of files) {
         err(entry, `exit entry must use exit@1, not ${tail}`);
       } else if (type === "enter" && tail !== "enter@1") {
         err(entry, `enter entry must use enter@1, not ${tail}`);
-      } else if (type !== "exit" && type !== "enter" && place !== "cushion" && tail !== "place@1") {
-        err(entry, `place "${place}" must use place@1, not ${tail}`);
-      } else if (type !== "exit" && type !== "enter" && place === "cushion" && tail !== "shared@3" && tail !== "paws_free@1") {
-        err(entry, `cushion entry must use shared@3 or paws_free@1, not ${tail}`);
+      } else if (tail === "transition_noend@1" && (type !== "transition" || !entry.no_last_frame)) {
+        err(entry, `transition_noend@1 is only for a transition with no_last_frame: true, not ${type}`);
+      } else if (type !== "exit" && type !== "enter" && place !== "cushion" && tail !== "place@1" && tail !== "empty@1" && tail !== "roundtrip@1") {
+        err(entry, `place "${place}" must use place@1, empty@1, or roundtrip@1, not ${tail}`);
+      } else if (type !== "exit" && type !== "enter" && place === "cushion" && tail !== "shared@3" && tail !== "paws_free@1" && tail !== "fast@1" && tail !== "transition_noend@1" && tail !== "roundtrip@1") {
+        err(entry, `cushion entry must use shared@3, paws_free@1, transition_noend@1, or roundtrip@1, not ${tail}`);
+      }
+      if (tail === "roundtrip@1" && !entry.round_trip_cut) {
+        err(entry, "roundtrip@1 is only for a cut entry with round_trip_cut: true");
       }
     }
     if (!/static tripod shot/i.test(prompt)) {
@@ -118,29 +131,72 @@ for (const file of files) {
     if (type !== "enter" && !/first (image pose|frame)/i.test(prompt)) {
       err(entry, `latest version v${latest.v} is missing a first-frame/start-pose sentence`);
     }
-    if (type !== "exit" && !/(last image pose|final frame)/i.test(prompt)) {
+    if (type !== "exit" && !entry.no_last_frame && !/(last image pose|final frame)/i.test(prompt)) {
       err(entry, `latest version v${latest.v} is missing a last-frame/end-pose sentence`);
+    }
+    if (entry.no_last_frame && !/first (image pose|frame)/i.test(prompt)) {
+      err(entry, `latest version v${latest.v} is missing a first-frame/start-pose sentence`);
     }
   }
 
   const hasIdle = suffixIds.includes("idle@1");
-  if (hasIdle && type !== "idle") {
-    err(entry, `idle@1 is only allowed on idle, not ${type}`);
+  const hasIdleNoViewer = suffixIds.includes("idle_noviewer@1");
+  const hasIdleNoViewer2 = suffixIds.includes("idle_noviewer@2");
+  const hasSleep = suffixIds.includes("sleep@1");
+  const idleVariants = [hasIdle, hasIdleNoViewer, hasIdleNoViewer2, hasSleep].filter(Boolean).length;
+  if (idleVariants > 0 && type !== "idle") {
+    err(entry, "idle@1, idle_noviewer@1, idle_noviewer@2 and sleep@1 are only allowed on idle");
   }
-  if (type === "idle" && !hasIdle) {
-    err(entry, "idle entry must use idle@1");
+  if (type === "idle" && idleVariants === 0) {
+    err(entry, "idle entry must use idle@1, idle_noviewer@1, idle_noviewer@2 or sleep@1");
+  }
+  if (idleVariants > 1) {
+    err(entry, "idle prompt cannot use more than one idle/sleep tail");
   }
   if (type === "idle") {
-    if (!/subtle, natural motion:/i.test(prompt)) err(entry, "idle prompt is missing the idle@1 motion text");
-    if (!/keeps looking at the viewer/i.test(prompt)) err(entry, "idle prompt is missing the idle@1 viewer text");
+    if (!/subtle, natural motion:/i.test(prompt)) err(entry, "idle prompt is missing the idle motion text");
+    if (hasIdle && !/keeps looking at the viewer/i.test(prompt)) err(entry, "idle prompt is missing the idle@1 viewer text");
+    if ((hasIdleNoViewer || hasIdleNoViewer2) && /keeps looking at the viewer/i.test(prompt)) err(entry, "no-viewer idle prompt must not say the dog keeps looking at the viewer");
+    const sleepingCanon = [entry.start, entry.end].some((value) => /sleep/i.test(path.basename(String(value || ""), path.extname(String(value || "")))));
+    const blinkText = prompt.replace(/no blink/gi, "");
+    if (hasSleep && !sleepingCanon) err(entry, "sleep@1 requires a sleeping start or end canon");
+    if (hasSleep && /\bblink/i.test(blinkText)) err(entry, "sleep@1 prompt must not mention a blink");
+  }
+
+  const sentences = prompt
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) => sentence.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim())
+    .filter((sentence) => sentence.length >= 10);
+  const seen = new Set();
+  for (const sentence of sentences) {
+    if (seen.has(sentence)) err(entry, `latest version repeats a sentence: "${sentence.slice(0, 90)}"`);
+    seen.add(sentence);
+  }
+  const sleeping = [entry.start, entry.end].some((value) => /sleep/i.test(path.basename(String(value || ""), path.extname(String(value || "")))));
+  if (sleeping && /\bblink/i.test(prompt.replace(/no blink/gi, ""))) {
+    err(entry, "latest version mentions a blink while the start or end canon is a sleeping pose");
   }
 
   const forbidden = /\b(human|humans|person|persons|people|someone|man|woman|men|women|hands?|shoulders?)\b/i;
-  if (forbidden.test(prompt)) err(entry, `latest version contains a forbidden people/body-part word`);
+  const negativeOnly = prompt
+    .replace(/\bno (?:people|persons|humans)\b/gi, "")
+    .replace(/\bno (?:hands|shoulders)\b/gi, "");
+  if (forbidden.test(negativeOnly)) err(entry, `latest version contains a forbidden people/body-part word`);
+  if (forbiddenEars(prompt)) {
+    const acceptedTake = (entry.takes || []).some((take) => take.verdict === "РіРѕРґРµРЅ" || take.verdict === "СЃ РѕРіРѕРІРѕСЂРєРѕР№");
+    if (acceptedTake) {
+      warn(entry, "historical accepted prompt uses \"ears up\"/\"ears perk up\"; new prompts must use the floppy-ear wording");
+    } else {
+      err(entry, "latest version uses \"ears up\"/\"ears perk up\"; use the floppy-ear wording");
+    }
+  }
   if (forbiddenLeg(prompt)) err(entry, "latest version contains an unexplained \"leg/legs\"");
   if (/from\s+off[\s-]?screen/i.test(prompt)) err(entry, "latest version uses \"from off-screen\"");
 
-  if (template.loop) {
+  if (entry.no_last_frame) {
+    if (type !== "transition") err(entry, `no_last_frame is only allowed on transition`);
+    if (entry.end) err(entry, `no_last_frame entry must have end: null`);
+  } else if (template.loop) {
     if (String(entry.start || "").replaceAll("\\", "/") !== String(entry.end || "").replaceAll("\\", "/")) {
       err(entry, `${type} start must equal end`);
     }
@@ -149,12 +205,32 @@ for (const file of files) {
   }
 
   for (const key of ["start", "end"]) {
+    if (key === "end" && entry.no_last_frame) continue;
     const value = entry[key];
     if (!value) {
       err(entry, `missing ${key}`);
       continue;
     }
     if (!(await exists(resolveRepoPath(value)))) err(entry, `${key} file not found: ${value}`);
+  }
+
+  const baseOf = (value) => path.basename(String(value || ""), path.extname(String(value || ""))).toLowerCase();
+  const emptyStart = baseOf(entry.start).includes("empty");
+  const emptyEnd = baseOf(entry.end).includes("empty");
+  if (emptyStart && emptyEnd) {
+    if (!entry.round_trip_cut) {
+      err(entry, "empty -> empty generation is forbidden by rule 24; only a cut from a round trip may be empty at both ends");
+    } else {
+      if (!entry.round_trip_source) {
+        err(entry, "round_trip_cut is set but round_trip_source is missing");
+      } else if (!(await exists(resolveRepoPath(entry.round_trip_source)))) {
+        err(entry, `round_trip_source file not found: ${entry.round_trip_source}`);
+      }
+      if (!Array.isArray(entry.round_trip_cut_frames) || entry.round_trip_cut_frames.length !== 2
+        || entry.round_trip_cut_frames.some((value) => !Number.isFinite(Number(value)))) {
+        err(entry, "round_trip_cut requires round_trip_cut_frames: [firstFrame, lastFrame]");
+      }
+    }
   }
 
   if (entry.registry_new && !entry.registry) warn(entry, "registry_new is set but registry is null");

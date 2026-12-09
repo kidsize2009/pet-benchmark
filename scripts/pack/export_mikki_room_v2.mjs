@@ -26,6 +26,10 @@ import {
   extendTargetGlass, fitClipTransformBuffers, gradeFrame, mae,
   windowAlphaFor,
 } from "./room_v2_grade.mjs";
+import {
+  applyGainMap, buildExcludeMask, buildGainMap, buildGlassMask, buildHardExcludeMask, buildMotionMask,
+  divideCanonByGainMap, meanMapOverMask,
+} from "./lightmap_gain.mjs";
 
 const require = createRequire(import.meta.url);
 const ffmpeg = require("ffmpeg-static");
@@ -113,6 +117,14 @@ function energyFor(clip) {
 const DOG_BOX = { x0: 30, y0: 660, x1: 450, y1: 1200 };
 const PHASE_ORDER = ["morning", "day", "evening", "winddown", "night", "bedtime"];
 const KIND_ORDER = { idle: 0, transition: 1, episode: 2, action: 3 };
+const GLASS_MASK_PATH = path.join(PACK, "grade", "window_mask.png");
+let GLASS_MASK = null;
+
+async function loadGlassMask() {
+  const raw = await sharp(GLASS_MASK_PATH).greyscale().raw().toBuffer();
+  if (raw.length !== NPIX) throw new Error(`window mask ${raw.length} bytes, expected ${NPIX}`);
+  return buildGlassMask({ width: W, height: H, rawMask: raw, threshold: 127, dilateRadius: 8, bottomY: 960, rect: { x0: 0, y0: 560, x1: 190, y1: 960 } });
+}
 
 function safeName(value) {
   return String(value).replace(/[^A-Za-z0-9._-]+/g, "_");
@@ -140,12 +152,20 @@ function dogMaskForClip(frame, ref) {
   return mask;
 }
 
+function roundToEven(value) {
+  const floor = Math.floor(value);
+  const diff = value - floor;
+  if (diff > 0.5) return floor + 1;
+  if (diff < 0.5) return floor;
+  return floor % 2 === 0 ? floor : floor + 1;
+}
+
 function applyChannelGain(frame, gain) {
   const out = Buffer.alloc(FRAME_BYTES);
   for (let o = 0; o < FRAME_BYTES; o += 3) {
-    out[o] = Math.max(0, Math.min(255, Math.round(frame[o] * gain[0])));
-    out[o + 1] = Math.max(0, Math.min(255, Math.round(frame[o + 1] * gain[1])));
-    out[o + 2] = Math.max(0, Math.min(255, Math.round(frame[o + 2] * gain[2])));
+    out[o] = Math.max(0, Math.min(255, roundToEven(frame[o] * gain[0])));
+    out[o + 1] = Math.max(0, Math.min(255, roundToEven(frame[o + 1] * gain[1])));
+    out[o + 2] = Math.max(0, Math.min(255, roundToEven(frame[o + 2] * gain[2])));
   }
   return out;
 }
@@ -192,14 +212,67 @@ function medianOf(values) {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
+function blockBackgroundFrames(bufferList, statPix) {
+  return bufferList.map((data) => {
+    const sums = [0, 0, 0];
+    for (const p of statPix) {
+      const o = p * 3;
+      sums[0] += data[o];
+      sums[1] += data[o + 1];
+      sums[2] += data[o + 2];
+    }
+    return sums.map((sum) => sum / Math.max(1, statPix.length));
+  });
+}
+
+function medianLevels(levels) {
+  return [0, 1, 2].map((c) => medianOf(levels.map((level) => level[c])));
+}
+
+function channelFactor(target, source) {
+  return target.map((value, c) => {
+    const ratio = value / Math.max(1e-6, source[c]);
+    return Number(Math.max(0.8, Math.min(1.25, ratio)).toFixed(6));
+  });
+}
+
+// Seedance brightens the first frames and the final latent block. The ramp
+// blend puts a frame on the body -> canon straight line when its raw static
+// background equals the body frame it ramps from, so measure every ramp frame
+// and return a per-frame, per-channel gain. Whole-frame only; the 8 ramp
+// frames are the only frames touched.
+function rampFactorsFor(bodyLevels, tailLevels, headLevels, headIdx, tailIdx) {
+  const luma = (rgb) => 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  const body = medianLevels(bodyLevels);
+  const tail = medianLevels(tailLevels);
+  const head = medianLevels(headLevels);
+  const headTarget = bodyLevels[0];
+  const tailTarget = bodyLevels[bodyLevels.length - 1];
+  return {
+    headIndices: [...headIdx],
+    tailIndices: [...tailIdx],
+    headFactors: headLevels.map((level) => channelFactor(headTarget, level)),
+    tailFactors: tailLevels.map((level) => channelFactor(tailTarget, level)),
+    headTarget: headTarget.map((v) => Number(v.toFixed(4))),
+    tailTarget: tailTarget.map((v) => Number(v.toFixed(4))),
+    body: body.map((v) => Number(v.toFixed(4))),
+    tail: tail.map((v) => Number(v.toFixed(4))),
+    head: head.map((v) => Number(v.toFixed(4))),
+    bodyLuma: Number(luma(body).toFixed(4)),
+    tailLuma: Number(luma(tail).toFixed(4)),
+    headLuma: Number(luma(head).toFixed(4)),
+  };
+}
+
 // One constant per-clip, per-channel gain: canon / median body frame over the
 // static background (ceiling + left wall), with the window and dog excluded.
-// Applied to the raw clip before the bookend ramp.
+// Also returns the one-constant tail/head block correction for Seedance's
+// last-latent brightening, measured on the same static background.
 async function computeClipGain(rawFile, canonStart, canonEnd, staticMask) {
   const duration = await probeDuration(rawFile);
   const frames = Math.round(duration * FPS);
   const indices = bodySampleIndices(frames);
-  if (!indices.length) return { gain: [1, 1, 1], frames, samples: 0, body: null };
+  if (!indices.length) return { gain: [1, 1, 1], frames, samples: 0, body: null, tailFix: null };
   const bodyFrames = await extractFramesAt(rawFile, indices);
   const statPix = [];
   for (let p = 0; p < NPIX; p += 7) if (staticMask[p]) statPix.push(p);
@@ -214,13 +287,180 @@ async function computeClipGain(rawFile, canonStart, canonEnd, staticMask) {
     }
   }
   const gain = [0, 0, 0].map((_, c) => Math.max(GAIN_MIN, Math.min(GAIN_MAX, canonSum[c] / Math.max(1, bodySum[c]))) * GAIN_SCALE);
+
+  const tailIdx = [];
+  for (let k = 0; k < 4; k += 1) {
+    const index = frames - 4 + k;
+    if (index >= 0 && index < frames) tailIdx.push(index);
+  }
+  const headIdx = [0, 1, 2, 3].filter((index) => index < frames);
+  const extraIdx = [...new Set([...tailIdx, ...headIdx])].sort((a, b) => a - b);
+  const extraFrames = extraIdx.length ? await extractFramesAt(rawFile, extraIdx) : [];
+  const extraByIndex = new Map(extraIdx.map((index, i) => [index, extraFrames[i]]));
+  const bodyLevels = blockBackgroundFrames(bodyFrames, statPix);
+  const tailLevels = blockBackgroundFrames(tailIdx.map((index) => extraByIndex.get(index)), statPix);
+  const headLevels = blockBackgroundFrames(headIdx.map((index) => extraByIndex.get(index)), statPix);
+  const tailFix = tailIdx.length && headIdx.length
+    ? rampFactorsFor(bodyLevels, tailLevels, headLevels, headIdx, tailIdx)
+    : null;
+
   return {
     gain: gain.map((v) => Number(v.toFixed(6))),
     frames,
     samples: bodyFrames.length,
     body: bodySum.map((sum) => sum / Math.max(1, statPix.length)),
     canon: canonSum.map((sum) => sum / Math.max(1, statPix.length)),
+    tailFix,
   };
+}
+
+// Rule 23: one constant per-clip low-frequency per-channel gain map, measured
+// on the static room (dog box + shadow excluded) against the canon in the
+// output space. `render` maps a raw frame to the output space (identity for
+// day/night, gradeFrame for the morning/evening copies), so the copies use
+// their own graded canon. The map is applied to every frame before the ramp;
+// the per-frame ramp correction of rule 21 is computed on the mapped frames
+// and stays on top.
+async function prepareCorrection({ rawSrc, frames, canonStart, canonEnd, staticMask, render = null }) {
+  const bodyIdx = bodySampleIndices(frames);
+  if (!bodyIdx.length) {
+    return { map: null, mapSummary: null, ramp: null, samples: 0, body: null, canon: null, excludePixels: 0 };
+  }
+  const headIdx = [0, 1, 2, 3].filter((index) => index < frames);
+  const tailIdx = [];
+  for (let k = 0; k < 4; k += 1) {
+    const index = frames - 4 + k;
+    if (index >= 0 && index < frames) tailIdx.push(index);
+  }
+  const allIdx = [...new Set([...bodyIdx, ...headIdx, ...tailIdx])].sort((a, b) => a - b);
+  const rawFrames = await extractFramesAt(rawSrc, allIdx);
+  const rawByIndex = new Map(allIdx.map((index, i) => [index, rawFrames[i]]));
+  const bodySet = new Set(bodyIdx);
+  const renderedByIndex = new Map();
+  const renderedBody = [];
+  for (const index of allIdx) {
+    const rendered = render ? await render(rawByIndex.get(index), index) : rawByIndex.get(index);
+    renderedByIndex.set(index, rendered);
+    if (bodySet.has(index)) renderedBody.push(rendered);
+  }
+  const dogBox = [DOG_BOX.x0, DOG_BOX.y0, DOG_BOX.x1, DOG_BOX.y1];
+  const hardMask = buildHardExcludeMask({ width: W, height: H, dogBox });
+  const motionMask = buildMotionMask({ width: W, height: H, bodyFrames: renderedBody });
+  let excludePixels = 0;
+  for (let p = 0; p < NPIX; p += 1) if (hardMask[p] || motionMask[p]) excludePixels += 1;
+  const mapInfo = buildGainMap({
+    width: W, height: H, canonStart, canonEnd, bodyFrames: renderedBody, excludeMask: hardMask, motionMask,
+    glassMask: GLASS_MASK, glassFeatherSigma: 2, glassSmoothSigma: 2, glassOutlierThreshold: 40,
+  });
+  const statPix = [];
+  for (let p = 0; p < NPIX; p += 7) if (staticMask[p]) statPix.push(p);
+  const mappedBody = bodyIdx.map((index) => applyGainMap(renderedByIndex.get(index), mapInfo.data, W, H));
+  const mappedHead = headIdx.map((index) => applyGainMap(renderedByIndex.get(index), mapInfo.data, W, H));
+  const mappedTail = tailIdx.map((index) => applyGainMap(renderedByIndex.get(index), mapInfo.data, W, H));
+  if (process.env.DEBUG_LIGHTMAP) {
+    const median = medianBuffers(mappedBody);
+    let worst = 0, worstCell = "";
+    for (let row = 0; row < 10; row += 1) {
+      for (let col = 0; col < 6; col += 1) {
+        const x0 = col * 120, y0 = row * 128;
+        if (x0 < 540 && y0 + 128 > 640 && y0 < 1240) continue;
+        let sum = 0;
+        for (let y = y0; y < y0 + 128; y += 1) {
+          for (let x = x0; x < x0 + 120; x += 1) {
+            const o = (y * W + x) * 3;
+            const cr = (canonStart[o] + canonEnd[o]) / 2;
+            const cg = (canonStart[o + 1] + canonEnd[o + 1]) / 2;
+            const cb = (canonStart[o + 2] + canonEnd[o + 2]) / 2;
+            sum += 0.2126 * (cr - median[o]) + 0.7152 * (cg - median[o + 1]) + 0.0722 * (cb - median[o + 2]);
+          }
+        }
+        const value = Math.abs(sum / (120 * 128));
+        if (value > worst) { worst = value; worstCell = `${col},${row}`; }
+      }
+    }
+    console.log(`  DEBUG map residual max luma ${worst.toFixed(3)} at ${worstCell}`);
+    const rawMedian = medianBuffers(renderedBody);
+    let winWorst = 0, winCell = "";
+    for (let row = 0; row < 5; row += 1) {
+      for (let col = 0; col < 3; col += 1) {
+        const x0 = col * 60, y0 = 560 + row * 80;
+        let sum = 0, rawSum = 0, rawGlass = 0, mapGlass = 0, rawWall = 0, mapWall = 0;
+        let nGlass = 0, nWall = 0;
+        for (let y = y0; y < y0 + 80; y += 1) {
+          for (let x = x0; x < x0 + 60; x += 1) {
+            const p = y * W + x;
+            const o = p * 3;
+            const cr = (canonStart[o] + canonEnd[o]) / 2;
+            const cg = (canonStart[o + 1] + canonEnd[o + 1]) / 2;
+            const cb = (canonStart[o + 2] + canonEnd[o + 2]) / 2;
+            const mappedLuma = 0.2126 * (cr - median[o]) + 0.7152 * (cg - median[o + 1]) + 0.0722 * (cb - median[o + 2]);
+            const rawLuma = 0.2126 * (cr - rawMedian[o]) + 0.7152 * (cg - rawMedian[o + 1]) + 0.0722 * (cb - rawMedian[o + 2]);
+            sum += mappedLuma;
+            rawSum += rawLuma;
+            if (GLASS_MASK && GLASS_MASK[p]) { rawGlass += rawLuma; mapGlass += mappedLuma; nGlass += 1; }
+            else { rawWall += rawLuma; mapWall += mappedLuma; nWall += 1; }
+          }
+        }
+        const value = Math.abs(sum / (60 * 80));
+        if (value > winWorst) { winWorst = value; winCell = `${col},${row}`; }
+        const wallMap = mapInfo.data[((y0 + 40) * W + Math.max(0, x0 + 5)) * 3];
+        const centerMap = mapInfo.data[((y0 + 40) * W + x0 + 30) * 3];
+        console.log(`    cell ${col},${row} raw ${(rawSum / (60 * 80)).toFixed(2)} mapped ${(sum / (60 * 80)).toFixed(2)} | G raw ${(nGlass ? rawGlass / nGlass : 0).toFixed(2)} map ${(nGlass ? mapGlass / nGlass : 0).toFixed(2)} (${nGlass}) | W raw ${(nWall ? rawWall / nWall : 0).toFixed(2)} map ${(nWall ? mapWall / nWall : 0).toFixed(2)} (${nWall}) mapW ${wallMap.toFixed(3)} mapC ${centerMap.toFixed(3)}`);
+      }
+    }
+    console.log(`  DEBUG fine window max luma ${winWorst.toFixed(3)} at ${winCell}; glass gain ${mapInfo.summary?.glass?.gain?.join(", ") ?? "none"}`);
+  }
+  const bodyLevels = blockBackgroundFrames(mappedBody, statPix);
+  const headLevels = blockBackgroundFrames(mappedHead, statPix);
+  const tailLevels = blockBackgroundFrames(mappedTail, statPix);
+  const ramp = headIdx.length && tailIdx.length
+    ? rampFactorsFor(bodyLevels, tailLevels, headLevels, headIdx, tailIdx)
+    : null;
+  const bodyMean = blockBackgroundFrames(renderedBody.slice(0, 1), statPix)[0];
+  const canonLevel = blockBackgroundFrames([canonStart], statPix)[0];
+  return {
+    map: mapInfo.data,
+    mapSummary: mapInfo.summary,
+    ramp,
+    samples: bodyIdx.length,
+    body: bodyMean,
+    canon: canonLevel,
+    excludePixels,
+  };
+}
+
+async function computeBlockFix(rawFile, frames, staticMask) {
+  const statPix = [];
+  for (let p = 0; p < NPIX; p += 7) if (staticMask[p]) statPix.push(p);
+  const bodyIdx = bodySampleIndices(frames);
+  const tailIdx = [];
+  for (let k = 0; k < 4; k += 1) {
+    const index = frames - 4 + k;
+    if (index >= 0 && index < frames) tailIdx.push(index);
+  }
+  const headIdx = [0, 1, 2, 3].filter((index) => index < frames);
+  if (!bodyIdx.length || !tailIdx.length || !headIdx.length) return null;
+  const indices = [...new Set([...bodyIdx, ...tailIdx, ...headIdx])].sort((a, b) => a - b);
+  const buffers = await extractFramesAt(rawFile, indices);
+  const byIndex = new Map(indices.map((index, i) => [index, buffers[i]]));
+  const bodyLevels = blockBackgroundFrames(bodyIdx.map((index) => byIndex.get(index)), statPix);
+  const tailLevels = blockBackgroundFrames(tailIdx.map((index) => byIndex.get(index)), statPix);
+  const headLevels = blockBackgroundFrames(headIdx.map((index) => byIndex.get(index)), statPix);
+  return rampFactorsFor(bodyLevels, tailLevels, headLevels, headIdx, tailIdx);
+}
+
+function blockFactorFor(index, expectedFrames, ramp) {
+  if (!ramp) return null;
+  const head = ramp.headIndices.indexOf(index);
+  if (head >= 0) return ramp.headFactors[head];
+  const tail = ramp.tailIndices.indexOf(index);
+  if (tail >= 0) return ramp.tailFactors[tail];
+  return null;
+}
+
+function applyFrameFactor(frame, gain, factor) {
+  if (!factor) return applyChannelGain(frame, gain);
+  return applyChannelGain(frame, gain.map((value, c) => value * factor[c]));
 }
 
 
@@ -293,7 +533,7 @@ function startEncoder(outFile, crf = 18) {
   const child = spawn(ffmpeg, [
     "-y", "-hide_banner", "-loglevel", "error",
     "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", `${W}x${H}`, "-r", String(FPS), "-i", "-",
-    "-vf", "format=yuv420p",
+    "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
     "-c:v", "libx264", "-preset", "slow", "-crf", String(crf),
     "-g", "9999", "-sc_threshold", "0", "-pix_fmt", "yuv420p",
     "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
@@ -463,7 +703,25 @@ async function processDayClip(clip, models, canon, regsMorning, regsEvening, fit
   const morningFile = path.join(CLIPS_DIR, `${safeName(clip.id)}__morning.mp4`);
   const eveningFile = path.join(CLIPS_DIR, `${safeName(clip.id)}__evening.mp4`);
 
-  const gainInfo = await computeClipGain(rawSrc, canon[clip.start].source, canon[clip.end].source, staticMask);
+  const renderMorning = async (frame) => {
+    const occl = dogMaskForClip(frame, canon[clip.start].source);
+    return windows.morningPaste
+      ? gradeFrame(frame, models.models.morning.luts, models.models.morning.m, regsMorning.gainsReg.v2a, windowAlphaFor(frame, regsMorning.regionReg, occl, { gate: regsMorning.gateReg }), occl, windows.morningGlass)
+      : gradeFrame(frame, models.models.morning.luts, models.models.morning.m, regsMorning.gainsReg.v2a, null, null, null);
+  };
+  const renderEvening = async (frame) => {
+    const occl = dogMaskForClip(frame, canon[clip.start].source);
+    return gradeFrame(frame, models.models.evening.luts, models.models.evening.m, regsEvening.gainsReg.v3, windowAlphaFor(frame, regsEvening.regionReg, occl, { gate: regsEvening.gateReg }), occl, windows.eveningGlass);
+  };
+  const dayCorr = await prepareCorrection({
+    rawSrc, frames: expectedFrames, canonStart: canon[clip.start].source, canonEnd: canon[clip.end].source, staticMask,
+  });
+  const morningCorr = await prepareCorrection({
+    rawSrc, frames: expectedFrames, canonStart: canon[clip.start].morning, canonEnd: canon[clip.end].morning, staticMask, render: renderMorning,
+  });
+  const eveningCorr = await prepareCorrection({
+    rawSrc, frames: expectedFrames, canonStart: canon[clip.start].evening, canonEnd: canon[clip.end].evening, staticMask, render: renderEvening,
+  });
 
   const dayEncoder = startEncoder(dayFile, DAY_CRF);
   const morningEncoder = startEncoder(morningFile, PHASE_CRF);
@@ -472,29 +730,24 @@ async function processDayClip(clip, models, canon, regsMorning, regsEvening, fit
   const frameCount = await streamFrames(rawSrc, async (frame, index) => {
     if (index === 0) first = Buffer.from(frame);
     last = Buffer.from(frame);
-    const gained = applyChannelGain(frame, gainInfo.gain);
-    // The dog mask is measured against the clip's own canon, so the window's
-    // mullion/frame edges cannot be mistaken for the dog.
-    const occl = dogMaskForClip(gained, canon[clip.start].source);
-    const morningRaw = windows.morningPaste
-      ? gradeFrame(gained, models.models.morning.luts, models.models.morning.m, regsMorning.gainsReg.v2a, windowAlphaFor(frame, regsMorning.regionReg, occl, { gate: regsMorning.gateReg }), occl, windows.morningGlass)
-      : gradeFrame(gained, models.models.morning.luts, models.models.morning.m, regsMorning.gainsReg.v2a, null, null, null);
-    const eveningRaw = gradeFrame(gained, models.models.evening.luts, models.models.evening.m, regsEvening.gainsReg.v3, windowAlphaFor(frame, regsEvening.regionReg, occl, { gate: regsEvening.gateReg }), occl, windows.eveningGlass);
-    let dayBuf = gained, morningBuf = morningRaw, eveningBuf = eveningRaw;
+    const dayGained = applyGainMap(frame, dayCorr.map, W, H, blockFactorFor(index, expectedFrames, dayCorr.ramp));
+    const morningGained = applyGainMap(await renderMorning(frame), morningCorr.map, W, H, blockFactorFor(index, expectedFrames, morningCorr.ramp));
+    const eveningGained = applyGainMap(await renderEvening(frame), eveningCorr.map, W, H, blockFactorFor(index, expectedFrames, eveningCorr.ramp));
+    let dayBuf = dayGained, morningBuf = morningGained, eveningBuf = eveningGained;
     if (index === 0) {
       dayBuf = canon[clip.start].day;
       morningBuf = canon[clip.start].morning;
       eveningBuf = canon[clip.start].evening;
     } else if (index < 4) {
       const weight = (4 - index) / 4;
-      dayBuf = blendRgb(gained, canon[clip.start].day, weight);
-      morningBuf = blendRgb(morningRaw, canon[clip.start].morning, weight);
-      eveningBuf = blendRgb(eveningRaw, canon[clip.start].evening, weight);
+      dayBuf = blendRgb(dayGained, canon[clip.start].day, weight);
+      morningBuf = blendRgb(morningGained, canon[clip.start].morning, weight);
+      eveningBuf = blendRgb(eveningGained, canon[clip.start].evening, weight);
     } else if (index >= expectedFrames - 4) {
       const weight = (index - (expectedFrames - 4) + 1) / 4;
-      dayBuf = blendRgb(gained, canon[clip.end].day, weight);
-      morningBuf = blendRgb(morningRaw, canon[clip.end].morning, weight);
-      eveningBuf = blendRgb(eveningRaw, canon[clip.end].evening, weight);
+      dayBuf = blendRgb(dayGained, canon[clip.end].day, weight);
+      morningBuf = blendRgb(morningGained, canon[clip.end].morning, weight);
+      eveningBuf = blendRgb(eveningGained, canon[clip.end].evening, weight);
     }
     await Promise.all([dayEncoder.write(dayBuf), morningEncoder.write(morningBuf), eveningEncoder.write(eveningBuf)]);
   });
@@ -521,10 +774,15 @@ async function processDayClip(clip, models, canon, regsMorning, regsEvening, fit
       evening: path.relative(PACK, eveningFile).replaceAll("\\", "/"),
     },
     gain: {
-      rgb: gainInfo.gain,
-      samples: gainInfo.samples,
-      bodyMeanRgb: gainInfo.body,
-      canonMeanRgb: gainInfo.canon,
+      type: "low-frequency map",
+      samples: dayCorr.samples,
+      excludedPixels: dayCorr.excludePixels,
+      dayMap: dayCorr.mapSummary,
+      morningMap: morningCorr.mapSummary,
+      eveningMap: eveningCorr.mapSummary,
+      dayBodyMeanRgb: dayCorr.body,
+      canonMeanRgb: dayCorr.canon,
+      tailFix: dayCorr.ramp ?? null,
     },
     identityCheck: {
       bestScale: fitInfo.best.s,
@@ -548,7 +806,16 @@ async function processArmchairClip(clip, models, canon, regsEvening, staticMask,
   const dayFile = path.join(CLIPS_DIR, `${safeName(clip.id)}.mp4`);
   const eveningFile = path.join(CLIPS_DIR, `${safeName(clip.id)}__evening.mp4`);
 
-  const gainInfo = await computeClipGain(rawSrc, canon[clip.start].source, canon[clip.end].source, staticMask);
+  const renderEvening = async (frame) => {
+    const occl = dogMaskForClip(frame, canon[clip.start].source);
+    return gradeFrame(frame, models.models.evening.luts, models.models.evening.m, regsEvening.gainsReg.v3, windowAlphaFor(frame, regsEvening.regionReg, occl, { gate: regsEvening.gateReg }), occl, windows.eveningGlass);
+  };
+  const dayCorr = await prepareCorrection({
+    rawSrc, frames: expectedFrames, canonStart: canon[clip.start].source, canonEnd: canon[clip.end].source, staticMask,
+  });
+  const eveningCorr = await prepareCorrection({
+    rawSrc, frames: expectedFrames, canonStart: canon[clip.start].evening, canonEnd: canon[clip.end].evening, staticMask, render: renderEvening,
+  });
 
   const dayEncoder = startEncoder(dayFile, DAY_CRF);
   const eveningEncoder = startEncoder(eveningFile, PHASE_CRF);
@@ -556,20 +823,19 @@ async function processArmchairClip(clip, models, canon, regsEvening, staticMask,
   const frameCount = await streamFrames(rawSrc, async (frame, index) => {
     if (index === 0) first = Buffer.from(frame);
     last = Buffer.from(frame);
-    const gained = applyChannelGain(frame, gainInfo.gain);
-    const occl = dogMaskForClip(gained, canon[clip.start].source);
-    const eveningRaw = gradeFrame(gained, models.models.evening.luts, models.models.evening.m, regsEvening.gainsReg.v3, windowAlphaFor(frame, regsEvening.regionReg, occl, { gate: regsEvening.gateReg }), occl, windows.eveningGlass);
-    let dayBuf = gained, eveningBuf = eveningRaw;
+    const dayGained = applyGainMap(frame, dayCorr.map, W, H, blockFactorFor(index, expectedFrames, dayCorr.ramp));
+    const eveningGained = applyGainMap(await renderEvening(frame), eveningCorr.map, W, H, blockFactorFor(index, expectedFrames, eveningCorr.ramp));
+    let dayBuf = dayGained, eveningBuf = eveningGained;
     if (index === 0) {
       dayBuf = canon[clip.start].day;
       eveningBuf = canon[clip.start].evening;
     } else if (index < 4) {
-      dayBuf = blendRgb(gained, canon[clip.start].day, (4 - index) / 4);
-      eveningBuf = blendRgb(eveningRaw, canon[clip.start].evening, (4 - index) / 4);
+      dayBuf = blendRgb(dayGained, canon[clip.start].day, (4 - index) / 4);
+      eveningBuf = blendRgb(eveningGained, canon[clip.start].evening, (4 - index) / 4);
     } else if (index >= expectedFrames - 4) {
       const weight = (index - (expectedFrames - 4) + 1) / 4;
-      dayBuf = blendRgb(gained, canon[clip.end].day, weight);
-      eveningBuf = blendRgb(eveningRaw, canon[clip.end].evening, weight);
+      dayBuf = blendRgb(dayGained, canon[clip.end].day, weight);
+      eveningBuf = blendRgb(eveningGained, canon[clip.end].evening, weight);
     }
     await Promise.all([dayEncoder.write(dayBuf), eveningEncoder.write(eveningBuf)]);
   });
@@ -594,10 +860,14 @@ async function processArmchairClip(clip, models, canon, regsEvening, staticMask,
       evening: path.relative(PACK, eveningFile).replaceAll("\\", "/"),
     },
     gain: {
-      rgb: gainInfo.gain,
-      samples: gainInfo.samples,
-      bodyMeanRgb: gainInfo.body,
-      canonMeanRgb: gainInfo.canon,
+      type: "low-frequency map",
+      samples: dayCorr.samples,
+      excludedPixels: dayCorr.excludePixels,
+      dayMap: dayCorr.mapSummary,
+      eveningMap: eveningCorr.mapSummary,
+      dayBodyMeanRgb: dayCorr.body,
+      canonMeanRgb: dayCorr.canon,
+      tailFix: dayCorr.ramp ?? null,
     },
     firstVsCanonDogBox: mae(first, canon[clip.start].source, DOG_BOX.x0, DOG_BOX.y0, DOG_BOX.x1, DOG_BOX.y1),
     lastVsCanonDogBox: mae(last, canon[clip.end].source, DOG_BOX.x0, DOG_BOX.y0, DOG_BOX.x1, DOG_BOX.y1),
@@ -605,34 +875,46 @@ async function processArmchairClip(clip, models, canon, regsEvening, staticMask,
     gradeTransform: { s: regsEvening.transform.s, tx: regsEvening.transform.tx, ty: regsEvening.transform.ty },
   };
 }
-async function processPhasesOnlyClip(clip, models, canon, regsMorning, regsEvening, windows, gain) {
+async function processPhasesOnlyClip(clip, models, canon, regsMorning, regsEvening, windows, gain, staticMask) {
   const rawSrc = rawSourceFor(clip);
   if (!existsSync(rawSrc)) throw new Error(`missing raw source ${rawSrc}`);
   const duration = await probeDuration(rawSrc);
   const expectedFrames = Math.round(duration * FPS);
+  const renderMorning = async (frame) => {
+    const occl = dogMaskForClip(frame, canon[clip.start].source);
+    return windows.morningPaste
+      ? gradeFrame(frame, models.models.morning.luts, models.models.morning.m, regsMorning.gainsReg.v2a, windowAlphaFor(frame, regsMorning.regionReg, occl, { gate: regsMorning.gateReg }), occl, windows.morningGlass)
+      : gradeFrame(frame, models.models.morning.luts, models.models.morning.m, regsMorning.gainsReg.v2a, null, null, null);
+  };
+  const renderEvening = async (frame) => {
+    const occl = dogMaskForClip(frame, canon[clip.start].source);
+    return gradeFrame(frame, models.models.evening.luts, models.models.evening.m, regsEvening.gainsReg.v3, windowAlphaFor(frame, regsEvening.regionReg, occl, { gate: regsEvening.gateReg }), occl, windows.eveningGlass);
+  };
+  const morningCorr = await prepareCorrection({
+    rawSrc, frames: expectedFrames, canonStart: canon[clip.start].morning, canonEnd: canon[clip.end].morning, staticMask, render: renderMorning,
+  });
+  const eveningCorr = await prepareCorrection({
+    rawSrc, frames: expectedFrames, canonStart: canon[clip.start].evening, canonEnd: canon[clip.end].evening, staticMask, render: renderEvening,
+  });
   const morningFile = path.join(CLIPS_DIR, `${safeName(clip.id)}__morning.mp4`);
   const eveningFile = path.join(CLIPS_DIR, `${safeName(clip.id)}__evening.mp4`);
   const morningEncoder = startEncoder(morningFile, PHASE_CRF);
   const eveningEncoder = startEncoder(eveningFile, PHASE_CRF);
   const frameCount = await streamFrames(rawSrc, async (frame, index) => {
-    const gained = applyChannelGain(frame, gain);
-    const occl = dogMaskForClip(gained, canon[clip.start].source);
-    const morningRaw = windows.morningPaste
-      ? gradeFrame(gained, models.models.morning.luts, models.models.morning.m, regsMorning.gainsReg.v2a, windowAlphaFor(frame, regsMorning.regionReg, occl, { gate: regsMorning.gateReg }), occl, windows.morningGlass)
-      : gradeFrame(gained, models.models.morning.luts, models.models.morning.m, regsMorning.gainsReg.v2a, null, null, null);
-    const eveningRaw = gradeFrame(gained, models.models.evening.luts, models.models.evening.m, regsEvening.gainsReg.v3, windowAlphaFor(frame, regsEvening.regionReg, occl, { gate: regsEvening.gateReg }), occl, windows.eveningGlass);
-    let morningBuf = morningRaw, eveningBuf = eveningRaw;
+    const morningGained = applyGainMap(await renderMorning(frame), morningCorr.map, W, H, blockFactorFor(index, expectedFrames, morningCorr.ramp));
+    const eveningGained = applyGainMap(await renderEvening(frame), eveningCorr.map, W, H, blockFactorFor(index, expectedFrames, eveningCorr.ramp));
+    let morningBuf = morningGained, eveningBuf = eveningGained;
     if (index === 0) {
       morningBuf = canon[clip.start].morning;
       eveningBuf = canon[clip.start].evening;
     } else if (index < 4) {
       const weight = (4 - index) / 4;
-      morningBuf = blendRgb(morningRaw, canon[clip.start].morning, weight);
-      eveningBuf = blendRgb(eveningRaw, canon[clip.start].evening, weight);
+      morningBuf = blendRgb(morningGained, canon[clip.start].morning, weight);
+      eveningBuf = blendRgb(eveningGained, canon[clip.start].evening, weight);
     } else if (index >= expectedFrames - 4) {
       const weight = (index - (expectedFrames - 4) + 1) / 4;
-      morningBuf = blendRgb(morningRaw, canon[clip.end].morning, weight);
-      eveningBuf = blendRgb(eveningRaw, canon[clip.end].evening, weight);
+      morningBuf = blendRgb(morningGained, canon[clip.end].morning, weight);
+      eveningBuf = blendRgb(eveningGained, canon[clip.end].evening, weight);
     }
     await Promise.all([morningEncoder ? morningEncoder.write(morningBuf) : null, eveningEncoder ? eveningEncoder.write(eveningBuf) : null]);
   });
@@ -640,21 +922,26 @@ async function processPhasesOnlyClip(clip, models, canon, regsMorning, regsEveni
   if (frameCount !== expectedFrames) throw new Error(`${clip.id}: decoded ${frameCount}, expected ${expectedFrames}`);
 }
 
-async function processPhasesOnlyArmchair(clip, models, canon, regsEvening, windows, gain) {
+async function processPhasesOnlyArmchair(clip, models, canon, regsEvening, windows, gain, staticMask) {
   const rawSrc = rawSourceFor(clip);
   if (!existsSync(rawSrc)) throw new Error(`missing raw source ${rawSrc}`);
   const duration = await probeDuration(rawSrc);
   const expectedFrames = Math.round(duration * FPS);
+  const renderEvening = async (frame) => {
+    const occl = dogMaskForClip(frame, canon[clip.start].source);
+    return gradeFrame(frame, models.models.evening.luts, models.models.evening.m, regsEvening.gainsReg.v3, windowAlphaFor(frame, regsEvening.regionReg, occl, { gate: regsEvening.gateReg }), occl, windows.eveningGlass);
+  };
+  const eveningCorr = await prepareCorrection({
+    rawSrc, frames: expectedFrames, canonStart: canon[clip.start].evening, canonEnd: canon[clip.end].evening, staticMask, render: renderEvening,
+  });
   const eveningFile = path.join(CLIPS_DIR, `${safeName(clip.id)}__evening.mp4`);
   const eveningEncoder = startEncoder(eveningFile, PHASE_CRF);
   const frameCount = await streamFrames(rawSrc, async (frame, index) => {
-    const gained = applyChannelGain(frame, gain);
-    const occl = dogMaskForClip(gained, canon[clip.start].source);
-    const eveningRaw = gradeFrame(gained, models.models.evening.luts, models.models.evening.m, regsEvening.gainsReg.v3, windowAlphaFor(frame, regsEvening.regionReg, occl, { gate: regsEvening.gateReg }), occl, windows.eveningGlass);
-    let eveningBuf = eveningRaw;
+    const eveningGained = applyGainMap(await renderEvening(frame), eveningCorr.map, W, H, blockFactorFor(index, expectedFrames, eveningCorr.ramp));
+    let eveningBuf = eveningGained;
     if (index === 0) eveningBuf = canon[clip.start].evening;
-    else if (index < 4) eveningBuf = blendRgb(eveningRaw, canon[clip.start].evening, (4 - index) / 4);
-    else if (index >= expectedFrames - 4) eveningBuf = blendRgb(eveningRaw, canon[clip.end].evening, (index - (expectedFrames - 4) + 1) / 4);
+    else if (index < 4) eveningBuf = blendRgb(eveningGained, canon[clip.start].evening, (4 - index) / 4);
+    else if (index >= expectedFrames - 4) eveningBuf = blendRgb(eveningGained, canon[clip.end].evening, (index - (expectedFrames - 4) + 1) / 4);
     await eveningEncoder.write(eveningBuf);
   });
   await eveningEncoder.end();
@@ -680,13 +967,15 @@ async function processNightClip(clip, nightCanon, staticMask) {
   const duration = await probeDuration(rawSrc);
   const expectedFrames = Math.round(duration * FPS);
   const out = path.join(CLIPS_DIR, `${safeName(clip.id)}.mp4`);
-  const gainInfo = await computeClipGain(rawSrc, nightCanon[clip.start], nightCanon[clip.end], staticMask);
+  const corr = await prepareCorrection({
+    rawSrc, frames: expectedFrames, canonStart: nightCanon[clip.start], canonEnd: nightCanon[clip.end], staticMask,
+  });
   const encoder = startEncoder(out);
   let first = null, last = null;
   const frameCount = await streamFrames(rawSrc, async (frame, index) => {
     if (index === 0) first = Buffer.from(frame);
     last = Buffer.from(frame);
-    let buf = applyChannelGain(frame, gainInfo.gain);
+    let buf = applyGainMap(frame, corr.map, W, H, blockFactorFor(index, expectedFrames, corr.ramp));
     if (index === 0) buf = nightCanon[clip.start];
     else if (index < 4) buf = blendRgb(buf, nightCanon[clip.start], (4 - index) / 4);
     else if (index >= expectedFrames - 4) buf = blendRgb(buf, nightCanon[clip.end], (index - (expectedFrames - 4) + 1) / 4);
@@ -707,10 +996,13 @@ async function processNightClip(clip, nightCanon, staticMask) {
     frames: frameCount,
     files: { night: path.relative(PACK, out).replaceAll("\\", "/") },
     gain: {
-      rgb: gainInfo.gain,
-      samples: gainInfo.samples,
-      bodyMeanRgb: gainInfo.body,
-      canonMeanRgb: gainInfo.canon,
+      type: "low-frequency map",
+      samples: corr.samples,
+      excludedPixels: corr.excludePixels,
+      nightMap: corr.mapSummary,
+      nightBodyMeanRgb: corr.body,
+      canonMeanRgb: corr.canon,
+      tailFix: corr.ramp ?? null,
     },
     firstVsCanonDogBox: mae(first, nightCanon[clip.start], DOG_BOX.x0, DOG_BOX.y0, DOG_BOX.x1, DOG_BOX.y1),
     lastVsCanonDogBox: mae(last, nightCanon[clip.end], DOG_BOX.x0, DOG_BOX.y0, DOG_BOX.x1, DOG_BOX.y1),
@@ -800,15 +1092,18 @@ async function measureSeams(manifest, resultsById) {
   return report;
 }
 
-async function processDayOnlyClip(clip, canon, gain, crf) {
+async function processDayOnlyClip(clip, canon, gain, crf, staticMask) {
   const rawSrc = rawSourceFor(clip);
   if (!existsSync(rawSrc)) throw new Error(`missing raw source ${rawSrc}`);
   const duration = await probeDuration(rawSrc);
   const expectedFrames = Math.round(duration * FPS);
+  const corr = await prepareCorrection({
+    rawSrc, frames: expectedFrames, canonStart: canon[clip.start].day, canonEnd: canon[clip.end].day, staticMask,
+  });
   const dayFile = path.join(CLIPS_DIR, `${safeName(clip.id)}.mp4`);
   const encoder = startEncoder(dayFile, crf);
   const frameCount = await streamFrames(rawSrc, async (frame, index) => {
-    let buf = applyChannelGain(frame, gain);
+    let buf = applyGainMap(frame, corr.map, W, H, blockFactorFor(index, expectedFrames, corr.ramp));
     if (index === 0) buf = canon[clip.start].day;
     else if (index < 4) buf = blendRgb(buf, canon[clip.start].day, (4 - index) / 4);
     else if (index >= expectedFrames - 4) buf = blendRgb(buf, canon[clip.end].day, (index - (expectedFrames - 4) + 1) / 4);
@@ -854,6 +1149,13 @@ async function main() {
     console.log(JSON.stringify({ manifestClips: manifest.clips.length, uniqueFiles: new Set(manifest.clips.map((clip) => clip.file)).size }, null, 2));
     return;
   }
+  if (!existsSync(GLASS_MASK_PATH)) throw new Error(`missing window mask ${GLASS_MASK_PATH}`);
+  GLASS_MASK = await loadGlassMask();
+  {
+    let glassPixels = 0;
+    for (let p = 0; p < GLASS_MASK.length; p += 1) if (GLASS_MASK[p]) glassPixels += 1;
+    console.log(`  window glass mask ${glassPixels} px (dilated 4 px)`);
+  }
   if (process.argv.includes("--day-only")) {
     const onlyArg = process.argv.find((value) => value.startsWith("--only="));
     const only = onlyArg ? new Set(onlyArg.slice("--only=".length).split(",").map((value) => value.trim()).filter(Boolean)) : null;
@@ -864,14 +1166,17 @@ async function main() {
     const decoded = await buildDecodedCanons(DAY_CLIPS, ARMCHAIR_CLIPS);
     const canon = {};
     for (const [pose, buffer] of Object.entries(decoded)) canon[pose] = { day: buffer, source: buffer };
+    const staticMask = new Uint8Array(NPIX);
+    for (let y = 0; y < 340; y += 1) for (let x = 0; x < W; x += 1) staticMask[y * W + x] = 1;
+    for (let y = 380; y < 1050; y += 1) for (let x = 0; x < 25; x += 1) staticMask[y * W + x] = 1;
     for (const clip of dayList) {
       console.log(`  day-only ${clip.id} (crf ${DAY_CRF})`);
-      await processDayOnlyClip(clip, canon, gainById.get(clip.id) ?? [1, 1, 1], DAY_CRF);
+      await processDayOnlyClip(clip, canon, gainById.get(clip.id) ?? [1, 1, 1], DAY_CRF, staticMask);
     }
     for (const clip of armList) {
       console.log(`  day-only ${clip.id} (crf ${DAY_CRF})`);
       const armGain = previous.armchairClips?.[0]?.gain?.rgb ?? [1, 1, 1];
-      await processDayOnlyClip(clip, canon, armGain, DAY_CRF);
+      await processDayOnlyClip(clip, canon, armGain, DAY_CRF, staticMask);
     }
     console.log("day-only done");
     return;
@@ -951,6 +1256,36 @@ async function main() {
   const nightCanons = await buildDecodedCanons(NIGHT_CLIPS, []);
   console.log("Grading canonical anchors per pose with the checked similarity");
   const canon = await buildCanonGrades(models, regsMorning, regsEvening, decodedCanons, windows);
+  if (process.argv.includes("--probe")) {
+    for (const clip of dayClips) {
+      const rawSrc = rawSourceFor(clip);
+      const duration = await probeDuration(rawSrc);
+      const frames = Math.round(duration * FPS);
+      const renderMorning = async (frame) => {
+        const occl = dogMaskForClip(frame, canon[clip.start].source);
+        return windows.morningPaste
+          ? gradeFrame(frame, models.models.morning.luts, models.models.morning.m, regsMorning.gainsReg.v2a, windowAlphaFor(frame, regsMorning.regionReg, occl, { gate: regsMorning.gateReg }), occl, windows.morningGlass)
+          : gradeFrame(frame, models.models.morning.luts, models.models.morning.m, regsMorning.gainsReg.v2a, null, null, null);
+      };
+      const renderEvening = async (frame) => {
+        const occl = dogMaskForClip(frame, canon[clip.start].source);
+        return gradeFrame(frame, models.models.evening.luts, models.models.evening.m, regsEvening.gainsReg.v3, windowAlphaFor(frame, regsEvening.regionReg, occl, { gate: regsEvening.gateReg }), occl, windows.eveningGlass);
+      };
+      console.log(`PROBE ${clip.id} day`);
+      await prepareCorrection({ rawSrc, frames, canonStart: canon[clip.start].source, canonEnd: canon[clip.end].source, staticMask });
+      console.log(`PROBE ${clip.id} morning`);
+      await prepareCorrection({ rawSrc, frames, canonStart: canon[clip.start].morning, canonEnd: canon[clip.end].morning, staticMask, render: renderMorning });
+      console.log(`PROBE ${clip.id} evening`);
+      await prepareCorrection({ rawSrc, frames, canonStart: canon[clip.start].evening, canonEnd: canon[clip.end].evening, staticMask, render: renderEvening });
+    }
+    for (const clip of nightClips) {
+      const rawSrc = rawSourceFor(clip);
+      const duration = await probeDuration(rawSrc);
+      console.log(`PROBE ${clip.id} night`);
+      await prepareCorrection({ rawSrc, frames: Math.round(duration * FPS), canonStart: nightCanons[clip.start], canonEnd: nightCanons[clip.end], staticMask });
+    }
+    return;
+  }
   console.log("Building per-phase empty-room backgrounds");
   const backgrounds = await buildBackgrounds(models, regsMorning, regsEvening, windows);
 
@@ -960,11 +1295,13 @@ async function main() {
     const gainById = new Map(previous.clips.map((clip) => [clip.id, clip.gain?.rgb ?? [1, 1, 1]]));
     for (const clip of dayClips) {
       console.log(`  phases ${clip.id}`);
-      await processPhasesOnlyClip(clip, models, canon, regsMorning, regsEvening, windows, (gainById.get(clip.id) ?? [1, 1, 1]).map((v) => v * GAIN_SCALE));
+      await processPhasesOnlyClip(clip, models, canon, regsMorning, regsEvening, windows,
+        (gainById.get(clip.id) ?? [1, 1, 1]).map((v) => v * GAIN_SCALE), staticMask);
     }
     for (const clip of armchairClips) {
       console.log(`  phases ${clip.id} (evening)`);
-      await processPhasesOnlyArmchair(clip, models, canon, regsEvening, windows, previous.armchairClips?.[0]?.gain?.rgb ?? [1, 1, 1]);
+      await processPhasesOnlyArmchair(clip, models, canon, regsEvening, windows,
+        previous.armchairClips?.[0]?.gain?.rgb ?? [1, 1, 1], staticMask);
     }
     console.log("phases-only done");
     return;
@@ -1009,7 +1346,7 @@ async function main() {
       window: "precise plate glass mask = enclosed non-frame region after flood-filling the brown frame outline from the image border; the per-frame key may reach 6 px outside it, but the soft plate gate stops the bright wall outside the arch. Target glass is sampled from a 4 px-eroded core and extended 24 px under the mullions/frame before a 2 px smooth.",
       dogOcclusion: "dog mask = max-channel difference from the clip's own start canon (day frame 0) > 25, dilated 3 px; plates are never pasted on masked pixels",
       lightMap: "sigma-25 per-channel gain fitted on the plate with the precise window glass + 12 px margin excluded, so the wall next to the window is not tinted",
-      canonGain: "one constant per-clip, per-channel gain = canon / median body frame over the static ceiling+left-wall background (window and dog excluded), applied to the raw clip before the 4-frame bookend ramp; MK-V-09 retuned x0.999",
+      canonGain: "one constant per-clip, per-channel low-frequency gain map (rule 23) = canon / median body frame over the static room with the dog box and shadow excluded and the holes filled smoothly; 6x10 cells of 120x128 px, sigma-8 feather, clamp 0.85..1.18, applied to every frame (dog included) before the 4-frame ramp; the rule-21 per-frame ramp gain stays on top; each phase copy uses its own graded canon. The window glass (grade/window_mask.png dilated 4 px to include the mullions) is its own region: its gain is measured on the glass itself and composited with a 2 px feather at the mask edge only, so the wall gain does not spread onto the glass.",
       backgrounds: "bg_morning/bg_day/bg_evening from out/base-pack/b2/bookend/canon/empty.png, graded with the same per-phase models and registration as the clips",
     },
     backgrounds,

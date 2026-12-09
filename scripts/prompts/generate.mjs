@@ -19,6 +19,8 @@ Options:
   --cap <usd>         Hard budget cap. Required for a real run.
   --version <n>       Prompt version to use (default: latest).
   --out <dir>         Output root (default: out/prompt-runs).
+  --run <tag>         Run tag stored in the take note and costs.csv.
+  --costs <file>      Append one row per generation attempt to this CSV.
   --help              Show this help.
 
 Real runs use Replicate ${SEEDANCE_MODEL} at $${SEEDANCE_RATE_USD_S}/s and write
@@ -26,7 +28,7 @@ each take back into prompts/library/mikki/<ID>.json.
 `;
 
 function parseArgs(argv) {
-  const opts = { ids: [], all: false, dryRun: false, cap: null, version: null, out: path.join(ROOT, "out", "prompt-runs") };
+  const opts = { ids: [], all: false, dryRun: false, cap: null, version: null, out: path.join(ROOT, "out", "prompt-runs"), run: null, costs: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--help" || arg === "-h") opts.help = true;
@@ -36,6 +38,8 @@ function parseArgs(argv) {
     else if (arg === "--cap") opts.cap = Number(argv[++i]);
     else if (arg === "--version") opts.version = Number(argv[++i]);
     else if (arg === "--out") opts.out = path.resolve(argv[++i]);
+    else if (arg === "--run") opts.run = String(argv[++i] || "").trim() || null;
+    else if (arg === "--costs") opts.costs = path.resolve(argv[++i]);
     else if (arg.startsWith("--")) throw new Error(`Unknown option: ${arg}`);
     else opts.ids.push(arg);
   }
@@ -174,7 +178,31 @@ function predictionCost(prediction) {
 
 const runStamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\..+$/, "");
 const runDir = path.join(opts.out, runStamp);
+const runTag = opts.run || "";
 let spent = 0;
+
+function csvCell(value) {
+  const text = String(value ?? "");
+  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+async function appendCost(row) {
+  if (!opts.costs) return;
+  const { access, appendFile, mkdir, writeFile } = await import("node:fs/promises");
+  let present = true;
+  try {
+    await access(opts.costs);
+  } catch {
+    present = false;
+  }
+  if (!present) {
+    await mkdir(path.dirname(opts.costs), { recursive: true });
+    await writeFile(opts.costs, "timestamp,label,provider,model,estimate_usd,actual_usd,job_id,status,output,note\n", "utf8");
+  }
+  const header = ["timestamp", "label", "provider", "model", "estimate_usd", "actual_usd", "job_id", "status", "output", "note"];
+  await appendFile(opts.costs, `${header.map((key) => csvCell(row[key])).join(",")}\n`, "utf8");
+}
+
 for (const job of jobs) {
   if (spent + job.estimate > opts.cap) {
     console.error(`Stopping before ${job.entry.id}: cap would be exceeded.`);
@@ -189,8 +217,7 @@ for (const job of jobs) {
     ? imageUrl
     : await fal.storage.upload(new Blob([endBuffer], { type: "image/png" }));
 
-  console.log(`[${job.entry.id}] prediction`);
-  const predictionId = await createPrediction({
+  const input = {
     image: imageUrl,
     last_frame_image: lastUrl,
     prompt: job.version.full_prompt,
@@ -198,32 +225,76 @@ for (const job of jobs) {
     resolution: "720p",
     aspect_ratio: "9:16",
     generate_audio: false,
-  });
-  const prediction = await waitPrediction(predictionId);
-  const { mkdir, writeFile } = await import("node:fs/promises");
-  await mkdir(runDir, { recursive: true });
-  const outFile = path.join(runDir, `${job.entry.id}.mp4`);
-  const download = await fetch(outputUrl(prediction));
-  if (!download.ok) throw new Error(`download ${download.status}`);
-  await writeFile(outFile, Buffer.from(await download.arrayBuffer()));
-  await writeFile(path.join(runDir, `${job.entry.id}.prediction.json`), `${JSON.stringify(prediction, null, 2)}\n`, "utf8");
-
-  const actual = predictionCost(prediction);
-  const cost = actual ?? job.estimate;
-  spent += cost;
+  };
+  let final = null;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    let predictionId = null;
+    let prediction = null;
+    try {
+      console.log(`[${job.entry.id}] prediction (attempt ${attempt})`);
+      predictionId = await createPrediction(input);
+      prediction = await waitPrediction(predictionId);
+      const { mkdir, writeFile } = await import("node:fs/promises");
+      await mkdir(runDir, { recursive: true });
+      const outFile = path.join(runDir, `${job.entry.id}.mp4`);
+      const download = await fetch(outputUrl(prediction));
+      if (!download.ok) throw new Error(`download ${download.status}`);
+      await writeFile(outFile, Buffer.from(await download.arrayBuffer()));
+      await writeFile(path.join(runDir, `${job.entry.id}.prediction.json`), `${JSON.stringify(prediction, null, 2)}\n`, "utf8");
+      const actual = predictionCost(prediction);
+      const cost = actual ?? job.estimate;
+      spent += cost;
+      await appendCost({
+        timestamp: new Date().toISOString(),
+        label: `Seedance ${job.entry.id}`,
+        provider: "replicate",
+        model: SEEDANCE_MODEL,
+        estimate_usd: job.estimate,
+        actual_usd: actual ?? "",
+        job_id: predictionId,
+        status: "ok",
+        output: toRepoPath(outFile),
+        note: `run=${runTag}; duration=${job.duration}s; attempt=${attempt}; ${actual == null ? "provider did not report cost; estimate used" : "provider-reported cost"}`,
+      });
+      final = { prediction, predictionId, outFile, cost, actual, attempt };
+      break;
+    } catch (error) {
+      const actual = prediction ? predictionCost(prediction) : null;
+      const cost = actual ?? job.estimate;
+      spent += cost;
+      await appendCost({
+        timestamp: new Date().toISOString(),
+        label: `Seedance ${job.entry.id}`,
+        provider: "replicate",
+        model: SEEDANCE_MODEL,
+        estimate_usd: job.estimate,
+        actual_usd: actual ?? "",
+        job_id: predictionId || "",
+        status: attempt >= 2 ? "rejected" : "retry",
+        output: "",
+        note: `run=${runTag}; duration=${job.duration}s; attempt=${attempt}; ${String(error.message || error).slice(0, 400)}`,
+      });
+      console.error(`[${job.entry.id}] attempt ${attempt} failed: ${error.message}`);
+      if (attempt >= 2) throw error;
+      if (spent + job.estimate > opts.cap) throw new Error(`${job.entry.id}: retry would exceed the budget cap`);
+      console.warn(`[${job.entry.id}] retrying once`);
+      await sleep(5000);
+    }
+  }
+  if (!final) throw new Error(`${job.entry.id}: no final take`);
   job.entry.takes.push({
     v: job.version.v,
     run: toRepoPath(runDir),
-    file: toRepoPath(outFile),
-    prediction_id: predictionId,
-    cost,
+    file: toRepoPath(final.outFile),
+    prediction_id: final.predictionId,
+    cost: final.cost,
     verdict: null,
     defects: [],
-    note: `generated ${new Date().toISOString()}; ${actual == null ? "provider did not report cost; estimate used" : "provider-reported cost"}`,
+    note: `generated ${new Date().toISOString()}; run=${runTag}; attempt=${final.attempt}; ${final.actual == null ? "provider did not report cost; estimate used" : "provider-reported cost"}`,
     flags: { jerks: null, ramp: null, cushion: null, return_to_anchor: null },
   });
   await writeEntryFile(job.file, job.entry);
-  console.log(`[${job.entry.id}] -> ${toRepoPath(outFile)} $${cost.toFixed(4)}`);
+  console.log(`[${job.entry.id}] -> ${toRepoPath(final.outFile)} $${final.cost.toFixed(4)}`);
 }
 console.log("");
 console.log(`Done. Estimated/charged this run: $${spent.toFixed(4)}.`);

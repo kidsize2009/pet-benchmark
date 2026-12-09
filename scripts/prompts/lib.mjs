@@ -15,6 +15,7 @@ export const ACCEPTED_VERDICTS = new Set(["годен", "с оговоркой",
 export const TYPE_DEFAULTS = {
   idle: { duration: 5, suffixes: ["idle@1", "shared@3"], loop: true },
   episode: { duration: 12, suffixes: ["shared@3"], loop: true },
+  story: { duration: 12, suffixes: ["shared@3"], loop: false },
   transition: { duration: 5, suffixes: ["shared@3"], loop: false },
   exit: { duration: 5, suffixes: ["shared@3"], loop: false },
   enter: { duration: 5, suffixes: ["shared@3"], loop: false },

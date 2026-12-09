@@ -46,6 +46,8 @@
  *   --dog-box x0,y0,x1,y1    Dog box (default: 30,660,450,1200).
  *   --crf <n>                x264 CRF (default: 18).
  *   --preset <name>          x264 preset (default: slow).
+ *   --gain                   Apply one constant per-clip canon gain before the ramps.
+ *   --dezoom                 Register each clip back to its start canon (ECC affine) before gain and ramps.
  *   --keep-frames            Keep decoded PNG frames under <out>/work.
  *   --no-chains              Do not build chain files.
  *   --help                   Show this help.
@@ -58,6 +60,23 @@ import {
 import { createRequire } from "node:module";
 import path from "node:path";
 import sharp from "sharp";
+// Frames are decoded, warped, gain-corrected and blended in place at the same
+// paths. Disable the libvips operation cache so every read sees the current
+// file instead of the pre-warp image.
+sharp.cache(false);
+import {
+  affineScale as eccAffineScale,
+  dilate as eccDilate,
+  distanceToSeed as eccDistanceToSeed,
+  fitAffineEcc,
+  gray as eccGray,
+  validMaskForAffine,
+  warpRgb as eccWarpRgb,
+} from "../lib_ecc.mjs";
+import {
+  applyGainMap, buildGainMap, buildGlassMask, buildHardExcludeMask, buildMotionMask,
+  divideCanonByGainMap, meanMapOverMask,
+} from "./lightmap_gain.mjs";
 
 const require = createRequire(import.meta.url);
 const ffmpeg = require("ffmpeg-static") || "ffmpeg";
@@ -74,6 +93,14 @@ const DEFAULT_DOG_BOX = [30, 660, 450, 1200];
 const DEFAULT_CRF = 18;
 const DEFAULT_PRESET = "slow";
 const RAMP_FRAMES = 4;
+const GLASS_MASK_PATH = path.resolve(process.cwd(), "out/packs/mikki_room_v2/grade/window_mask.png");
+let GLASS_MASK = null;
+
+async function loadGlassMask(width, height) {
+  const raw = await sharp(GLASS_MASK_PATH).greyscale().raw().toBuffer();
+  if (raw.length !== width * height) throw new Error(`window mask ${raw.length} bytes, expected ${width * height}`);
+  return buildGlassMask({ width, height, rawMask: raw, threshold: 127, dilateRadius: 8, bottomY: 960, rect: { x0: 0, y0: 560, x1: 190, y1: 960 } });
+}
 
 const HELP = `Usage: node scripts/pack/bookend.mjs --manifest <file> --out <dir> [options]
 
@@ -91,6 +118,9 @@ Options:
   --dog-box x0,y0,x1,y1    Dog box (default: 30,660,450,1200)
   --crf <n>                x264 CRF (default: 18)
   --preset <name>          x264 preset (default: slow)
+  --gain                   Apply one constant per-clip canon gain before the ramps
+  --dezoom                 Register each clip back to its start canon before gain and ramps
+  --no-hump-fix            Skip the final-4-frame / head block correction (before/after only)
   --keep-frames            Keep decoded PNG frames under <out>/work
   --no-chains              Skip chain files
   --help                   Show this help
@@ -110,6 +140,9 @@ function parseArgs(argv) {
     dogBox: DEFAULT_DOG_BOX,
     crf: DEFAULT_CRF,
     preset: DEFAULT_PRESET,
+    gain: false,
+    dezoom: false,
+    humpFix: true,
     keepFrames: false,
     chains: true,
   };
@@ -130,6 +163,9 @@ function parseArgs(argv) {
       opts.dogBox = box;
     } else if (arg === "--crf") opts.crf = Number(argv[++i]);
     else if (arg === "--preset") opts.preset = String(argv[++i] || DEFAULT_PRESET);
+    else if (arg === "--gain") opts.gain = true;
+    else if (arg === "--dezoom") opts.dezoom = true;
+    else if (arg === "--no-hump-fix") opts.humpFix = false;
     else if (arg === "--keep-frames") opts.keepFrames = true;
     else if (arg === "--no-chains") opts.chains = false;
     else throw new Error(`Unknown option: ${arg}`);
@@ -321,22 +357,467 @@ function medianOfBuffers(buffers, width, height) {
   return out;
 }
 
+function roundToEven(value) {
+  const floor = Math.floor(value);
+  const diff = value - floor;
+  if (diff > 0.5) return floor + 1;
+  if (diff < 0.5) return floor;
+  return floor % 2 === 0 ? floor : floor + 1;
+}
+
+// The static background is spatially smooth, so plain rounding of a ramp blend
+// rounds a whole region in the same direction and shifts its mean by up to half
+// a level. Diffuse the rounding error per channel so the blended region mean is
+// exact while each pixel stays within half a level of the exact value.
 function blendFrame(original, canon, canonWeight) {
   if (canonWeight >= 1) return Buffer.from(canon);
   if (canonWeight <= 0) return Buffer.from(original);
   const out = Buffer.alloc(original.length);
-  for (let i = 0; i < original.length; i += 1) {
-    out[i] = Math.round(canon[i] * canonWeight + original[i] * (1 - canonWeight));
+  for (let c = 0; c < 3; c += 1) {
+    let carry = 0;
+    for (let i = c; i < original.length; i += 3) {
+      const exact = canon[i] * canonWeight + original[i] * (1 - canonWeight) + carry;
+      const rounded = Math.round(exact);
+      out[i] = rounded;
+      carry = exact - rounded;
+    }
   }
   return out;
 }
 
+function divideCanon(canon, gain) {
+  const out = Buffer.from(canon);
+  for (let i = 0; i < out.length; i += 3) {
+    out[i] = Math.max(0, Math.min(255, Math.round(out[i] / gain[0])));
+    out[i + 1] = Math.max(0, Math.min(255, Math.round(out[i + 1] / gain[1])));
+    out[i + 2] = Math.max(0, Math.min(255, Math.round(out[i + 2] / gain[2])));
+  }
+  return out;
+}
+
+function applyEdgeFill(warped, fill, invalid, distToInvalid, correction = null) {
+  for (let p = 0; p < invalid.length; p += 1) {
+    let weight = 0;
+    if (invalid[p]) weight = 1;
+    else if (distToInvalid[p] <= 3) weight = Math.max(0, (3 - distToInvalid[p]) / 2);
+    if (weight <= 0) continue;
+    const o = p * 3;
+    for (let c = 0; c < 3; c += 1) {
+      const add = correction ? correction[o + c] : 0;
+      warped[o + c] = Math.round(warped[o + c] * (1 - weight) + (fill[o + c] + add) * weight);
+    }
+  }
+}
+
+const BORDER_BAND = 12;
+const BORDER_SMOOTH = 20;
+const BORDER_FEATHER = 3;
+
+function smoothProfile(values, present, length, radius) {
+  const pref = new Float64Array(length + 1);
+  const prefN = new Float64Array(length + 1);
+  for (let i = 0; i < length; i += 1) {
+    pref[i + 1] = pref[i] + values[i];
+    prefN[i + 1] = prefN[i] + (present[i] ? 1 : 0);
+  }
+  const out = new Float64Array(length);
+  for (let i = 0; i < length; i += 1) {
+    const a = Math.max(0, i - radius);
+    const b = Math.min(length - 1, i + radius);
+    const n = prefN[b + 1] - prefN[a];
+    out[i] = n > 0 ? (pref[b + 1] - pref[a]) / n : 0;
+  }
+  let last = null;
+  for (let i = 0; i < length; i += 1) {
+    if (present[i]) last = out[i];
+    else if (last !== null) out[i] = last;
+  }
+  last = null;
+  for (let i = length - 1; i >= 0; i -= 1) {
+    if (present[i]) last = out[i];
+    else if (last !== null) out[i] = last;
+  }
+  return out;
+}
+
+let borderCorrectionCache = null;
+function buildBorderCorrection(warped, canon, valid, width, height) {
+  const n = width * height;
+  if (!borderCorrectionCache || borderCorrectionCache.length !== n * 3) {
+    borderCorrectionCache = new Float32Array(n * 3);
+  } else {
+    borderCorrectionCache.fill(0);
+  }
+  const topY = new Int32Array(width).fill(height);
+  const bottomY = new Int32Array(width).fill(-1);
+  const leftX = new Int32Array(height).fill(width);
+  const rightX = new Int32Array(height).fill(-1);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (!valid[y * width + x]) continue;
+      if (topY[x] === height) topY[x] = y;
+      bottomY[x] = y;
+      if (leftX[y] === width) leftX[y] = x;
+      rightX[y] = x;
+    }
+  }
+
+  const profiles = {};
+  const makeProfiles = (length, seed) => ({
+    r: new Float64Array(length), g: new Float64Array(length), b: new Float64Array(length),
+    n: new Uint8Array(length), seed,
+  });
+
+  // Top and bottom: average the content/canon difference over a 40 px deep band
+  // for each column, then smooth along the boundary.
+  const top = makeProfiles(width);
+  const bottom = makeProfiles(width);
+  for (let x = 0; x < width; x += 1) {
+    const t0 = topY[x];
+    if (t0 < height) {
+      let sr = 0, sg = 0, sb = 0, c = 0;
+      for (let y = t0; y < Math.min(height, t0 + BORDER_BAND); y += 1) {
+        const o = (y * width + x) * 3;
+        sr += warped[o] - canon[o];
+        sg += warped[o + 1] - canon[o + 1];
+        sb += warped[o + 2] - canon[o + 2];
+        c += 1;
+      }
+      if (c) { top.r[x] = sr / c; top.g[x] = sg / c; top.b[x] = sb / c; top.n[x] = 1; }
+    }
+    const b0 = bottomY[x];
+    if (b0 >= 0) {
+      let sr = 0, sg = 0, sb = 0, c = 0;
+      for (let y = Math.max(0, b0 - BORDER_BAND + 1); y <= b0; y += 1) {
+        const o = (y * width + x) * 3;
+        sr += warped[o] - canon[o];
+        sg += warped[o + 1] - canon[o + 1];
+        sb += warped[o + 2] - canon[o + 2];
+        c += 1;
+      }
+      if (c) { bottom.r[x] = sr / c; bottom.g[x] = sg / c; bottom.b[x] = sb / c; bottom.n[x] = 1; }
+    }
+  }
+
+  // Left and right: same idea per row.
+  const left = makeProfiles(height);
+  const right = makeProfiles(height);
+  for (let y = 0; y < height; y += 1) {
+    const l0 = leftX[y];
+    if (l0 < width) {
+      let sr = 0, sg = 0, sb = 0, c = 0;
+      for (let x = l0; x < Math.min(width, l0 + BORDER_BAND); x += 1) {
+        const o = (y * width + x) * 3;
+        sr += warped[o] - canon[o];
+        sg += warped[o + 1] - canon[o + 1];
+        sb += warped[o + 2] - canon[o + 2];
+        c += 1;
+      }
+      if (c) { left.r[y] = sr / c; left.g[y] = sg / c; left.b[y] = sb / c; left.n[y] = 1; }
+    }
+    const r0 = rightX[y];
+    if (r0 >= 0) {
+      let sr = 0, sg = 0, sb = 0, c = 0;
+      for (let x = Math.max(0, r0 - BORDER_BAND + 1); x <= r0; x += 1) {
+        const o = (y * width + x) * 3;
+        sr += warped[o] - canon[o];
+        sg += warped[o + 1] - canon[o + 1];
+        sb += warped[o + 2] - canon[o + 2];
+        c += 1;
+      }
+      if (c) { right.r[y] = sr / c; right.g[y] = sg / c; right.b[y] = sb / c; right.n[y] = 1; }
+    }
+  }
+
+  for (const side of [top, bottom, left, right]) {
+    side.sr = smoothProfile(side.r, side.n, side.r.length, BORDER_SMOOTH);
+    side.sg = smoothProfile(side.g, side.n, side.g.length, BORDER_SMOOTH);
+    side.sb = smoothProfile(side.b, side.n, side.b.length, BORDER_SMOOTH);
+  }
+  profiles.top = top; profiles.bottom = bottom; profiles.left = left; profiles.right = right;
+
+  const correction = borderCorrectionCache;
+  const choose = (x, y) => {
+    let best = null;
+    let bestDist = Infinity;
+    if (topY[x] < height && y < topY[x]) { const d = topY[x] - y; if (d < bestDist) { bestDist = d; best = { p: top, i: x }; } }
+    if (bottomY[x] >= 0 && y > bottomY[x]) { const d = y - bottomY[x]; if (d < bestDist) { bestDist = d; best = { p: bottom, i: x }; } }
+    if (leftX[y] < width && x < leftX[y]) { const d = leftX[y] - x; if (d < bestDist) { bestDist = d; best = { p: left, i: y }; } }
+    if (rightX[y] >= 0 && x > rightX[y]) { const d = x - rightX[y]; if (d < bestDist) { bestDist = d; best = { p: right, i: y }; } }
+    if (best) return best;
+    // Feather inside the valid area: use the nearest boundary when within 3 px.
+    if (topY[x] < height && y - topY[x] <= BORDER_FEATHER) return { p: top, i: x };
+    if (bottomY[x] >= 0 && bottomY[x] - y <= BORDER_FEATHER) return { p: bottom, i: x };
+    if (leftX[y] < width && x - leftX[y] <= BORDER_FEATHER) return { p: left, i: y };
+    if (rightX[y] >= 0 && rightX[y] - x <= BORDER_FEATHER) return { p: right, i: y };
+    return null;
+  };
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const p = y * width + x;
+      if (valid[p] && !(topY[x] < height && y - topY[x] <= BORDER_FEATHER)
+        && !(bottomY[x] >= 0 && bottomY[x] - y <= BORDER_FEATHER)
+        && !(leftX[y] < width && x - leftX[y] <= BORDER_FEATHER)
+        && !(rightX[y] >= 0 && rightX[y] - x <= BORDER_FEATHER)) continue;
+      const pick = choose(x, y);
+      if (!pick) continue;
+      const o = p * 3;
+      correction[o] = pick.p.sr[pick.i];
+      correction[o + 1] = pick.p.sg[pick.i];
+      correction[o + 2] = pick.p.sb[pick.i];
+    }
+  }
+  return correction;
+}
+
+async function calibrateFillOffset({ calibFrame, startCanon, mapAverage, fillMask, width, height, crf, preset, workDir, id }) {
+  const png = path.join(workDir, `calib_${id}.png`);
+  const mp4 = path.join(workDir, `calib_${id}.mp4`);
+  const dec = path.join(workDir, `calib_${id}_dec.png`);
+  await writePng(calibFrame, width, height, png);
+  const filter = "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p";
+  await runFfmpeg([
+    "-y", "-hide_banner", "-loglevel", "error",
+    "-i", png,
+    "-vf", filter,
+    "-c:v", "libx264",
+    "-preset", preset,
+    "-crf", String(crf),
+    "-pix_fmt", "yuv420p",
+    "-colorspace", "bt709",
+    "-color_primaries", "bt709",
+    "-color_trc", "bt709",
+    "-color_range", "tv",
+    "-frames:v", "1",
+    mp4,
+  ]);
+  await runFfmpeg(["-y", "-hide_banner", "-loglevel", "error", "-i", mp4, "-frames:v", "1", dec]);
+  const decoded = await readRgb(dec);
+  const sums = [0, 0, 0];
+  let samples = 0;
+  for (let p = 0; p < fillMask.length; p += 1) {
+    if (!fillMask[p]) continue;
+    const o = p * 3;
+    for (let c = 0; c < 3; c += 1) sums[c] += startCanon[o + c] - decoded.data[o + c];
+    samples += 1;
+  }
+  const offset = sums.map((sum, c) => (samples ? Number((sum / samples / mapAverage[c]).toFixed(4)) : 0));
+  return { offset, samples };
+}
+
+function gainFilter(gain) {
+  return `lutrgb=r='clip(val*${gain[0]},0,255)':g='clip(val*${gain[1]},0,255)':b='clip(val*${gain[2]},0,255)'`;
+}
+
+function buildDezoomMask(width, height, dogBox) {
+  const [x0, y0, x1, y1] = dogBox;
+  const mask = new Uint8Array(width * height);
+  for (let y = 140; y < height - 40; y += 1) {
+    for (let x = 5; x < width - 5; x += 1) {
+      if (x >= x0 - 30 && x < x1 + 30 && y >= y0 - 30 && y < y1 + 30) continue;
+      mask[y * width + x] = 1;
+    }
+  }
+  return mask;
+}
+
+// Rule 23: constant per-clip low-frequency gain map over the static room.
+async function computeLightMap({ frameCount, startCanon, endCanon, width, height, readAt, extraExclude = null, dogBox }) {
+  const indices = gainSampleIndices(frameCount);
+  if (!indices.length) return { map: null, summary: null, samples: 0, excludedPixels: 0 };
+  const frames = [];
+  for (const index of indices) {
+    const rgb = await readAt(index);
+    frames.push(rgb?.data ?? rgb);
+  }
+  const hardMask = buildHardExcludeMask({ width, height, dogBox, extraMask: extraExclude });
+  const motionMask = buildMotionMask({ width, height, bodyFrames: frames });
+  let excludedPixels = 0;
+  for (let p = 0; p < hardMask.length; p += 1) if (hardMask[p] || motionMask[p]) excludedPixels += 1;
+  const info = buildGainMap({
+    width, height, canonStart: startCanon, canonEnd: endCanon ?? startCanon,
+    bodyFrames: frames, excludeMask: hardMask, motionMask,
+    glassMask: GLASS_MASK, glassFeatherSigma: 2,
+  });
+  return { map: info.data, summary: info.summary, samples: indices.length, excludedPixels };
+}
+
+async function computeClipGain(files, frameCount, canon, width, height, readRgb, opts = {}) {
+  const first = 4;
+  const last = frameCount - 5;
+  if (last < first) return { gain: [1, 1, 1], samples: 0, canon: null, body: null, excludedPixels: 0 };
+  const count = Math.min(13, last - first + 1);
+  const indices = [...new Set(Array.from({ length: count }, (_, i) => first + Math.round((i * (last - first)) / Math.max(1, count - 1))))];
+  const pixels = [];
+  const exclude = opts.excludeMask ?? null;
+  let excludedPixels = 0;
+  for (let y = 0; y < Math.min(340, height); y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const p = y * width + x;
+      if (((p % 7) !== 0)) continue;
+      if (exclude && exclude[p]) { excludedPixels += 1; continue; }
+      pixels.push(p);
+    }
+  }
+  for (let y = 380; y < Math.min(1050, height); y += 1) {
+    for (let x = 0; x < Math.min(25, width); x += 1) {
+      const p = y * width + x;
+      if (((p % 7) !== 0)) continue;
+      if (exclude && exclude[p]) { excludedPixels += 1; continue; }
+      pixels.push(p);
+    }
+  }
+  const n = pixels.length;
+  const values = [new Float32Array(n * indices.length), new Float32Array(n * indices.length), new Float32Array(n * indices.length)];
+  for (let i = 0; i < indices.length; i += 1) {
+    const rgb = opts.readAt ? await opts.readAt(indices[i]) : await readRgb(files[indices[i]]);
+    for (let j = 0; j < n; j += 1) {
+      const o = pixels[j] * 3;
+      values[0][i * n + j] = rgb.data[o];
+      values[1][i * n + j] = rgb.data[o + 1];
+      values[2][i * n + j] = rgb.data[o + 2];
+    }
+  }
+  const canonSum = [0, 0, 0];
+  const bodySum = [0, 0, 0];
+  const temp = new Array(indices.length);
+  for (let j = 0; j < n; j += 1) {
+    const o = pixels[j] * 3;
+    for (let c = 0; c < 3; c += 1) {
+      for (let i = 0; i < indices.length; i += 1) temp[i] = values[c][i * n + j];
+      temp.sort((a, b) => a - b);
+      const mid = temp.length >> 1;
+      const med = temp.length % 2 ? temp[mid] : (temp[mid - 1] + temp[mid]) / 2;
+      canonSum[c] += canon[o + c];
+      bodySum[c] += med;
+    }
+  }
+  const gain = [0, 0, 0].map((_, c) => {
+    const ratio = canonSum[c] / Math.max(1, bodySum[c]);
+    return Number(Math.max(0.8, Math.min(1.25, ratio)).toFixed(6));
+  });
+  return {
+    gain,
+    samples: indices.length,
+    excludedPixels,
+    canon: canonSum.map((s) => Number((s / Math.max(1, n)).toFixed(3))),
+    body: bodySum.map((s) => Number((s / Math.max(1, n)).toFixed(3))),
+  };
+}
+
+function gainSampleIndices(frameCount) {
+  const first = 4;
+  const last = frameCount - 5;
+  if (last < first) return [];
+  const count = Math.min(13, last - first + 1);
+  return [...new Set(Array.from({ length: count }, (_, i) => first + Math.round((i * (last - first)) / Math.max(1, count - 1))))];
+}
+
+function staticBackgroundPixels(width, height, excludeMask) {
+  const pixels = [];
+  for (let y = 0; y < Math.min(340, height); y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const p = y * width + x;
+      if (((p % 7) !== 0)) continue;
+      if (excludeMask && excludeMask[p]) continue;
+      pixels.push(p);
+    }
+  }
+  for (let y = 380; y < Math.min(1050, height); y += 1) {
+    for (let x = 0; x < Math.min(25, width); x += 1) {
+      const p = y * width + x;
+      if (((p % 7) !== 0)) continue;
+      if (excludeMask && excludeMask[p]) continue;
+      pixels.push(p);
+    }
+  }
+  return pixels;
+}
+
+function blockFrameLevels(bufferList, pixels) {
+  return bufferList.map((data) => {
+    const sums = [0, 0, 0];
+    for (const p of pixels) {
+      const o = p * 3;
+      sums[0] += data[o];
+      sums[1] += data[o + 1];
+      sums[2] += data[o + 2];
+    }
+    return sums.map((sum) => sum / Math.max(1, pixels.length));
+  });
+}
+
+function channelFactor(target, source) {
+  return target.map((value, c) => {
+    const ratio = value / Math.max(1e-6, source[c]);
+    return Number(Math.max(0.8, Math.min(1.25, ratio)).toFixed(6));
+  });
+}
+
+// Seedance brightens the first frames and the final latent block. The blend
+// puts each ramp frame on the body -> canon straight line when the raw frame's
+// static background equals the body frame it ramps from. Measure that
+// background once per ramp frame and return a per-frame, per-channel gain;
+// the gain is whole-frame and only the 8 ramp frames are touched.
+async function computeRampFactors({ frameCount, pixels, readData }) {
+  const bodyIdx = gainSampleIndices(frameCount);
+  if (bodyIdx.length === 0 || pixels.length === 0) {
+    return { headIndices: [], tailIndices: [], headFactors: [], tailFactors: [] };
+  }
+  const headIndices = [];
+  for (let i = 0; i < RAMP_FRAMES; i += 1) if (i < frameCount) headIndices.push(i);
+  const tailIndices = [];
+  for (let k = 0; k < RAMP_FRAMES; k += 1) {
+    const index = frameCount - RAMP_FRAMES + k;
+    if (index >= 0) tailIndices.push(index);
+  }
+  const indices = [...new Set([...bodyIdx, ...headIndices, ...tailIndices])].sort((a, b) => a - b);
+  const cache = new Map();
+  for (const index of indices) cache.set(index, await readData(index));
+  const levels = new Map();
+  for (const index of indices) levels.set(index, blockFrameLevels([cache.get(index)], pixels)[0]);
+  const headBodyIndex = bodyIdx[0];
+  const tailBodyIndex = bodyIdx[bodyIdx.length - 1];
+  const headTarget = levels.get(headBodyIndex);
+  const tailTarget = levels.get(tailBodyIndex);
+  if (process.env.DEBUG_RAMP) {
+    const fmt = (value) => value.map((v) => v.toFixed(2)).join(",");
+    console.log(`DEBUG head body ${headBodyIndex} ${fmt(headTarget)} | ` + headIndices.map((index) => `${index}:${fmt(levels.get(index))}`).join(" "));
+    console.log(`DEBUG tail body ${tailBodyIndex} ${fmt(tailTarget)} | ` + tailIndices.map((index) => `${index}:${fmt(levels.get(index))}`).join(" "));
+  }
+  return {
+    headIndices,
+    tailIndices,
+    headFactors: headIndices.map((index) => channelFactor(headTarget, levels.get(index))),
+    tailFactors: tailIndices.map((index) => channelFactor(tailTarget, levels.get(index))),
+    headTarget: headTarget.map((value) => Number(value.toFixed(4))),
+    tailTarget: tailTarget.map((value) => Number(value.toFixed(4))),
+    headBodyIndex,
+    tailBodyIndex,
+  };
+}
+
+async function applyFrameFactor(file, factor, width, height) {
+  if (factor.every((value) => Math.abs(value - 1) < 1e-9)) return;
+  const rgb = await readRgb(file);
+  const data = Buffer.from(rgb.data);
+  for (let o = 0; o < data.length; o += 3) {
+    for (let c = 0; c < 3; c += 1) {
+      data[o + c] = Math.max(0, Math.min(255, roundToEven(data[o + c] * factor[c])));
+    }
+  }
+  await writePng(data, width, height, file);
+}
+
 async function encodeClip({
-  framesDir, outFile, width, height, fps, crf, preset, needsScale, entryPoints = [],
+  framesDir, outFile, width, height, fps, crf, preset, needsScale, entryPoints = [], gain = null,
 }) {
-  const filter = needsScale
-    ? `scale=${width}:${height}:flags=lanczos,format=yuv420p`
-    : "format=yuv420p";
+  const filters = [];
+  if (gain) filters.push(gainFilter(gain));
+  if (needsScale) filters.push(`scale=${width}:${height}:flags=lanczos`);
+  filters.push("scale=out_color_matrix=bt709:out_range=tv");
+  filters.push("format=yuv420p");
+  const filter = filters.join(",");
   const keyframes = [...new Set([0, ...entryPoints])].sort((a, b) => a - b);
   const args = [
     "-y", "-hide_banner", "-loglevel", "error",
@@ -560,9 +1041,11 @@ async function buildChain(chain, clipById, outDir, workDir, canvas, crf, preset)
     await runFfmpeg([
       "-y", "-hide_banner", "-loglevel", "error",
       "-f", "concat", "-safe", "0", "-i", listFile,
+      "-vf", "scale=in_color_matrix=bt709:in_range=tv:out_color_matrix=bt709:out_range=tv,format=yuv420p",
       "-c:v", "libx264", "-preset", preset, "-crf", String(crf),
       "-g", "9999", "-sc_threshold", "0", "-pix_fmt", "yuv420p",
       "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+      "-color_range", "tv",
       "-movflags", "+faststart", "-an", outFile,
     ]);
   }
@@ -646,6 +1129,13 @@ async function main() {
   const manifest = await loadManifest(opts.manifest, canvas);
   Object.assign(canvas, manifest.canvas);
   const clips = manifest.clips;
+  if (opts.gain) {
+    if (!existsSync(GLASS_MASK_PATH)) throw new Error(`missing window mask ${GLASS_MASK_PATH}`);
+    GLASS_MASK = await loadGlassMask(canvas.width, canvas.height);
+    let glassPixels = 0;
+    for (let p = 0; p < GLASS_MASK.length; p += 1) if (GLASS_MASK[p]) glassPixels += 1;
+    console.log(`Window glass mask ${glassPixels} px (dilated 4 px)`);
+  }
 
   const clipsDir = path.join(outDir, "clips");
   const rawDir = path.join(outDir, "raw");
@@ -754,6 +1244,161 @@ async function main() {
     const startCanon = canon.get(clip.start)?.data;
     const endCanon = canon.get(clip.end)?.data;
     if (!startCanon || !endCanon) throw new Error(`${clip.id}: missing canon for ${clip.start} or ${clip.end}`);
+    let map = null;
+    let humpExcludeMask = null;
+    if (opts.dezoom) {
+      const firstRgb = await readRgb(files[0]);
+      const fit = fitAffineEcc(
+        eccGray(startCanon, canvas.width, canvas.height),
+        eccGray(firstRgb.data, canvas.width, canvas.height),
+        buildDezoomMask(canvas.width, canvas.height, opts.dogBox),
+        { levels: 4, maxIter: 100 },
+      );
+      const scale = eccAffineScale(fit.p);
+      const valid = validMaskForAffine(fit.p, canvas.width, canvas.height);
+      const invalid = new Uint8Array(canvas.width * canvas.height);
+      let invalidPixels = 0;
+      for (let p = 0; p < invalid.length; p += 1) {
+        invalid[p] = valid[p] ? 0 : 1;
+        if (invalid[p]) invalidPixels += 1;
+      }
+      const distToInvalid = eccDistanceToSeed(invalid, canvas.width, canvas.height);
+      const excludeMask = eccDilate(invalid, canvas.width, canvas.height, 2);
+      humpExcludeMask = excludeMask;
+      let marginPixels = 0;
+      for (let p = 0; p < valid.length; p += 1) {
+        if (valid[p] && distToInvalid[p] <= 2) marginPixels += 1;
+      }
+      if (opts.gain) {
+        const info = await computeLightMap({
+          frameCount,
+          startCanon,
+          endCanon,
+          width: canvas.width,
+          height: canvas.height,
+          dogBox: opts.dogBox,
+          extraExclude: excludeMask,
+          readAt: async (index) => {
+            const rgb = await readRgb(files[index]);
+            return { data: eccWarpRgb(rgb.data, canvas.width, canvas.height, fit.p), width: canvas.width, height: canvas.height };
+          },
+        });
+        map = info.map;
+        clip.gain = {
+          type: "low-frequency map",
+          samples: info.samples,
+          excludedPixels: info.excludedPixels,
+          summary: info.summary,
+        };
+        console.log(`  ${clip.id}: light map ${info.summary?.meanRgb.map((v) => v.toFixed(4)).join(", ")} (${info.samples} samples, ${info.excludedPixels} px excluded)`);
+      }
+      const fillBase = map ? divideCanonByGainMap(startCanon, map, canvas.width, canvas.height) : Buffer.from(startCanon);
+      const fill = Buffer.from(fillBase);
+      const fillMask = new Uint8Array(valid.length);
+      for (let p = 0; p < fillMask.length; p += 1) fillMask[p] = invalid[p] || (valid[p] && distToInvalid[p] <= 2) ? 1 : 0;
+      const mapAverage = map ? meanMapOverMask(map, fillMask, canvas.width, canvas.height) : [1, 1, 1];
+      const calibIndex = Math.floor(frameCount / 2);
+      const calibRgb = await readRgb(files[calibIndex]);
+      let calibFrame = eccWarpRgb(calibRgb.data, canvas.width, canvas.height, fit.p);
+      applyEdgeFill(calibFrame, fill, invalid, distToInvalid);
+      if (map) calibFrame = applyGainMap(calibFrame, map, canvas.width, canvas.height);
+      const calibration = await calibrateFillOffset({
+        calibFrame,
+        startCanon,
+        mapAverage,
+        fillMask,
+        width: canvas.width,
+        height: canvas.height,
+        crf: opts.crf,
+        preset: opts.preset,
+        workDir,
+        id: clip.id,
+      });
+      for (let p = 0; p < fillMask.length; p += 1) {
+        if (!fillMask[p]) continue;
+        const o = p * 3;
+        for (let c = 0; c < 3; c += 1) fill[o + c] = Math.max(0, Math.min(255, Math.round(fill[o + c] + calibration.offset[c])));
+      }
+      for (let i = 0; i < frameCount; i += 1) {
+        const rgb = await readRgb(files[i]);
+        let warped = eccWarpRgb(rgb.data, canvas.width, canvas.height, fit.p);
+        // The fill must follow Seedance's low-frequency light drift: take the
+        // smoothed content-minus-canon difference just inside the valid border
+        // and add it to the fill across the strip (same feather as before).
+        const correction = buildBorderCorrection(warped, fillBase, valid, canvas.width, canvas.height);
+        applyEdgeFill(warped, fill, invalid, distToInvalid, correction);
+        if (map) warped = applyGainMap(warped, map, canvas.width, canvas.height);
+        await writePng(warped, canvas.width, canvas.height, files[i]);
+      }
+      clip.dezoom = {
+        affine: fit.p,
+        scale: Number(scale.toFixed(6)),
+        shift_x: Number(fit.p[2].toFixed(3)),
+        shift_y: Number(fit.p[5].toFixed(3)),
+        cc: Number(fit.cc.toFixed(6)),
+        iterations: fit.iterations,
+        invalidPixels,
+        marginPixels,
+        gainExcludedSamples: excludeMask.reduce((sum, value) => sum + value, 0),
+        fill: "start canon / low-frequency gain map + codec calibration",
+        fillOffset: calibration.offset,
+        fillOffsetSamples: calibration.samples,
+      };
+      console.log(`  ${clip.id}: dezoom scale ${scale.toFixed(6)} shift (${fit.p[2].toFixed(2)}, ${fit.p[5].toFixed(2)}) cc ${fit.cc.toFixed(6)}; fill ${invalidPixels} px + ${marginPixels} px feather; codec offset ${calibration.offset.map((v) => v.toFixed(2)).join(", ")}`);
+    } else if (opts.gain) {
+      const info = await computeLightMap({
+        frameCount,
+        startCanon,
+        endCanon,
+        width: canvas.width,
+        height: canvas.height,
+        dogBox: opts.dogBox,
+        readAt: async (index) => readRgb(files[index]),
+      });
+      map = info.map;
+      clip.gain = {
+        type: "low-frequency map",
+        samples: info.samples,
+        excludedPixels: info.excludedPixels,
+        summary: info.summary,
+      };
+      for (let i = 0; i < frameCount; i += 1) {
+        const rgb = await readRgb(files[i]);
+        const mapped = applyGainMap(rgb.data, map, canvas.width, canvas.height);
+        await writePng(mapped, canvas.width, canvas.height, files[i]);
+      }
+      console.log(`  ${clip.id}: light map ${info.summary?.meanRgb.map((v) => v.toFixed(4)).join(", ")} (${info.samples} samples, ${info.excludedPixels} px excluded)`);
+    }
+    // Seedance last-latent brightening: per-frame, whole-frame, per-channel
+    // gain on the 4 head and 4 tail ramp frames only. Each frame's static
+    // background is put on the body -> canon straight line before the blend.
+    if (opts.humpFix && (opts.gain || opts.dezoom)) {
+      const pixels = staticBackgroundPixels(canvas.width, canvas.height, humpExcludeMask);
+      const humpFix = await computeRampFactors({
+        frameCount,
+        pixels,
+        readData: async (index) => (await readRgb(files[index])).data,
+      });
+      for (let k = 0; k < humpFix.headIndices.length; k += 1) {
+        await applyFrameFactor(files[humpFix.headIndices[k]], humpFix.headFactors[k], canvas.width, canvas.height);
+      }
+      for (let k = 0; k < humpFix.tailIndices.length; k += 1) {
+        await applyFrameFactor(files[humpFix.tailIndices[k]], humpFix.tailFactors[k], canvas.width, canvas.height);
+      }
+      clip.humpFix = humpFix;
+      console.log(`  ${clip.id}: head fix ${humpFix.headFactors.map((f) => f.map((v) => v.toFixed(4)).join("/")).join(" ")} tail fix ${humpFix.tailFactors.map((f) => f.map((v) => v.toFixed(4)).join("/")).join(" ")}`);
+    }
+    if (process.env.DUMP_PRE_RAMP) {
+      const dumpDir = path.join(outDir, "work", "pre_ramp", safeName(clip.id));
+      await mkdir(dumpDir, { recursive: true });
+      for (const index of [0, 1, 2, 3, 4, frameCount - 5, frameCount - 4, frameCount - 3, frameCount - 2, frameCount - 1]) {
+        await copyFile(files[index], path.join(dumpDir, `f${String(index).padStart(4, "0")}.png`));
+      }
+    }
+    // The low-frequency map is already applied to every frame, so the ramp
+    // blends directly into the canon.
+    const startTarget = startCanon;
+    const endTarget = endCanon;
 
     for (let i = 0; i < RAMP_FRAMES; i += 1) {
       const weight = (RAMP_FRAMES - i) / RAMP_FRAMES;
@@ -761,13 +1406,13 @@ async function main() {
       if (rgb.width !== canvas.width || rgb.height !== canvas.height) {
         throw new Error(`${clip.id}: frame ${i} is ${rgb.width}x${rgb.height}`);
       }
-      await writePng(blendFrame(rgb.data, startCanon, weight), canvas.width, canvas.height, files[i]);
+      await writePng(blendFrame(rgb.data, startTarget, weight), canvas.width, canvas.height, files[i]);
     }
     for (let k = 0; k < RAMP_FRAMES; k += 1) {
       const index = frameCount - RAMP_FRAMES + k;
       const weight = (k + 1) / RAMP_FRAMES;
       const rgb = await readRgb(files[index]);
-      await writePng(blendFrame(rgb.data, endCanon, weight), canvas.width, canvas.height, files[index]);
+      await writePng(blendFrame(rgb.data, endTarget, weight), canvas.width, canvas.height, files[index]);
     }
 
     // Source-level ramp check (after blending, before encoding): this is the
@@ -813,6 +1458,7 @@ async function main() {
       preset: opts.preset,
       needsScale: clip.needsScale,
       entryPoints: clip.entryPoints,
+      gain: null,
     });
     clip.outFile = outFile;
     clip.frames = frameCount;
@@ -1054,6 +1700,9 @@ async function main() {
       medianDiff: clip.medianDiff,
       frameTypes: clip.frameTypes,
       keyframesOk: clip.keyframesOk,
+      dezoom: clip.dezoom ?? null,
+      gain: clip.gain ?? null,
+      humpFix: clip.humpFix ?? null,
       ramp: clip.ramp,
       rampSource: clip.rampSource,
       rawDog: clip.rawDog,
