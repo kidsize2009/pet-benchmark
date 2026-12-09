@@ -1,0 +1,89 @@
+{
+  "id": "MK-G-14",
+  "animal": "mikki",
+  "type": "episode",
+  "anchor": "day_bowls_eat",
+  "start": "out/base-pack/b6/bookend/canon/day_bowls_eat.png",
+  "end": "out/base-pack/b6/bookend/canon/day_bowls_eat.png",
+  "duration": 8,
+  "family": "bowl_eat",
+  "status": "тест",
+  "registry": null,
+  "place": "bowls",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-06",
+      "action": "The dog stands at the two bowls with his head down, eating from the left bowl. He eats for a moment, lifts his head, licks his nose once, then lowers his head and goes back to eating from the left bowl. He ends in the same eating pose. His front paws stay on the floor around the bowls; he does not step into either bowl. At natural real-time pace, not slow motion. His long floppy ears stay soft and hang down, and his ears never stand upright. The collar tag stays plain and blank. The two bowls, the wooden door, the hanging leash and the striped cushion stay completely still and locked in place. Nothing new appears in the room: no extra objects and no changes to the bowls, door, leash or cushion.",
+      "suffix_ids": [
+        "place@1"
+      ],
+      "full_prompt": "The dog stands at the two bowls with his head down, eating from the left bowl. He eats for a moment, lifts his head, licks his nose once, then lowers his head and goes back to eating from the left bowl. He ends in the same eating pose. His front paws stay on the floor around the bowls; he does not step into either bowl. At natural real-time pace, not slow motion. His long floppy ears stay soft and hang down, and his ears never stand upright. The collar tag stays plain and blank. The two bowls, the wooden door, the hanging leash and the striped cushion stay completely still and locked in place. Nothing new appears in the room: no extra objects and no changes to the bowls, door, leash or cushion. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. The dog stays in the same spot the whole time and does not walk anywhere. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Batch 6 stage B eating episode at the retaken left-bowl pose: eat, lift head, lick nose, eat again."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b6/seedance/20261206T151612",
+      "file": "out/base-pack/b6/seedance/20261206T151612/MK-G-14.mp4",
+      "prediction_id": "zrp5za4b5drmt0d29frbzy4gg0",
+      "cost": 2.4192,
+      "verdict": null,
+      "defects": [],
+      "note": "generated 2026-12-06T15:22:42.744Z; run=b6-stageB; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain+ramp; jerk 4.7618 (0 spikes); zoom 1.021028; room 2.2749/33.3333",
+      "flags": {
+        "jerks": 4.7618,
+        "jerks_count": 0,
+        "return_to_anchor": true,
+        "objects_moving": false,
+        "dog_leaves_frame": false,
+        "window_intact": true,
+        "door_intact": true,
+        "bowls_intact": true,
+        "leash_intact": true,
+        "cushion_intact": true,
+        "furniture_moved": false,
+        "new_objects_visible": false,
+        "ears_erect": false,
+        "tag_blank": true,
+        "action_visible": true,
+        "room_mae": 2.2749,
+        "room_max": 33.3333,
+        "zoom_scale": 1.021028
+      },
+      "processed": "out/base-pack/b6/bookend/clips/MK-G-14.mp4",
+      "metrics": {
+        "jerk_max": 4.7618,
+        "jerk_at_frame": 155,
+        "jerk_spikes": 0,
+        "room_mae": 2.2749,
+        "room_max": 33.3333,
+        "zoom_ecc_scale": 1.021028,
+        "zoom_cc": 0.998714,
+        "zoom_ok": false,
+        "ramp_head_max": 1.316704822954823,
+        "ramp_tail_max": 1.1017612942612942,
+        "ramp_max": 1.316704822954823,
+        "ramp_outside_max": 0.8554014041514042
+      },
+      "vision": {
+        "dog_count": 1,
+        "dog_fully_inside_all_frames": true,
+        "dog_leaves_frame": false,
+        "window_intact": true,
+        "door_intact": true,
+        "bowls_intact": true,
+        "leash_intact": true,
+        "striped_cushion_intact": true,
+        "furniture_moved": false,
+        "new_objects_visible": false,
+        "ears_erect_any_frame": false,
+        "tag_blank": true,
+        "first_and_last_pose_match": true,
+        "action_visible": true,
+        "notes": ""
+      }
+    }
+  ]
+}

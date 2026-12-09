@@ -1,0 +1,115 @@
+{
+  "id": "MK-S-39",
+  "animal": "mikki",
+  "type": "transition",
+  "anchor": "night_sleeping",
+  "start": "out/base-pack/b1/bookend/canon/night_sleeping.png",
+  "end": "out/base-pack/b4/canon/night_sleep_side.png",
+  "duration": 6,
+  "family": "night_sleep_to_side_sleep",
+  "status": "тест",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-04",
+      "action": "The sleeping dog slowly stretches in his sleep, extends his legs and rolls onto his side on the cushion, then lies on his side with all four legs stretched out, eyes closed, breathing slowly. All four paws stay on the cushion. Only the dog moves.",
+      "suffix_ids": [
+        "night@1",
+        "transition_noend@1"
+      ],
+      "full_prompt": "The sleeping dog slowly stretches in his sleep, extends his legs and rolls onto his side on the cushion, then lies on his side with all four legs stretched out, eyes closed, breathing slowly. All four paws stay on the cushion. Only the dog moves. The room stays dark with the same night lighting; nothing gets brighter. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose. Static camera. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. Movements are slow and smooth, no sudden snaps.",
+      "why": "Deliberate exception: this clip creates the new side-sleep pose canon, so there is no last frame. The generated last frame becomes the candidate canon; the shared@3 end-pose clause is omitted because no target last frame exists."
+    },
+    {
+      "v": 2,
+      "date": "2026-12-04",
+      "action": "The dog sleeping curled up slowly stretches in his sleep, extends his legs and rolls onto his side, then lies on his side with his legs stretched out, eyes closed, and sighs.",
+      "suffix_ids": [
+        "night@1",
+        "shared@3"
+      ],
+      "full_prompt": "The dog sleeping curled up slowly stretches in his sleep, extends his legs and rolls onto his side, then lies on his side with his legs stretched out, eyes closed, and sighs. The room stays dark with the same night lighting; nothing gets brighter. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Calm group A night: sleeping-to-side-sleep transition using the new night side-sleep canon; replaces the earlier no-last-frame take, which stays in history."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b4/seedance/side-sleep-seedance",
+      "file": "out/base-pack/b4/seedance/side-sleep-seedance/processed/night_s1.mp4",
+      "prediction_id": "g2h3sh8zj1rmw0d27zwsnky3ec",
+      "cost": 1.8144,
+      "verdict": null,
+      "defects": [],
+      "note": "generated 2026-12-04T08:07:52.367Z; run=side-sleep-seedance; constant gain 0.99645/0.991249/1.000993; 4-frame start ramp, no end ramp; last frame saved as candidate canon",
+      "flags": {
+        "jerks": 6.481,
+        "ramp": null,
+        "cushion": 0.986,
+        "return_to_anchor": null
+      }
+    },
+    {
+      "v": 1,
+      "run": "out/base-pack/b4/seedance/side-sleep-seedance",
+      "file": "out/base-pack/b4/seedance/side-sleep-seedance/processed/night_s2.mp4",
+      "prediction_id": "vjj0fzbv2nrmr0d27zxth3zcg8",
+      "cost": 1.8144,
+      "verdict": null,
+      "defects": [],
+      "note": "generated 2026-12-04T08:08:13.826Z; run=side-sleep-seedance; constant gain 1.007643/1.005647/1.011461; 4-frame start ramp, no end ramp; last frame saved as candidate canon",
+      "flags": {
+        "jerks": 7.455,
+        "ramp": null,
+        "cushion": 1.079,
+        "return_to_anchor": null
+      }
+    },
+    {
+      "v": 2,
+      "run": "out/base-pack/b4/seedance/20261204T103900",
+      "file": "out/base-pack/b4/seedance/20261204T103900/MK-S-39.mp4",
+      "prediction_id": "zbgtcswtpdrmt0d282jsgtfx5m",
+      "cost": 1.8144,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-04T10:44:26.371Z; run=b4; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain; seam 1.2301/1.4899 luma; room 2.6158; zoom 0.999996; re-processed 2026-12-05 with border fill + per-frame ramp gain (same take, not re-generated)",
+      "flags": {
+        "jerks": 3.6192,
+        "ramp": null,
+        "cushion": 0.9357,
+        "return_to_anchor": true,
+        "seam_luma": 1.2301,
+        "room_mae": 2.6158,
+        "paws_outside_columns": 0,
+        "zoom_scale": 0.999996,
+        "zoom_ok": true
+      },
+      "processed": "out/base-pack/b4/bookend/clips/MK-S-39.mp4",
+      "metrics": {
+        "seam_start_luma": 1.2301,
+        "seam_end_luma": 1.4899,
+        "seam_loop_luma": null,
+        "room_mae_mean": 2.6158,
+        "room_mae_max": 2.9261,
+        "jerk_max": 3.6192,
+        "jerk_at_frame": 85,
+        "contact_outside_columns": 0,
+        "contact_worst_r": 0.9357,
+        "contact_pixels_below_bed": 0,
+        "zoom_ecc_scale": 0.999996,
+        "zoom_ok": true,
+        "rep_frame": 138,
+        "mask": "out/base-pack/b4/bookend/work/metrics/masks/MK-S-39_rep.png"
+      },
+      "verdict_at": "2026-12-05T14:46:54.769Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-04T15:23:26.455Z"
+    }
+  ]
+}

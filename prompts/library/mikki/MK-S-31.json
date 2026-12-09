@@ -1,0 +1,83 @@
+{
+  "id": "MK-S-31",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_sleep_side",
+  "start": "out/base-pack/b4/canon/day_sleep_side.png",
+  "end": "out/base-pack/b4/canon/day_sleep_side.png",
+  "duration": 5,
+  "family": "side_sleep_idle",
+  "status": "тест",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-04",
+      "action": "The dog sleeps on his side on the cushion with his legs stretched out, eyes closed. Subtle, natural motion: his side rises and falls with slow breathing, one paw twitches slightly in his sleep.",
+      "suffix_ids": [
+        "idle_noviewer@1",
+        "shared@3"
+      ],
+      "full_prompt": "The dog sleeps on his side on the cushion with his legs stretched out, eyes closed. Subtle, natural motion: his side rises and falls with slow breathing, one paw twitches slightly in his sleep. Subtle, natural motion: slow breathing, one blink, a small ear twitch. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Calm group A: side-sleep loop; eyes closed and idle_noviewer@1 removes the viewer sentence."
+    },
+    {
+      "v": 2,
+      "date": "2026-12-04",
+      "action": "The dog sleeps on his side on the cushion with his legs stretched out, eyes closed. Subtle, natural motion: his side rises and falls with slow breathing, one paw twitches slightly in his sleep.",
+      "suffix_ids": [
+        "sleep@1",
+        "shared@3"
+      ],
+      "full_prompt": "The dog sleeps on his side on the cushion with his legs stretched out, eyes closed. Subtle, natural motion: his side rises and falls with slow breathing, one paw twitches slightly in his sleep. Slow breathing, a small paw or ear twitch, eyes stay closed, no blink. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "v2: sleeping canon; sleep@1 keeps the eyes closed and removes the blink. v1 and its take are untouched."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b4/seedance/20261204T102833",
+      "file": "out/base-pack/b4/seedance/20261204T102833/MK-S-31.mp4",
+      "prediction_id": "pffc88pqf1rmt0d282evdyj43g",
+      "cost": 1.512,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-04T10:35:54.576Z; run=b4; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain; seam 1.3385/1.64 luma; room 2.7261; zoom 1.000004; re-processed 2026-12-05 with border fill + per-frame ramp gain (same take, not re-generated)",
+      "flags": {
+        "jerks": 1.3138,
+        "ramp": null,
+        "cushion": 0.8914,
+        "return_to_anchor": true,
+        "seam_luma": 1.3385,
+        "room_mae": 2.7261,
+        "paws_outside_columns": 0,
+        "zoom_scale": 1.000004,
+        "zoom_ok": true
+      },
+      "processed": "out/base-pack/b4/bookend/clips/MK-S-31.mp4",
+      "metrics": {
+        "seam_start_luma": 1.3385,
+        "seam_end_luma": 1.64,
+        "seam_loop_luma": 1.1361,
+        "room_mae_mean": 2.7261,
+        "room_mae_max": 2.7963,
+        "jerk_max": 1.3138,
+        "jerk_at_frame": 4,
+        "contact_outside_columns": 0,
+        "contact_worst_r": 0.8914,
+        "contact_pixels_below_bed": 0,
+        "zoom_ecc_scale": 1.000004,
+        "zoom_ok": true,
+        "rep_frame": 60,
+        "mask": "out/base-pack/b4/bookend/work/metrics/masks/MK-S-31_rep.png"
+      },
+      "verdict_at": "2026-12-05T14:46:05.373Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-04T15:22:53.916Z"
+    }
+  ]
+}

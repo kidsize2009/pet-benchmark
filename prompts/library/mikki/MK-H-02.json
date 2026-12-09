@@ -1,0 +1,96 @@
+{
+  "id": "MK-H-02",
+  "animal": "mikki",
+  "type": "transition",
+  "anchor": "day_standing",
+  "start": "out/base-pack/b1/bookend/canon/day_standing.png",
+  "end": "out/base-pack/b1/bookend/canon/day_lying.png",
+  "duration": 8,
+  "family": "dig_cushion",
+  "status": "тест",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-05",
+      "action": "The dog scratches at the top of the cushion with both front paws for about two seconds at natural real-time pace, not slow motion, turns around once in place, then lies down on his belly with his head up, looking at the viewer. The cushion itself does not move or change shape.",
+      "suffix_ids": [
+        "shared@3"
+      ],
+      "full_prompt": "The dog scratches at the top of the cushion with both front paws for about two seconds at natural real-time pace, not slow motion, turns around once in place, then lies down on his belly with his head up, looking at the viewer. The cushion itself does not move or change shape. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Batch 5 standing to lying transition with a short dig and one turn; shared@3 keeps the cushion and room frozen."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b5/20261205T151335",
+      "file": "out/base-pack/b5/20261205T151335/MK-H-02.mp4",
+      "prediction_id": "ve5bbsn3xhrmy0d28va89gxfqc",
+      "cost": 2.4192,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-05T15:33:59.431Z; run=b5; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain+ramp; seam 1.3119/1.6154 luma; room 2.6029; zoom 1.000019; GPT-4o: ears floppy, cushion unchanged",
+      "flags": {
+        "jerks": 7.305132275132275,
+        "ramp": null,
+        "cushion": 1.3091,
+        "return_to_anchor": true,
+        "seam_luma": 1.3119,
+        "room_mae": 2.6029,
+        "paws_outside_columns": 21,
+        "zoom_scale": 1.000019,
+        "zoom_ok": true,
+        "jerks_count": 1,
+        "cushion_motion_max": 9.176761904761905,
+        "cushion_motion_flag": false,
+        "ears_erect": false,
+        "prop_visible_first": false,
+        "prop_visible_last": false,
+        "prop_visible_middle": false,
+        "cushion_unchanged_vlm": true,
+        "night": false
+      },
+      "processed": "out/base-pack/b5/bookend/clips/MK-H-02.mp4",
+      "metrics": {
+        "seam_start_luma": 1.3119,
+        "seam_end_luma": 1.6154,
+        "seam_loop_luma": null,
+        "room_mae_mean": 2.6029,
+        "room_mae_max": 2.779,
+        "jerk_max": 7.3051,
+        "jerk_at_frame": 140,
+        "contact_outside_columns": 21,
+        "contact_worst_r": 1.3091,
+        "contact_pixels_below_bed": 0,
+        "zoom_ecc_scale": 1.000019,
+        "zoom_ok": true,
+        "rep_frame": 186,
+        "mask": "out/base-pack/b5/bookend/work/metrics/masks/MK-H-02_rep.png"
+      },
+      "vision": {
+        "ears_erect_any_frame": false,
+        "ears_note": "",
+        "prop_visible_first": false,
+        "prop_visible_last": false,
+        "prop_visible_middle": false,
+        "prop_note": "",
+        "cushion_moved_or_deformed": false,
+        "cushion_note": "",
+        "all_visible_paws_on_cushion": true,
+        "paws_note": "",
+        "room_is_night": false,
+        "night_note": "",
+        "last_frame_matches_expected_end": true,
+        "pose_note": ""
+      },
+      "verdict_at": "2026-12-05T16:57:16.018Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-05T16:57:18.335Z"
+    }
+  ]
+}

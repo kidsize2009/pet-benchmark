@@ -1,0 +1,71 @@
+{
+  "id": "MK-G-11",
+  "animal": "mikki",
+  "type": "episode",
+  "anchor": "day_window",
+  "start": "out/base-pack/b4/canon/day_window.png",
+  "end": "out/base-pack/b4/canon/day_window.png",
+  "duration": 8,
+  "family": "window_alert",
+  "status": "тест",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-04",
+      "action": "The dog watching the window suddenly becomes alert, ears up, and follows something outside from left to right with his head, wags his tail, then calms down and keeps watching the window. Nothing appears inside the room and the view outside the window does not change. Only the dog moves.",
+      "suffix_ids": [
+        "shared@3"
+      ],
+      "full_prompt": "The dog watching the window suddenly becomes alert, ears up, and follows something outside from left to right with his head, wags his tail, then calms down and keeps watching the window. Nothing appears inside the room and the view outside the window does not change. Only the dog moves. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Calm group A: alert-at-window episode; shared@3 alone, with no change to the room or the outside view."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b4/seedance/20261204T101444",
+      "file": "out/base-pack/b4/seedance/20261204T101444/MK-G-11.mp4",
+      "prediction_id": "v7hzvc4xfhrmy0d2826bkvjzw0",
+      "cost": 2.4192,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-04T10:19:09.189Z; run=b4; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain; seam 1.2718/1.5721 luma; room 2.8228; zoom 1.000032; re-processed 2026-12-05 with border fill + per-frame ramp gain (same take, not re-generated)",
+      "flags": {
+        "jerks": 3.5122,
+        "ramp": null,
+        "cushion": 1.7416,
+        "return_to_anchor": true,
+        "seam_luma": 1.2718,
+        "room_mae": 2.8228,
+        "paws_outside_columns": 65,
+        "zoom_scale": 1.000032,
+        "zoom_ok": true
+      },
+      "processed": "out/base-pack/b4/bookend/clips/MK-G-11.mp4",
+      "metrics": {
+        "seam_start_luma": 1.2718,
+        "seam_end_luma": 1.5721,
+        "seam_loop_luma": 1.1609,
+        "room_mae_mean": 2.8228,
+        "room_mae_max": 3.0228,
+        "jerk_max": 3.5122,
+        "jerk_at_frame": 133,
+        "contact_outside_columns": 65,
+        "contact_worst_r": 1.7416,
+        "contact_pixels_below_bed": 0,
+        "zoom_ecc_scale": 1.000032,
+        "zoom_ok": true,
+        "rep_frame": 96,
+        "mask": "out/base-pack/b4/bookend/work/metrics/masks/MK-G-11_rep.png"
+      },
+      "verdict_at": "2026-12-05T14:44:28.284Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-04T15:21:50.050Z"
+    }
+  ]
+}

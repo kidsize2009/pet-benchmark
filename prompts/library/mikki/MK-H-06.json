@@ -1,0 +1,96 @@
+{
+  "id": "MK-H-06",
+  "animal": "mikki",
+  "type": "episode",
+  "anchor": "day_standing",
+  "start": "out/base-pack/b1/bookend/canon/day_standing.png",
+  "end": "out/base-pack/b1/bookend/canon/day_standing.png",
+  "duration": 8,
+  "family": "hide_treat",
+  "status": "тест",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-05",
+      "action": "The dog picks up a small brown biscuit from behind the cushion, pushes it under the edge of the cushion with his nose, presses it down with one paw at natural real-time pace, not slow motion, then looks at the viewer proudly. At the end the biscuit is hidden and not visible.",
+      "suffix_ids": [
+        "shared@3"
+      ],
+      "full_prompt": "The dog picks up a small brown biscuit from behind the cushion, pushes it under the edge of the cushion with his nose, presses it down with one paw at natural real-time pace, not slow motion, then looks at the viewer proudly. At the end the biscuit is hidden and not visible. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Batch 5 hide-the-treat episode; the biscuit comes from behind the cushion and is hidden at the end."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b5/20261205T151335",
+      "file": "out/base-pack/b5/20261205T151335/MK-H-06.mp4",
+      "prediction_id": "xefmte80jdrmr0d28vd99pb98c",
+      "cost": 2.4192,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-05T15:39:43.544Z; run=b5; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain+ramp; seam 1.3111/1.6308 luma; room 2.5826; zoom 1.000035; GPT-4o: ears floppy, cushion unchanged, prop only mid-clip",
+      "flags": {
+        "jerks": 5.01293062904174,
+        "ramp": null,
+        "cushion": 1.0151,
+        "return_to_anchor": true,
+        "seam_luma": 1.3111,
+        "room_mae": 2.5826,
+        "paws_outside_columns": 10,
+        "zoom_scale": 1.000035,
+        "zoom_ok": true,
+        "jerks_count": 0,
+        "cushion_motion_max": 24.986047619047618,
+        "cushion_motion_flag": true,
+        "ears_erect": false,
+        "prop_visible_first": false,
+        "prop_visible_last": false,
+        "prop_visible_middle": true,
+        "cushion_unchanged_vlm": true,
+        "night": false
+      },
+      "processed": "out/base-pack/b5/bookend/clips/MK-H-06.mp4",
+      "metrics": {
+        "seam_start_luma": 1.3111,
+        "seam_end_luma": 1.6308,
+        "seam_loop_luma": 1.1256,
+        "room_mae_mean": 2.5826,
+        "room_mae_max": 2.6525,
+        "jerk_max": 5.0129,
+        "jerk_at_frame": 150,
+        "contact_outside_columns": 10,
+        "contact_worst_r": 1.0151,
+        "contact_pixels_below_bed": 0,
+        "zoom_ecc_scale": 1.000035,
+        "zoom_ok": true,
+        "rep_frame": 96,
+        "mask": "out/base-pack/b5/bookend/work/metrics/masks/MK-H-06_rep.png"
+      },
+      "vision": {
+        "ears_erect_any_frame": false,
+        "ears_note": "",
+        "prop_visible_first": false,
+        "prop_visible_last": false,
+        "prop_visible_middle": true,
+        "prop_note": "",
+        "cushion_moved_or_deformed": false,
+        "cushion_note": "",
+        "all_visible_paws_on_cushion": true,
+        "paws_note": "",
+        "room_is_night": false,
+        "night_note": "",
+        "last_frame_matches_expected_end": true,
+        "pose_note": ""
+      },
+      "verdict_at": "2026-12-05T16:58:06.136Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-05T16:58:08.125Z"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "id": "MK-S-33",
+  "animal": "mikki",
+  "type": "transition",
+  "anchor": "day_sleep_side",
+  "start": "out/base-pack/b4/canon/day_sleep_side.png",
+  "end": "out/base-pack/b1/bookend/canon/day_sleeping.png",
+  "duration": 6,
+  "family": "curl_up",
+  "status": "тест",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-05",
+      "action": "The dog sleeping on his side slowly draws his legs in, rolls onto his belly and curls up into a ball with his nose near his tail. His eyes stay closed the whole time.",
+      "suffix_ids": [
+        "shared@3"
+      ],
+      "full_prompt": "The dog sleeping on his side slowly draws his legs in, rolls onto his belly and curls up into a ball with his nose near his tail. His eyes stay closed the whole time. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Batch 5 day side-sleep to curled sleep transition; shared@3 because transitions never use idle tails."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b5/20261205T151335",
+      "file": "out/base-pack/b5/20261205T151335/MK-S-33.mp4",
+      "prediction_id": "259ahdw65drmt0d28veahptv28",
+      "cost": 1.8144,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-05T15:42:07.501Z; run=b5; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain+ramp; seam 1.3284/1.6102 luma; room 2.4927; zoom 1.000025; GPT-4o: ears floppy, cushion unchanged",
+      "flags": {
+        "jerks": 1.7004394473838917,
+        "ramp": null,
+        "cushion": 0.5294,
+        "return_to_anchor": true,
+        "seam_luma": 1.3284,
+        "room_mae": 2.4927,
+        "paws_outside_columns": 0,
+        "zoom_scale": 1.000025,
+        "zoom_ok": true,
+        "jerks_count": 0,
+        "cushion_motion_max": 9.15602380952381,
+        "cushion_motion_flag": false,
+        "ears_erect": false,
+        "prop_visible_first": false,
+        "prop_visible_last": false,
+        "prop_visible_middle": false,
+        "cushion_unchanged_vlm": true,
+        "night": false
+      },
+      "processed": "out/base-pack/b5/bookend/clips/MK-S-33.mp4",
+      "metrics": {
+        "seam_start_luma": 1.3284,
+        "seam_end_luma": 1.6102,
+        "seam_loop_luma": null,
+        "room_mae_mean": 2.4927,
+        "room_mae_max": 2.5492,
+        "jerk_max": 1.7004,
+        "jerk_at_frame": 50,
+        "contact_outside_columns": 0,
+        "contact_worst_r": 0.5294,
+        "contact_pixels_below_bed": 0,
+        "zoom_ecc_scale": 1.000025,
+        "zoom_ok": true,
+        "rep_frame": 138,
+        "mask": "out/base-pack/b5/bookend/work/metrics/masks/MK-S-33_rep.png"
+      },
+      "vision": {
+        "ears_erect_any_frame": false,
+        "ears_note": "",
+        "prop_visible_first": false,
+        "prop_visible_last": false,
+        "prop_visible_middle": false,
+        "prop_note": "",
+        "cushion_moved_or_deformed": false,
+        "cushion_note": "",
+        "all_visible_paws_on_cushion": true,
+        "paws_note": "",
+        "room_is_night": false,
+        "night_note": "",
+        "last_frame_matches_expected_end": true,
+        "pose_note": ""
+      },
+      "verdict_at": "2026-12-05T17:00:07.955Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-05T17:00:11.215Z"
+    }
+  ]
+}

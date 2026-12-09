@@ -1,0 +1,90 @@
+{
+  "id": "MK-S-42",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_door_wait",
+  "start": "out/base-pack/b6/bookend/canon/day_door_wait.png",
+  "end": "out/base-pack/b6/bookend/canon/day_door_wait.png",
+  "duration": 5,
+  "family": "door_wait",
+  "status": "тест",
+  "registry": null,
+  "place": "door",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-06",
+      "action": "Subtle, natural motion: the dog sits facing the wooden door with his back to the viewer, waiting to go out. He stays in the same spot and waits, makes one small head turn to the side and a slow sweep of his thin, smooth tail, then looks back at the door. His long floppy ears stay soft and hang down, and his ears never stand upright. The collar tag stays plain and blank. The door, the hanging leash, the two bowls and the striped cushion stay completely still and locked in place.",
+      "suffix_ids": [
+        "idle_noviewer@2",
+        "place@1"
+      ],
+      "full_prompt": "Subtle, natural motion: the dog sits facing the wooden door with his back to the viewer, waiting to go out. He stays in the same spot and waits, makes one small head turn to the side and a slow sweep of his thin, smooth tail, then looks back at the door. His long floppy ears stay soft and hang down, and his ears never stand upright. The collar tag stays plain and blank. The door, the hanging leash, the two bowls and the striped cushion stay completely still and locked in place. The dog remains relaxed in the same pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. The dog stays in the same spot the whole time and does not walk anywhere. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Batch 6 stage B idle at the approved door-wait pose; the dog faces the door, so no viewer idle tail."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b6/seedance/20261206T151612",
+      "file": "out/base-pack/b6/seedance/20261206T151612/MK-S-42.mp4",
+      "prediction_id": "62prwks85nrmt0d29fws9d5c3r",
+      "cost": 1.512,
+      "verdict": null,
+      "defects": [],
+      "note": "generated 2026-12-06T15:31:23.435Z; run=b6-stageB; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain+ramp; jerk 3.993 (0 spikes); zoom 1.021016; room 2.2142/28.6667",
+      "flags": {
+        "jerks": 3.993,
+        "jerks_count": 0,
+        "return_to_anchor": true,
+        "objects_moving": false,
+        "dog_leaves_frame": false,
+        "window_intact": true,
+        "door_intact": true,
+        "bowls_intact": true,
+        "leash_intact": true,
+        "cushion_intact": true,
+        "furniture_moved": false,
+        "new_objects_visible": false,
+        "ears_erect": false,
+        "tag_blank": true,
+        "action_visible": true,
+        "room_mae": 2.2142,
+        "room_max": 28.6667,
+        "zoom_scale": 1.021016
+      },
+      "processed": "out/base-pack/b6/bookend/clips/MK-S-42.mp4",
+      "metrics": {
+        "jerk_max": 3.993,
+        "jerk_at_frame": 23,
+        "jerk_spikes": 0,
+        "room_mae": 2.2142,
+        "room_max": 28.6667,
+        "zoom_ecc_scale": 1.021016,
+        "zoom_cc": 0.998682,
+        "zoom_ok": false,
+        "ramp_head_max": 1.1617872405372405,
+        "ramp_tail_max": 0.904769536019536,
+        "ramp_max": 1.1617872405372405,
+        "ramp_outside_max": 1.1752075702075702
+      },
+      "vision": {
+        "dog_count": 1,
+        "dog_fully_inside_all_frames": true,
+        "dog_leaves_frame": false,
+        "window_intact": true,
+        "door_intact": true,
+        "bowls_intact": true,
+        "leash_intact": true,
+        "striped_cushion_intact": true,
+        "furniture_moved": false,
+        "new_objects_visible": false,
+        "ears_erect_any_frame": false,
+        "tag_blank": true,
+        "first_and_last_pose_match": true,
+        "action_visible": true,
+        "notes": ""
+      }
+    }
+  ]
+}

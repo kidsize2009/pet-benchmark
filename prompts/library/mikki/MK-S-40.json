@@ -1,0 +1,71 @@
+{
+  "id": "MK-S-40",
+  "animal": "mikki",
+  "type": "transition",
+  "anchor": "day_sitting",
+  "start": "out/base-pack/b1/bookend/canon/day_sitting.png",
+  "end": "out/base-pack/b1/bookend/canon/day_lying.png",
+  "duration": 5,
+  "family": "sit_to_lying",
+  "status": "тест",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-04",
+      "action": "The sitting dog stretches his front legs forward and lowers himself onto his belly, ending lying with his head up, looking at the viewer.",
+      "suffix_ids": [
+        "shared@3"
+      ],
+      "full_prompt": "The sitting dog stretches his front legs forward and lowers himself onto his belly, ending lying with his head up, looking at the viewer. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Calm group A: sitting-to-lying transition; shared@3 locks the ending head-up pose."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b4/seedance/20261204T103900",
+      "file": "out/base-pack/b4/seedance/20261204T103900/MK-S-40.mp4",
+      "prediction_id": "2wkxtvpn89rmy0d282kvajy784",
+      "cost": 1.512,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-04T10:46:39.609Z; run=b4; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain; seam 1.2996/1.5782 luma; room 2.8867; zoom 1.000017; re-processed 2026-12-05 with border fill + per-frame ramp gain (same take, not re-generated)",
+      "flags": {
+        "jerks": 3.6146,
+        "ramp": null,
+        "cushion": 1.3091,
+        "return_to_anchor": true,
+        "seam_luma": 1.2996,
+        "room_mae": 2.8867,
+        "paws_outside_columns": 25,
+        "zoom_scale": 1.000017,
+        "zoom_ok": true
+      },
+      "processed": "out/base-pack/b4/bookend/clips/MK-S-40.mp4",
+      "metrics": {
+        "seam_start_luma": 1.2996,
+        "seam_end_luma": 1.5782,
+        "seam_loop_luma": null,
+        "room_mae_mean": 2.8867,
+        "room_mae_max": 2.9091,
+        "jerk_max": 3.6146,
+        "jerk_at_frame": 31,
+        "contact_outside_columns": 25,
+        "contact_worst_r": 1.3091,
+        "contact_pixels_below_bed": 0,
+        "zoom_ecc_scale": 1.000017,
+        "zoom_ok": true,
+        "rep_frame": 114,
+        "mask": "out/base-pack/b4/bookend/work/metrics/masks/MK-S-40_rep.png"
+      },
+      "verdict_at": "2026-12-05T14:47:01.523Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-04T15:23:32.612Z"
+    }
+  ]
+}

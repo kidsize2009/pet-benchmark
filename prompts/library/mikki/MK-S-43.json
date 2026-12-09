@@ -1,0 +1,90 @@
+{
+  "id": "MK-S-43",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_door",
+  "start": "out/base-pack/b6/bookend/canon/day_door.png",
+  "end": "out/base-pack/b6/bookend/canon/day_door.png",
+  "duration": 5,
+  "family": "door_sit",
+  "status": "тест",
+  "registry": null,
+  "place": "door",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-06",
+      "action": "The dog sits beside the wooden door, turned toward the viewer. He stays in the same spot and only breathes slowly, with one small ear twitch and a slight shift of his thin, smooth tail. His long floppy ears stay soft and hang down, and his ears never stand upright. The collar tag stays plain and blank. The door, the hanging leash, the two bowls and the striped cushion stay completely still and locked in place.",
+      "suffix_ids": [
+        "idle@1",
+        "place@1"
+      ],
+      "full_prompt": "The dog sits beside the wooden door, turned toward the viewer. He stays in the same spot and only breathes slowly, with one small ear twitch and a slight shift of his thin, smooth tail. His long floppy ears stay soft and hang down, and his ears never stand upright. The collar tag stays plain and blank. The door, the hanging leash, the two bowls and the striped cushion stay completely still and locked in place. Subtle, natural motion: slow breathing, one blink, a small ear twitch. The dog keeps looking at the viewer as in the image. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. The dog stays in the same spot the whole time and does not walk anywhere. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Batch 6 stage B idle at the approved door-side pose; the dog looks at the viewer."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b6/seedance/20261206T151612",
+      "file": "out/base-pack/b6/seedance/20261206T151612/MK-S-43.mp4",
+      "prediction_id": "e4cqyq42zhrmy0d29fy89z9jp0",
+      "cost": 1.512,
+      "verdict": null,
+      "defects": [],
+      "note": "generated 2026-12-06T15:36:44.294Z; run=b6-stageB; attempt=2; provider did not report cost; estimate used; bookend dezoom+gain+ramp; jerk 2.0044 (0 spikes); zoom 1.021027; room 2.2221/24.6667",
+      "flags": {
+        "jerks": 2.0044,
+        "jerks_count": 0,
+        "return_to_anchor": true,
+        "objects_moving": false,
+        "dog_leaves_frame": false,
+        "window_intact": true,
+        "door_intact": true,
+        "bowls_intact": true,
+        "leash_intact": true,
+        "cushion_intact": true,
+        "furniture_moved": false,
+        "new_objects_visible": false,
+        "ears_erect": false,
+        "tag_blank": true,
+        "action_visible": true,
+        "room_mae": 2.2221,
+        "room_max": 24.6667,
+        "zoom_scale": 1.021027
+      },
+      "processed": "out/base-pack/b6/bookend/clips/MK-S-43.mp4",
+      "metrics": {
+        "jerk_max": 2.0044,
+        "jerk_at_frame": 62,
+        "jerk_spikes": 0,
+        "room_mae": 2.2221,
+        "room_max": 24.6667,
+        "zoom_ecc_scale": 1.021027,
+        "zoom_cc": 0.998696,
+        "zoom_ok": false,
+        "ramp_head_max": 1.2693605006105007,
+        "ramp_tail_max": 1.1315491452991453,
+        "ramp_max": 1.2693605006105007,
+        "ramp_outside_max": 1.000387667887668
+      },
+      "vision": {
+        "dog_count": 1,
+        "dog_fully_inside_all_frames": true,
+        "dog_leaves_frame": false,
+        "window_intact": true,
+        "door_intact": true,
+        "bowls_intact": true,
+        "leash_intact": true,
+        "striped_cushion_intact": true,
+        "furniture_moved": false,
+        "new_objects_visible": false,
+        "ears_erect_any_frame": false,
+        "tag_blank": true,
+        "first_and_last_pose_match": true,
+        "action_visible": true,
+        "notes": ""
+      }
+    }
+  ]
+}

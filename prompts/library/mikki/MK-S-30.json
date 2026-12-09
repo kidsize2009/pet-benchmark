@@ -1,0 +1,71 @@
+{
+  "id": "MK-S-30",
+  "animal": "mikki",
+  "type": "transition",
+  "anchor": "day_window",
+  "start": "out/base-pack/b4/canon/day_window.png",
+  "end": "out/base-pack/b1/bookend/canon/day_sitting.png",
+  "duration": 5,
+  "family": "window_to_sitting",
+  "status": "тест",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-04",
+      "action": "The dog watching the window turns his head and upper body back toward the viewer.",
+      "suffix_ids": [
+        "shared@3"
+      ],
+      "full_prompt": "The dog watching the window turns his head and upper body back toward the viewer. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Calm group A: window-to-sitting transition back to the viewer."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b4/seedance/20261204T102833",
+      "file": "out/base-pack/b4/seedance/20261204T102833/MK-S-30.mp4",
+      "prediction_id": "epwwvax8esrmt0d282drj1ce64",
+      "cost": 1.512,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-04T10:33:32.628Z; run=b4; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain; seam 1.2974/1.6128 luma; room 2.8142; zoom 1.000016; re-processed 2026-12-05 with border fill + per-frame ramp gain (same take, not re-generated)",
+      "flags": {
+        "jerks": 1.457,
+        "ramp": null,
+        "cushion": 1.6323,
+        "return_to_anchor": true,
+        "seam_luma": 1.2974,
+        "room_mae": 2.8142,
+        "paws_outside_columns": 25,
+        "zoom_scale": 1.000016,
+        "zoom_ok": true
+      },
+      "processed": "out/base-pack/b4/bookend/clips/MK-S-30.mp4",
+      "metrics": {
+        "seam_start_luma": 1.2974,
+        "seam_end_luma": 1.6128,
+        "seam_loop_luma": null,
+        "room_mae_mean": 2.8142,
+        "room_mae_max": 2.9112,
+        "jerk_max": 1.457,
+        "jerk_at_frame": 4,
+        "contact_outside_columns": 25,
+        "contact_worst_r": 1.6323,
+        "contact_pixels_below_bed": 0,
+        "zoom_ecc_scale": 1.000016,
+        "zoom_ok": true,
+        "rep_frame": 114,
+        "mask": "out/base-pack/b4/bookend/work/metrics/masks/MK-S-30_rep.png"
+      },
+      "verdict_at": "2026-12-05T14:47:48.989Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-04T15:24:10.411Z"
+    }
+  ]
+}

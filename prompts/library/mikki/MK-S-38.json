@@ -1,0 +1,85 @@
+{
+  "id": "MK-S-38",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "night_sleep_side",
+  "start": "out/base-pack/b4/canon/night_sleep_side.png",
+  "end": "out/base-pack/b4/canon/night_sleep_side.png",
+  "duration": 5,
+  "family": "night_side_sleep_idle",
+  "status": "тест",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-04",
+      "action": "The dog sleeps on his side on the cushion with his legs stretched out, eyes closed. Subtle, natural motion: his side rises and falls with slow breathing, one paw twitches slightly in his sleep.",
+      "suffix_ids": [
+        "night@1",
+        "idle_noviewer@1",
+        "shared@3"
+      ],
+      "full_prompt": "The dog sleeps on his side on the cushion with his legs stretched out, eyes closed. Subtle, natural motion: his side rises and falls with slow breathing, one paw twitches slightly in his sleep. The room stays dark with the same night lighting; nothing gets brighter. Subtle, natural motion: slow breathing, one blink, a small ear twitch. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Calm group A night: side-sleep loop with night@1 and idle_noviewer@1; no viewer sentence."
+    },
+    {
+      "v": 2,
+      "date": "2026-12-04",
+      "action": "The dog sleeps on his side on the cushion with his legs stretched out, eyes closed. Subtle, natural motion: his side rises and falls with slow breathing, one paw twitches slightly in his sleep.",
+      "suffix_ids": [
+        "night@1",
+        "sleep@1",
+        "shared@3"
+      ],
+      "full_prompt": "The dog sleeps on his side on the cushion with his legs stretched out, eyes closed. Subtle, natural motion: his side rises and falls with slow breathing, one paw twitches slightly in his sleep. The room stays dark with the same night lighting; nothing gets brighter. Slow breathing, a small paw or ear twitch, eyes stay closed, no blink. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "v2 night: sleeping canon; sleep@1 keeps the eyes closed and removes the blink. v1 and its take are untouched."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b4/seedance/20261204T103900",
+      "file": "out/base-pack/b4/seedance/20261204T103900/MK-S-38.mp4",
+      "prediction_id": "hk33dv6t9hrmw0d282hb55a4j4",
+      "cost": 1.512,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-04T10:42:01.185Z; run=b4; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain; seam 1.5294/1.7483 luma; room 2.767; zoom 0.999996; re-processed 2026-12-05 with border fill + per-frame ramp gain (same take, not re-generated)",
+      "flags": {
+        "jerks": 1.2578,
+        "ramp": null,
+        "cushion": 0.9212,
+        "return_to_anchor": true,
+        "seam_luma": 1.5294,
+        "room_mae": 2.767,
+        "paws_outside_columns": 0,
+        "zoom_scale": 0.999996,
+        "zoom_ok": true
+      },
+      "processed": "out/base-pack/b4/bookend/clips/MK-S-38.mp4",
+      "metrics": {
+        "seam_start_luma": 1.5294,
+        "seam_end_luma": 1.7483,
+        "seam_loop_luma": 0.9327,
+        "room_mae_mean": 2.767,
+        "room_mae_max": 3.0607,
+        "jerk_max": 1.2578,
+        "jerk_at_frame": 42,
+        "contact_outside_columns": 0,
+        "contact_worst_r": 0.9212,
+        "contact_pixels_below_bed": 0,
+        "zoom_ecc_scale": 0.999996,
+        "zoom_ok": true,
+        "rep_frame": 60,
+        "mask": "out/base-pack/b4/bookend/work/metrics/masks/MK-S-38_rep.png"
+      },
+      "verdict_at": "2026-12-05T14:46:44.884Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-04T15:23:18.930Z"
+    }
+  ]
+}

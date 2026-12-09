@@ -19,10 +19,30 @@
     "text": "Subtle, natural motion: slow breathing, one blink, a small ear twitch. The dog keeps looking at the viewer as in the image.",
     "reason": "Idle-only tail. It conflicts with episode actions such as a full turn or a yawn, so episodes never use it."
   },
+  "idle_noviewer@1": {
+    "date": "2026-12-04",
+    "text": "Subtle, natural motion: slow breathing, one blink, a small ear twitch.",
+    "reason": "Idle tail for loops where the dog watches the window or sleeps and must not look at the viewer; it is idle@1 without the keeps-looking-at-the-viewer sentence."
+  },
+  "idle_noviewer@2": {
+    "date": "2026-12-04",
+    "text": "The dog remains relaxed in the same pose.",
+    "reason": "Idle tail for no-viewer loops whose action already contains the Subtle, natural motion sentence; it avoids repeating that sentence in the full prompt."
+  },
+  "sleep@1": {
+    "date": "2026-12-04",
+    "text": "Slow breathing, a small paw or ear twitch, eyes stay closed, no blink.",
+    "reason": "Sleep-idle tail for sleeping start and end canons; removes the blink that idle_noviewer@1 adds to a closed-eye sleep pose."
+  },
   "shared@3": {
     "date": "2026-11-29",
     "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
     "reason": "E3d showed that stillness must be stated positively and the cushion named by its look. New entries use this tail."
+  },
+  "transition_noend@1": {
+    "date": "2026-12-04",
+    "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose. Static camera. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. Movements are slow and smooth, no sudden snaps.",
+    "reason": "Deliberate no-last-frame transition for a clip that creates a new pose canon. The shared@3 end-pose clause is removed because there is no target last frame; the generated last frame becomes the candidate canon. Same stillness lock, with the camera and room named twice as requested."
   },
   "night@1": {
     "date": "2026-11-29",
@@ -48,5 +68,20 @@
     "date": "2026-11-30",
     "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. The dog stays on the cushion the whole time. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
     "reason": "Actions such as rolling over or begging lift the paws off the cushion surface, so the all-four-paws-stay sentence would fight the action; the dog still stays on the cushion."
+  },
+  "empty@1": {
+    "date": "2026-12-06",
+    "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. Smooth, natural, continuous motion, no sudden snaps. The room is empty in both the first frame and the final frame, and nothing stays in the room at the end.",
+    "reason": "Room-surprise clips start and end on the empty-room plate, so neither enter@1 nor exit@1 is correct; this states the empty first and final frames together."
+  },
+  "roundtrip@1": {
+    "date": "2026-12-06",
+    "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, wooden door, hanging leash, two bowls and room remain completely frozen, rigid, and locked in position. Smooth, natural, continuous motion at a natural real-time pace, not slow motion, no sudden snaps. The dog begins in the exact pose of the first frame, leaves the room only past the right edge of the frame, and comes back in only past the right edge. He ends in exactly the last image pose, standing on the cushion. Only the dog moves; nothing else enters or changes.",
+    "reason": "Rule 24 round trip: first and last frames both show Mikki, so Seedance has an anchor. The empty-room middle is cut out afterwards. Use this tail for the source trip, never for a direct empty -> empty generation."
+  },
+  "fast@1": {
+    "date": "2026-12-06",
+    "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. The dog stays on the cushion the whole time. The action is quick and lively at a natural real-time pace, not slow motion, with no teleporting and no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+    "reason": "Fast viewer reactions need an immediate, lively beat; the shared@3 and paws_free@1 slow-motion clause would damp it. The cushion and room locks stay identical."
   }
 }

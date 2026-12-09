@@ -1,0 +1,71 @@
+{
+  "id": "MK-E-02",
+  "animal": "mikki",
+  "type": "story",
+  "anchor": "day_standing",
+  "start": "out/base-pack/b1/bookend/canon/day_standing.png",
+  "end": "out/base-pack/b1/bookend/canon/day_sleeping.png",
+  "duration": 12,
+  "family": "stand_to_sleep",
+  "status": "тест",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-04",
+      "action": "The standing dog turns around on the cushion one and a half times, lies down, curls up into a ball and slowly closes his eyes. Only the dog moves.",
+      "suffix_ids": [
+        "shared@3"
+      ],
+      "full_prompt": "The standing dog turns around on the cushion one and a half times, lies down, curls up into a ball and slowly closes his eyes. Only the dog moves. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Calm group A story: standing-to-sleeping episode; shared@3 alone because episodes never use idle@1 or the viewer sentence."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b4/seedance/20261204T095816",
+      "file": "out/base-pack/b4/seedance/20261204T095816/MK-E-02.mp4",
+      "prediction_id": "n4h365rdnnrmy0d2821rc8zjf4",
+      "cost": 3.6288,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-04T10:08:40.762Z; run=b4; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain; seam 1.2969/1.6093 luma; room 2.9171; zoom 1.000028; re-processed 2026-12-05 with border fill + per-frame ramp gain (same take, not re-generated)",
+      "flags": {
+        "jerks": 6.6591,
+        "ramp": null,
+        "cushion": 0.5294,
+        "return_to_anchor": true,
+        "seam_luma": 1.2969,
+        "room_mae": 2.9171,
+        "paws_outside_columns": 0,
+        "zoom_scale": 1.000028,
+        "zoom_ok": true
+      },
+      "processed": "out/base-pack/b4/bookend/clips/MK-E-02.mp4",
+      "metrics": {
+        "seam_start_luma": 1.2969,
+        "seam_end_luma": 1.6093,
+        "seam_loop_luma": null,
+        "room_mae_mean": 2.9171,
+        "room_mae_max": 3.0687,
+        "jerk_max": 6.6591,
+        "jerk_at_frame": 133,
+        "contact_outside_columns": 0,
+        "contact_worst_r": 0.5294,
+        "contact_pixels_below_bed": 0,
+        "zoom_ecc_scale": 1.000028,
+        "zoom_ok": true,
+        "rep_frame": 282,
+        "mask": "out/base-pack/b4/bookend/work/metrics/masks/MK-E-02_rep.png"
+      },
+      "verdict_at": "2026-12-05T14:44:09.649Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-04T15:21:34.508Z"
+    }
+  ]
+}

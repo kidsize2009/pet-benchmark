@@ -1,0 +1,89 @@
+{
+  "id": "MK-E-03",
+  "animal": "mikki",
+  "type": "episode",
+  "anchor": "day_door_wait",
+  "start": "out/base-pack/b6/bookend/canon/day_door_wait.png",
+  "end": "out/base-pack/b6/bookend/canon/day_door_wait.png",
+  "duration": 10,
+  "family": "door_glance",
+  "status": "тест",
+  "registry": null,
+  "place": "door",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-06",
+      "action": "The dog sits facing the wooden door with his back to the viewer, waiting. He waits, then turns his head back toward the viewer once, sighs, and turns his head back to the door. He ends in the same pose facing the door. At natural real-time pace, not slow motion. His long floppy ears stay soft and hang down, and his ears never stand upright. The collar tag stays plain and blank. The door, the hanging leash, the two bowls and the striped cushion stay completely still and locked in place. Nothing new appears in the room: no extra objects and no changes to the furniture, door, leash, bowls or cushion.",
+      "suffix_ids": [
+        "place@1"
+      ],
+      "full_prompt": "The dog sits facing the wooden door with his back to the viewer, waiting. He waits, then turns his head back toward the viewer once, sighs, and turns his head back to the door. He ends in the same pose facing the door. At natural real-time pace, not slow motion. His long floppy ears stay soft and hang down, and his ears never stand upright. The collar tag stays plain and blank. The door, the hanging leash, the two bowls and the striped cushion stay completely still and locked in place. Nothing new appears in the room: no extra objects and no changes to the furniture, door, leash, bowls or cushion. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. The dog stays in the same spot the whole time and does not walk anywhere. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Batch 6 stage B door-wait episode: one glance back at the viewer, a sigh, then back to the door."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b6/seedance/20261206T151612",
+      "file": "out/base-pack/b6/seedance/20261206T151612/MK-E-03.mp4",
+      "prediction_id": "xdm82zaq5xrmy0d29fpr89pdtm",
+      "cost": 3.024,
+      "verdict": null,
+      "defects": [],
+      "note": "generated 2026-12-06T15:19:42.584Z; run=b6-stageB; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain+ramp; jerk 2.3515 (0 spikes); zoom 1.02102; room 2.2541/23.3333",
+      "flags": {
+        "jerks": 2.3515,
+        "jerks_count": 0,
+        "return_to_anchor": true,
+        "objects_moving": false,
+        "dog_leaves_frame": false,
+        "window_intact": true,
+        "door_intact": true,
+        "bowls_intact": true,
+        "leash_intact": true,
+        "cushion_intact": true,
+        "furniture_moved": false,
+        "new_objects_visible": false,
+        "ears_erect": false,
+        "tag_blank": true,
+        "action_visible": true,
+        "room_mae": 2.2541,
+        "room_max": 23.3333,
+        "zoom_scale": 1.02102
+      },
+      "processed": "out/base-pack/b6/bookend/clips/MK-E-03.mp4",
+      "metrics": {
+        "jerk_max": 2.3515,
+        "jerk_at_frame": 160,
+        "jerk_spikes": 0,
+        "room_mae": 2.2541,
+        "room_max": 23.3333,
+        "zoom_ecc_scale": 1.02102,
+        "zoom_cc": 0.99866,
+        "zoom_ok": false,
+        "ramp_head_max": 1.234624542124542,
+        "ramp_tail_max": 1.0158455433455433,
+        "ramp_max": 1.234624542124542,
+        "ramp_outside_max": 0.8681639194139195
+      },
+      "vision": {
+        "dog_count": 1,
+        "dog_fully_inside_all_frames": true,
+        "dog_leaves_frame": false,
+        "window_intact": true,
+        "door_intact": true,
+        "bowls_intact": true,
+        "leash_intact": true,
+        "striped_cushion_intact": true,
+        "furniture_moved": false,
+        "new_objects_visible": false,
+        "ears_erect_any_frame": false,
+        "tag_blank": true,
+        "first_and_last_pose_match": true,
+        "action_visible": true,
+        "notes": ""
+      }
+    }
+  ]
+}

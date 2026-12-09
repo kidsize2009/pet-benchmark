@@ -1,0 +1,89 @@
+{
+  "id": "MK-H-03",
+  "animal": "mikki",
+  "type": "episode",
+  "anchor": "day_window_sill",
+  "start": "out/base-pack/b6/bookend/canon/day_window_sill.png",
+  "end": "out/base-pack/b6/bookend/canon/day_window_sill.png",
+  "duration": 10,
+  "family": "window_bark",
+  "status": "тест",
+  "registry": null,
+  "place": "window",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-06",
+      "action": "The dog stands at the window with his front paws on the windowsill, looking out. He notices something outside, lifts his head slightly and barks silently twice, with his mouth opening and his body jolting slightly at each bark. Then he calms down, lowers his head and settles back into the same pose looking out. The barks are silent, with no sound. At natural real-time pace, not slow motion. His long floppy ears stay soft and hang down, and his ears never stand upright. The collar tag stays plain and blank. The window, the sill, the wooden door, the hanging leash and the two bowls stay completely still and locked in place. Nothing new appears in the room: no extra objects and no changes to the furniture, window, door, leash, bowls or cushion.",
+      "suffix_ids": [
+        "place@1"
+      ],
+      "full_prompt": "The dog stands at the window with his front paws on the windowsill, looking out. He notices something outside, lifts his head slightly and barks silently twice, with his mouth opening and his body jolting slightly at each bark. Then he calms down, lowers his head and settles back into the same pose looking out. The barks are silent, with no sound. At natural real-time pace, not slow motion. His long floppy ears stay soft and hang down, and his ears never stand upright. The collar tag stays plain and blank. The window, the sill, the wooden door, the hanging leash and the two bowls stay completely still and locked in place. Nothing new appears in the room: no extra objects and no changes to the furniture, window, door, leash, bowls or cushion. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. The dog stays in the same spot the whole time and does not walk anywhere. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Batch 6 stage B window episode: notices something, two silent barks, calms, returns to the sill pose."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b6/seedance/20261206T151612",
+      "file": "out/base-pack/b6/seedance/20261206T151612/MK-H-03.mp4",
+      "prediction_id": "z2q2hp2fdnrmt0d29fsr6qhx9m",
+      "cost": 3.024,
+      "verdict": null,
+      "defects": [],
+      "note": "generated 2026-12-06T15:26:00.082Z; run=b6-stageB; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain+ramp; jerk 9.0084 (0 spikes); zoom 1.021027; room 2.1237/26.6667",
+      "flags": {
+        "jerks": 9.0084,
+        "jerks_count": 0,
+        "return_to_anchor": true,
+        "objects_moving": false,
+        "dog_leaves_frame": false,
+        "window_intact": true,
+        "door_intact": true,
+        "bowls_intact": true,
+        "leash_intact": true,
+        "cushion_intact": true,
+        "furniture_moved": false,
+        "new_objects_visible": false,
+        "ears_erect": false,
+        "tag_blank": true,
+        "action_visible": true,
+        "room_mae": 2.1237,
+        "room_max": 26.6667,
+        "zoom_scale": 1.021027
+      },
+      "processed": "out/base-pack/b6/bookend/clips/MK-H-03.mp4",
+      "metrics": {
+        "jerk_max": 9.0084,
+        "jerk_at_frame": 114,
+        "jerk_spikes": 0,
+        "room_mae": 2.1237,
+        "room_max": 26.6667,
+        "zoom_ecc_scale": 1.021027,
+        "zoom_cc": 0.998704,
+        "zoom_ok": false,
+        "ramp_head_max": 1.1783638583638583,
+        "ramp_tail_max": 1.0545039682539683,
+        "ramp_max": 1.1783638583638583,
+        "ramp_outside_max": 3.726340048840049
+      },
+      "vision": {
+        "dog_count": 1,
+        "dog_fully_inside_all_frames": true,
+        "dog_leaves_frame": false,
+        "window_intact": true,
+        "door_intact": true,
+        "bowls_intact": true,
+        "leash_intact": true,
+        "striped_cushion_intact": true,
+        "furniture_moved": false,
+        "new_objects_visible": false,
+        "ears_erect_any_frame": false,
+        "tag_blank": true,
+        "first_and_last_pose_match": true,
+        "action_visible": true,
+        "notes": ""
+      }
+    }
+  ]
+}

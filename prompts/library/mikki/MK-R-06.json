@@ -1,0 +1,262 @@
+{
+  "id": "MK-R-06",
+  "animal": "mikki",
+  "type": "episode",
+  "anchor": "day_empty",
+  "start": "out/base-pack/b7/bookend/canon/day_empty.png",
+  "end": "out/base-pack/b7/bookend/canon/day_empty.png",
+  "duration": 6,
+  "family": "empty_peek",
+  "status": "С‚РµСЃС‚",
+  "registry": null,
+  "place": "room",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-06",
+      "action": "The action starts immediately, in the first second. Mikki's head peeks in from the right edge of the frame at floor level: first his nose and long floppy ears appear past the right edge, then his whole head, while his body stays outside the frame. He looks around the room from left to right, then notices the viewer, tilts his head slightly, and quickly ducks back out past the right edge. He never fully enters the room, and nothing else enters. Keep the dog exactly the same dog as in the first image: a small long-bodied black-and-tan dachshund with a black spiked collar and a plain blank round silver tag. The tag stays completely blank, with no text, letters, numbers or logo. His long floppy ears stay soft and hang down, and his ears never stand upright. His tail stays thin and smooth and never looks fluffy. He wears no clothing, harness or other accessory. The floor, rug, armchair, plaid blanket, wooden door, hanging leash, two bowls and blue-and-white striped cushion stay completely still and locked in place. Nothing new appears in the room: no people, no hands, no extra objects, and no changes to the furniture, door, leash, bowls or cushion.",
+      "suffix_ids": [
+        "empty@1"
+      ],
+      "full_prompt": "The action starts immediately, in the first second. Mikki's head peeks in from the right edge of the frame at floor level: first his nose and long floppy ears appear past the right edge, then his whole head, while his body stays outside the frame. He looks around the room from left to right, then notices the viewer, tilts his head slightly, and quickly ducks back out past the right edge. He never fully enters the room, and nothing else enters. Keep the dog exactly the same dog as in the first image: a small long-bodied black-and-tan dachshund with a black spiked collar and a plain blank round silver tag. The tag stays completely blank, with no text, letters, numbers or logo. His long floppy ears stay soft and hang down, and his ears never stand upright. His tail stays thin and smooth and never looks fluffy. He wears no clothing, harness or other accessory. The floor, rug, armchair, plaid blanket, wooden door, hanging leash, two bowls and blue-and-white striped cushion stay completely still and locked in place. Nothing new appears in the room: no people, no hands, no extra objects, and no changes to the furniture, door, leash, bowls or cushion. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. Smooth, natural, continuous motion, no sudden snaps. The room is empty in both the first frame and the final frame, and nothing stays in the room at the end.",
+      "why": "Batch 7 empty-room surprise: floor-level peek from the right edge, looks around, notices the viewer, ducks back out; empty at both ends."
+    },
+    {
+      "v": 2,
+      "date": "2026-12-06",
+      "action": "The action starts immediately, in the first second. Mikki hops off the cushion and runs out past the right edge. The room stays empty for about two seconds. Then only his head and front paws peek in from the right edge at floor level, he looks around the room and at the viewer, and ducks back out. The room stays empty for about one second. Then he trots back in and stands on the cushion in exactly the first image pose. Keep the dog exactly the same dog as in the first image: a small long-bodied black-and-tan dachshund with a black spiked collar and a plain blank round silver tag. The tag stays completely blank, with no text, letters, numbers or logo. His long floppy ears stay soft and hang down, and his ears never stand upright. His tail stays thin and smooth and never looks fluffy. He wears no clothing, harness or other accessory. The floor, rug, armchair, plaid blanket, wooden door, hanging leash, two bowls and blue-and-white striped cushion stay completely still and locked in place. Nothing new appears in the room: no people, no hands, no extra objects, and no changes to the furniture, door, leash, bowls or cushion. Only the dog moves. He leaves the room only past the right edge of the frame and comes back in only past the right edge. While he is outside the frame the room is completely empty with no dog and no other animal. He starts from the exact pose of the first image, standing on the blue-and-white striped cushion, and ends in exactly the same pose on the cushion.",
+      "suffix_ids": [
+        "roundtrip@1"
+      ],
+      "full_prompt": "The action starts immediately, in the first second. Mikki hops off the cushion and runs out past the right edge. The room stays empty for about two seconds. Then only his head and front paws peek in from the right edge at floor level, he looks around the room and at the viewer, and ducks back out. The room stays empty for about one second. Then he trots back in and stands on the cushion in exactly the first image pose. Keep the dog exactly the same dog as in the first image: a small long-bodied black-and-tan dachshund with a black spiked collar and a plain blank round silver tag. The tag stays completely blank, with no text, letters, numbers or logo. His long floppy ears stay soft and hang down, and his ears never stand upright. His tail stays thin and smooth and never looks fluffy. He wears no clothing, harness or other accessory. The floor, rug, armchair, plaid blanket, wooden door, hanging leash, two bowls and blue-and-white striped cushion stay completely still and locked in place. Nothing new appears in the room: no people, no hands, no extra objects, and no changes to the furniture, door, leash, bowls or cushion. Only the dog moves. He leaves the room only past the right edge of the frame and comes back in only past the right edge. While he is outside the frame the room is completely empty with no dog and no other animal. He starts from the exact pose of the first image, standing on the blue-and-white striped cushion, and ends in exactly the same pose on the cushion. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, wooden door, hanging leash, two bowls and room remain completely frozen, rigid, and locked in position. Smooth, natural, continuous motion at a natural real-time pace, not slow motion, no sudden snaps. The dog begins in the exact pose of the first frame, leaves the room only past the right edge of the frame, and comes back in only past the right edge. He ends in exactly the last image pose, standing on the cushion. Only the dog moves; nothing else enters or changes.",
+      "why": "Rule 24 retake: 15 s round trip from the b1 day_standing canon (first and last frame both show Mikki); the empty middle is cut at the middle of the first and last empty runs and ramped to day_empty."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b7/seedance/20261206T174706",
+      "file": "out/base-pack/b7/seedance/20261206T174706/MK-R-06.mp4",
+      "prediction_id": "xbahn0kfk5rmw0d29hxsxeed0g",
+      "cost": 1.8144,
+      "verdict": "с оговоркой",
+      "defects": [
+        "мебель изменилась"
+      ],
+      "note": "тут проблема хуже в районе лежанки хорошо посмотри\nbookend есть артефакт в raw нету -",
+      "flags": {
+        "jerks": 9.4237,
+        "jerks_count": 0,
+        "first_second_motion": 9.6707,
+        "first_second_has_motion": true,
+        "return_to_anchor": true,
+        "objects_moving": false,
+        "dog_leaves_frame": true,
+        "dog_fully_inside_all_frames": false,
+        "dog_stays_on_cushion": false,
+        "room_empty_at_start": true,
+        "room_empty_at_end": true,
+        "nothing_left_at_end": true,
+        "prop_visible": false,
+        "prop_with_dog": false,
+        "window_intact": true,
+        "door_intact": true,
+        "bowls_intact": true,
+        "leash_intact": true,
+        "cushion_intact": true,
+        "furniture_moved": false,
+        "new_objects_visible": false,
+        "ears_erect": false,
+        "tag_blank": true,
+        "action_visible": true,
+        "room_mae": 13.461,
+        "room_max": 225.3333,
+        "zoom_scale": 1.020982
+      },
+      "processed": "out/base-pack/b7/bookend/clips/MK-R-06.mp4",
+      "metrics": {
+        "jerk_max": 9.4237,
+        "first_second_motion": 9.6707,
+        "jerk_at_frame": 114,
+        "jerk_spikes": 0,
+        "room_mae": 13.461,
+        "room_max": 225.3333,
+        "zoom_ecc_scale": 1.020982,
+        "zoom_cc": 0.998478,
+        "zoom_ok": false,
+        "ramp_head_max": 1.1738727219282774,
+        "ramp_tail_max": 0.9264315108759553,
+        "ramp_max": 1.1738727219282774,
+        "ramp_outside_max": 2.6361537330981775
+      },
+      "vision": {
+        "dog_count": 1,
+        "dog_present_in_all_frames": false,
+        "dog_fully_inside_all_frames": false,
+        "dog_leaves_frame": true,
+        "dog_enters_or_leaves_frame": true,
+        "enters_or_leaves_only_right_edge": true,
+        "dog_stays_on_cushion": false,
+        "room_empty_at_start": true,
+        "room_empty_at_end": true,
+        "nothing_left_at_end": true,
+        "prop_visible": false,
+        "prop_enters_or_leaves_with_dog": false,
+        "unexpected_new_objects": false,
+        "window_intact": true,
+        "door_intact": true,
+        "bowls_intact": true,
+        "leash_intact": true,
+        "striped_cushion_intact": true,
+        "furniture_moved": false,
+        "ears_erect_any_frame": false,
+        "tag_blank": true,
+        "first_second_has_motion": true,
+        "first_and_last_pose_match": true,
+        "action_visible": true,
+        "notes": ""
+      },
+      "verdict_at": "2026-12-07T07:01:41.391Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "с оговоркой",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-07T07:01:18.425Z"
+    },
+    {
+      "v": 2,
+      "run": "out/base-pack/b7/retakes",
+      "file": "out/base-pack/b7/retakes/raw/MK-R-06.mp4",
+      "prediction_id": "tm2cry3tnhrmy0d29ktrfq9yk0",
+      "cost": 4.536,
+      "verdict": "с оговоркой",
+      "defects": [
+        "мебель изменилась"
+      ],
+      "note": "тут проблема хуже в районе лежанки хорошо посмотри\nbookend есть артефакт в raw нету -",
+      "prompt": "The action starts immediately, in the first second. Mikki hops off the cushion and runs out past the right edge. The room stays empty for about two seconds. Then only his head and front paws peek in from the right edge at floor level, he looks around the room and at the viewer, and ducks back out. The room stays empty for about one second. Then he trots back in and stands on the cushion in exactly the first image pose. Keep the dog exactly the same dog as in the first image: a small long-bodied black-and-tan dachshund with a black spiked collar and a plain blank round silver tag. The tag stays completely blank, with no text, letters, numbers or logo. His long floppy ears stay soft and hang down, and his ears never stand upright. His tail stays thin and smooth and never looks fluffy. He wears no clothing, harness or other accessory. The floor, rug, armchair, plaid blanket, wooden door, hanging leash, two bowls and blue-and-white striped cushion stay completely still and locked in place. Nothing new appears in the room: no people, no hands, no extra objects, and no changes to the furniture, door, leash, bowls or cushion. Only the dog moves. He leaves the room only past the right edge of the frame and comes back in only past the right edge. While he is outside the frame the room is completely empty with no dog and no other animal. He starts from the exact pose of the first image, standing on the blue-and-white striped cushion, and ends in exactly the same pose on the cushion.",
+      "processed": "out/base-pack/b7/retakes/bookend/clips/MK-R-06.mp4",
+      "flags": {
+        "first_empty_run": {
+          "start": 64,
+          "end": 120,
+          "length": 57
+        },
+        "last_empty_run": {
+          "start": 222,
+          "end": 276,
+          "length": 55
+        },
+        "cut_lead_empty": 28,
+        "cut_tail_empty": 27,
+        "mask_width_ratio": 1.016,
+        "mask_height_ratio": 1.021,
+        "mask_area_ratio": 1.053,
+        "mask_ratio_ok": true,
+        "empty_start_dog_px": 0,
+        "empty_end_dog_px": 0,
+        "empty_start_grounded": true,
+        "empty_end_grounded": true,
+        "motion_first_second": 4.8465,
+        "first_nonempty_frame": 29,
+        "motion_first_second_after_enter": 11.0697,
+        "room_mae": 8.4511,
+        "room_max": 230.3333,
+        "same_dog_as_canon": true,
+        "ears_erect": false,
+        "tail_fluffy": false,
+        "tag_blank": true,
+        "dog_enters_or_leaves_only_right_edge": true,
+        "room_empty_at_start": true,
+        "room_empty_at_end": true,
+        "action_visible": true,
+        "prop_visible": false,
+        "prop_appears_from_nowhere": false,
+        "prop_left_in_room": false,
+        "room_locked": true,
+        "another_animal_or_person": false
+      },
+      "metrics": {
+        "mask_width_ratio": 1.016,
+        "mask_height_ratio": 1.021,
+        "mask_area_ratio": 1.053,
+        "motion_first_second": 4.8465,
+        "motion_first_second_after_enter": 11.0697,
+        "room_mae": 8.4511,
+        "room_max": 230.3333
+      },
+      "vision": {
+        "identity": {
+          "same_dog_as_canon": true,
+          "same_ears": true,
+          "ears_erect_any_frame": false,
+          "tag_blank": true,
+          "tail_fluffy": false,
+          "notes": ""
+        },
+        "action": {
+          "dog_seen": true,
+          "dog_enters_or_leaves_only_right_edge": true,
+          "room_empty_at_start": true,
+          "room_empty_at_end": true,
+          "action_visible": true,
+          "prop_visible": false,
+          "prop_appears_from_nowhere": false,
+          "prop_left_in_room": false,
+          "room_locked": true,
+          "ears_erect_any_frame": false,
+          "tag_blank": true,
+          "another_animal_or_person": false,
+          "notes": ""
+        },
+        "empty_validation": {
+          "start": null,
+          "end": null
+        },
+        "candidates": [
+          {
+            "id": "MK-S-16b",
+            "raw": "out/base-pack/b7/retakes/candidates-raw/MK-S-16b_MK-R-06_head.mp4",
+            "frames": 73,
+            "side": "head",
+            "exists": true,
+            "vision": {
+              "clean": true,
+              "slipper_or_extra_object": false,
+              "person_or_animal": false,
+              "room_locked": true,
+              "notes": ""
+            }
+          },
+          {
+            "id": "MK-S-17b",
+            "raw": "out/base-pack/b7/retakes/candidates-raw/MK-S-17b_MK-R-06_tail.mp4",
+            "frames": 120,
+            "side": "tail",
+            "exists": true,
+            "vision": {
+              "clean": true,
+              "slipper_or_extra_object": false,
+              "person_or_animal": false,
+              "room_locked": true,
+              "notes": ""
+            }
+          }
+        ]
+      },
+      "verdict_at": "2026-12-07T07:01:41.391Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "с оговоркой",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-07T07:01:18.425Z"
+    }
+  ],
+  "round_trip_cut": true,
+  "round_trip_source": "out/base-pack/b7/retakes/raw/MK-R-06.mp4",
+  "round_trip_cut_frames": [
+    92,
+    249
+  ],
+  "round_trip_anchor": "day_standing"
+}

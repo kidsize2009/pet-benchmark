@@ -1,0 +1,96 @@
+{
+  "id": "MK-H-05",
+  "animal": "mikki",
+  "type": "episode",
+  "anchor": "day_standing",
+  "start": "out/base-pack/b1/bookend/canon/day_standing.png",
+  "end": "out/base-pack/b1/bookend/canon/day_standing.png",
+  "duration": 8,
+  "family": "toy_shake",
+  "status": "тест",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-05",
+      "action": "The dog reaches behind the cushion and pulls out a small red rubber toy with his mouth, shakes it playfully left and right two times at natural real-time pace, not slow motion, then drops it back behind the cushion and looks at the viewer again. At the start and at the end no toy is visible.",
+      "suffix_ids": [
+        "shared@3"
+      ],
+      "full_prompt": "The dog reaches behind the cushion and pulls out a small red rubber toy with his mouth, shakes it playfully left and right two times at natural real-time pace, not slow motion, then drops it back behind the cushion and looks at the viewer again. At the start and at the end no toy is visible. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Batch 5 toy-shake episode; the prop appears visibly from behind the cushion and is absent at both ends."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b5/20261205T151335",
+      "file": "out/base-pack/b5/20261205T151335/MK-H-05.mp4",
+      "prediction_id": "h425knj0w5rmt0d28vbrmvdw4c",
+      "cost": 2.4192,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-05T15:36:59.428Z; run=b5; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain+ramp; seam 1.289/1.5732 luma; room 2.5817; zoom 1.000042; GPT-4o: ears floppy, cushion unchanged, prop only mid-clip",
+      "flags": {
+        "jerks": 5.332261904761904,
+        "ramp": null,
+        "cushion": 1.9765,
+        "return_to_anchor": true,
+        "seam_luma": 1.289,
+        "room_mae": 2.5817,
+        "paws_outside_columns": 37,
+        "zoom_scale": 1.000042,
+        "zoom_ok": true,
+        "jerks_count": 0,
+        "cushion_motion_max": 19.39540476190476,
+        "cushion_motion_flag": true,
+        "ears_erect": false,
+        "prop_visible_first": false,
+        "prop_visible_last": false,
+        "prop_visible_middle": true,
+        "cushion_unchanged_vlm": true,
+        "night": false
+      },
+      "processed": "out/base-pack/b5/bookend/clips/MK-H-05.mp4",
+      "metrics": {
+        "seam_start_luma": 1.289,
+        "seam_end_luma": 1.5732,
+        "seam_loop_luma": 1.0909,
+        "room_mae_mean": 2.5817,
+        "room_mae_max": 2.6324,
+        "jerk_max": 5.3323,
+        "jerk_at_frame": 58,
+        "contact_outside_columns": 37,
+        "contact_worst_r": 1.9765,
+        "contact_pixels_below_bed": 0,
+        "zoom_ecc_scale": 1.000042,
+        "zoom_ok": true,
+        "rep_frame": 96,
+        "mask": "out/base-pack/b5/bookend/work/metrics/masks/MK-H-05_rep.png"
+      },
+      "vision": {
+        "ears_erect_any_frame": false,
+        "ears_note": "",
+        "prop_visible_first": false,
+        "prop_visible_last": false,
+        "prop_visible_middle": true,
+        "prop_note": "The red rubber toy is visible in the middle frames.",
+        "cushion_moved_or_deformed": false,
+        "cushion_note": "",
+        "all_visible_paws_on_cushion": true,
+        "paws_note": "",
+        "room_is_night": false,
+        "night_note": "",
+        "last_frame_matches_expected_end": true,
+        "pose_note": ""
+      },
+      "verdict_at": "2026-12-05T16:57:30.076Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-05T16:57:34.459Z"
+    }
+  ]
+}

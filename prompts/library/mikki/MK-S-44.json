@@ -1,0 +1,90 @@
+{
+  "id": "MK-S-44",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_bowls",
+  "start": "out/base-pack/b6/bookend/canon/day_bowls.png",
+  "end": "out/base-pack/b6/bookend/canon/day_bowls.png",
+  "duration": 5,
+  "family": "bowl_wait",
+  "status": "тест",
+  "registry": null,
+  "place": "bowls",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-06",
+      "action": "The dog sits beside the two bowls, looking up at the viewer hopefully. He stays in the same spot and only breathes slowly, then shifts one front paw slightly on the floor. His long floppy ears stay soft and hang down, and his ears never stand upright. The collar tag stays plain and blank. The two bowls, the wooden door, the hanging leash and the striped cushion stay completely still and locked in place.",
+      "suffix_ids": [
+        "idle@1",
+        "place@1"
+      ],
+      "full_prompt": "The dog sits beside the two bowls, looking up at the viewer hopefully. He stays in the same spot and only breathes slowly, then shifts one front paw slightly on the floor. His long floppy ears stay soft and hang down, and his ears never stand upright. The collar tag stays plain and blank. The two bowls, the wooden door, the hanging leash and the striped cushion stay completely still and locked in place. Subtle, natural motion: slow breathing, one blink, a small ear twitch. The dog keeps looking at the viewer as in the image. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. The dog stays in the same spot the whole time and does not walk anywhere. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Batch 6 stage B idle at the approved bowls pose; small paw shift and viewer look."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b6/seedance/20261206T151612",
+      "file": "out/base-pack/b6/seedance/20261206T151612/MK-S-44.mp4",
+      "prediction_id": "fr4w7mkra9rmw0d29g0vh55v6w",
+      "cost": 1.512,
+      "verdict": null,
+      "defects": [],
+      "note": "generated 2026-12-06T15:42:16.329Z; run=b6-stageB; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain+ramp; jerk 3.2642 (0 spikes); zoom 1.021026; room 2.2069/60",
+      "flags": {
+        "jerks": 3.2642,
+        "jerks_count": 0,
+        "return_to_anchor": true,
+        "objects_moving": false,
+        "dog_leaves_frame": false,
+        "window_intact": true,
+        "door_intact": true,
+        "bowls_intact": true,
+        "leash_intact": true,
+        "cushion_intact": true,
+        "furniture_moved": false,
+        "new_objects_visible": false,
+        "ears_erect": false,
+        "tag_blank": true,
+        "action_visible": true,
+        "room_mae": 2.2069,
+        "room_max": 60,
+        "zoom_scale": 1.021026
+      },
+      "processed": "out/base-pack/b6/bookend/clips/MK-S-44.mp4",
+      "metrics": {
+        "jerk_max": 3.2642,
+        "jerk_at_frame": 73,
+        "jerk_spikes": 0,
+        "room_mae": 2.2069,
+        "room_max": 60,
+        "zoom_ecc_scale": 1.021026,
+        "zoom_cc": 0.998668,
+        "zoom_ok": false,
+        "ramp_head_max": 1.2193864468864468,
+        "ramp_tail_max": 1.099606227106227,
+        "ramp_max": 1.2193864468864468,
+        "ramp_outside_max": 1.0308562271062272
+      },
+      "vision": {
+        "dog_count": 1,
+        "dog_fully_inside_all_frames": true,
+        "dog_leaves_frame": false,
+        "window_intact": true,
+        "door_intact": true,
+        "bowls_intact": true,
+        "leash_intact": true,
+        "striped_cushion_intact": true,
+        "furniture_moved": false,
+        "new_objects_visible": false,
+        "ears_erect_any_frame": false,
+        "tag_blank": true,
+        "first_and_last_pose_match": true,
+        "action_visible": true,
+        "notes": ""
+      }
+    }
+  ]
+}

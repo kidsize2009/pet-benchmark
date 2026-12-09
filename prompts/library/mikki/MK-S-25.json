@@ -1,0 +1,83 @@
+{
+  "id": "MK-S-25",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_rest",
+  "start": "out/base-pack/b4/canon/day_rest.png",
+  "end": "out/base-pack/b4/canon/day_rest.png",
+  "duration": 5,
+  "family": "rest_window_idle",
+  "status": "тест",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-04",
+      "action": "The dog rests lying on the cushion with his head up, eyes half-closed, gazing calmly toward the window. Subtle, natural motion: slow breathing, one slow blink, a small ear twitch. He does not look at the viewer.",
+      "suffix_ids": [
+        "idle_noviewer@1",
+        "shared@3"
+      ],
+      "full_prompt": "The dog rests lying on the cushion with his head up, eyes half-closed, gazing calmly toward the window. Subtle, natural motion: slow breathing, one slow blink, a small ear twitch. He does not look at the viewer. Subtle, natural motion: slow breathing, one blink, a small ear twitch. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Calm group A: resting loop with the gaze toward the window, so idle_noviewer@1 avoids the viewer sentence."
+    },
+    {
+      "v": 2,
+      "date": "2026-12-04",
+      "action": "The dog rests lying on the cushion with his head up, eyes half-closed, gazing calmly toward the window. Subtle, natural motion: slow breathing, one slow blink, a small ear twitch. He does not look at the viewer.",
+      "suffix_ids": [
+        "idle_noviewer@2",
+        "shared@3"
+      ],
+      "full_prompt": "The dog rests lying on the cushion with his head up, eyes half-closed, gazing calmly toward the window. Subtle, natural motion: slow breathing, one slow blink, a small ear twitch. He does not look at the viewer. The dog remains relaxed in the same pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "v2: the action already contains the Subtle, natural motion sentence; idle_noviewer@2 avoids repeating it. v1 and its take are untouched."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b4/seedance/20261204T095546",
+      "file": "out/base-pack/b4/seedance/20261204T095546/MK-S-25.mp4",
+      "prediction_id": "6ctncyt099rmr0d281xtb1v01m",
+      "cost": 1.512,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-04T09:57:58.465Z; run=b4; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain; seam 1.2957/1.6124 luma; room 2.8279; zoom 1.000014; re-processed 2026-12-05 with border fill + per-frame ramp gain (same take, not re-generated)",
+      "flags": {
+        "jerks": 1.3257,
+        "ramp": null,
+        "cushion": 1.0526,
+        "return_to_anchor": true,
+        "seam_luma": 1.2957,
+        "room_mae": 2.8279,
+        "paws_outside_columns": 1,
+        "zoom_scale": 1.000014,
+        "zoom_ok": true
+      },
+      "processed": "out/base-pack/b4/bookend/clips/MK-S-25.mp4",
+      "metrics": {
+        "seam_start_luma": 1.2957,
+        "seam_end_luma": 1.6124,
+        "seam_loop_luma": 1.1484,
+        "room_mae_mean": 2.8279,
+        "room_mae_max": 2.908,
+        "jerk_max": 1.3257,
+        "jerk_at_frame": 117,
+        "contact_outside_columns": 1,
+        "contact_worst_r": 1.0526,
+        "contact_pixels_below_bed": 0,
+        "zoom_ecc_scale": 1.000014,
+        "zoom_ok": true,
+        "rep_frame": 60,
+        "mask": "out/base-pack/b4/bookend/work/metrics/masks/MK-S-25_rep.png"
+      },
+      "verdict_at": "2026-12-05T14:45:57.128Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-04T15:22:49.152Z"
+    }
+  ]
+}

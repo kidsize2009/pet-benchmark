@@ -1,0 +1,71 @@
+{
+  "id": "MK-S-27",
+  "animal": "mikki",
+  "type": "transition",
+  "anchor": "day_rest",
+  "start": "out/base-pack/b4/canon/day_rest.png",
+  "end": "out/base-pack/b1/bookend/canon/day_lying.png",
+  "duration": 5,
+  "family": "rest_to_lying",
+  "status": "тест",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-04",
+      "action": "The resting dog twitches an ear, opens his eyes and turns his head from the window to look at the viewer.",
+      "suffix_ids": [
+        "shared@3"
+      ],
+      "full_prompt": "The resting dog twitches an ear, opens his eyes and turns his head from the window to look at the viewer. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
+      "why": "Calm group A: rest-to-lying transition back to the viewer."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/base-pack/b4/seedance/20261204T101444",
+      "file": "out/base-pack/b4/seedance/20261204T101444/MK-S-27.mp4",
+      "prediction_id": "kr808w87a1rmt0d282arc7eykr",
+      "cost": 1.512,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-04T10:26:12.872Z; run=b4; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain; seam 1.2787/1.5646 luma; room 2.8315; zoom 1.000014; re-processed 2026-12-05 with border fill + per-frame ramp gain (same take, not re-generated)",
+      "flags": {
+        "jerks": 2.3739,
+        "ramp": null,
+        "cushion": 1.3091,
+        "return_to_anchor": true,
+        "seam_luma": 1.2787,
+        "room_mae": 2.8315,
+        "paws_outside_columns": 20,
+        "zoom_scale": 1.000014,
+        "zoom_ok": true
+      },
+      "processed": "out/base-pack/b4/bookend/clips/MK-S-27.mp4",
+      "metrics": {
+        "seam_start_luma": 1.2787,
+        "seam_end_luma": 1.5646,
+        "seam_loop_luma": null,
+        "room_mae_mean": 2.8315,
+        "room_mae_max": 2.9248,
+        "jerk_max": 2.3739,
+        "jerk_at_frame": 102,
+        "contact_outside_columns": 20,
+        "contact_worst_r": 1.3091,
+        "contact_pixels_below_bed": 0,
+        "zoom_ecc_scale": 1.000014,
+        "zoom_ok": true,
+        "rep_frame": 114,
+        "mask": "out/base-pack/b4/bookend/work/metrics/masks/MK-S-27_rep.png"
+      },
+      "verdict_at": "2026-12-05T14:47:13.706Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-04T15:23:45.448Z"
+    }
+  ]
+}
