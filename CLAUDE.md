@@ -1,0 +1,37 @@
+# pet-benchmark - PawScreen video lab
+
+Repo: `C:\MyProjects\petmotion\tools\pet-benchmark`. Generation and processing of the PawScreen animal packs (Seedance clips, room plates, pose anchors, pack v2 builds, review pages). Owner: Pavel. The Android app is a separate repo (`C:\MyProjects\petanimation-android`), the wiki is `C:\MyProjects\PetAnimation-Wiki`.
+
+For any pack work load the skill **pawscreen-pack** (`.claude/skills/pawscreen-pack/`) and read its `reference/lessons.md` for the stage you run.
+
+## Talking to Pavel
+- Russian, short, problems first, one decision at a time. Seedance/Seedream prompts in English.
+- Pavel decides at gates: `годен` / `брак` / `с оговоркой`. His eye is final. Metrics and VLM checks are hints.
+- Before showing anything, look at it yourself (open sheets and frame strips with Read) and say in words what you saw.
+- If something Pavel said later contradicts an earlier plan, the later decision wins; restate it at the top of the report.
+
+## Hard rules
+- **Do NOT commit, push, stage or reset.** Pavel commits. Do not run git commands that write the index (`add`, `commit`, `reset`, `checkout`, `stash`, `restore`, `rm`, `merge`, `rebase`); for status use `git --no-optional-locks status` / `git diff`.
+- **Keys:** scripts read `REPLICATE_API_TOKEN` and `FAL_KEY` from the environment or `.env`. Never open `.env`, never print, log or copy a key. Missing key -> stop and say which variable.
+- **Money:** every paid run has `--cap <usd>` from Pavel and logs to `costs.csv`. Stop before the cap. Prices: `.claude/skills/pawscreen-pack/reference/providers.md`.
+- **Temporary files only under `build/`** in this repo. Results go under `out/<run>/`. Never write into another repo.
+- **Never delete.** Move unwanted files to a `_to_delete/` folder next to them and list them in the report.
+- **One agent per repo.** Do not start work if another agent session is running here; ask Pavel.
+- **Test phone (Xiaomi on USB):** our app only - `adb install -r`, launch, screenshots, screen recordings, logcat; may wake the screen and go home. Never uninstall, never change system or developer settings, never touch other apps, never reboot.
+- **Build from raw.** Every pack variant is built in one step from the raw Seedance takes, never from processed output. One global colour correction per frame; no local/spatial colour fields. Metrics over all frames, also against raw.
+- **Verdicts:** never write `review/verdicts.json`; read it. Builds include only `годен` / `с оговоркой`.
+- **Size:** the animal is the same size in every anchor and clip (same-scale sheet vs the size canon) and does not grow/shrink inside a clip (drift hint +/-7%).
+
+## Stop and report
+- Stop at every gate of the skill, when a cap would be exceeded, when a provider hangs past the fallback, or when a defect repeats in 2 takes (show Pavel prompt + take + what broke + 1-2 rewrites).
+- Report: `C:\MyProjects\_reports\pet-benchmark-<animal>-<stage>.md` (template in the skill). Russian summary first: what is ready, what to look at and where, decisions needed, money spent.
+
+## Layout
+- `prompts/` - library (`library/<animal>/<ID>.json`), `rules.md`, `suffixes.json`, `STATS.md`.
+- `scripts/prompts/` - new, lint, generate (`--dry-run`, `--cap`), stats. `scripts/providers/` - `seedance_fallback.mjs` (Replicate -> fal after 15 min), `fal_seedance.mjs`. `scripts/review/` - build_review, server (http://127.0.0.1:5178), apply_verdicts. `scripts/qa/` - size sheet, scale anchor, drift. `scripts/pack/` - Mikki v1 pack tools (bookend, grade, export).
+- Pack v2 builder: `out/exp/_work/e4b_raw_v2/` (untracked; stage 0 of the skill moves it to `scripts/pack_v2/`). Spec: `out/exp/e4b_raw_v2/mikki_room_v2/APP_SPEC.md`.
+- Animals: `animals/<id>/animal.json` + `character.md` (from stage 1). References: `inputs/breeds/`, `inputs/cats/` (`closeup/` named tag, `app/` blank tag).
+- Mikki: wiki «20 Конвейер пака», «12 Пресет Mikki», «14 Решения»; loops-20 in `out/loops-20/`.
+
+## Tools on this machine
+Windows, PowerShell; Node (sharp, @fal-ai/client, dotenv), Python 3 (numpy, PIL, OpenCV), ffmpeg/ffprobe. Draw sheet labels with PIL and `C:\Windows\Fonts\arial.ttf` (sharp's SVG text rendered blank).

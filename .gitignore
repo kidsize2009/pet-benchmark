@@ -6,3 +6,8 @@ dist/
 photos-samples/
 photos-duration/
 photos-new/
+# Claude Code
+build/
+claude-setup/
+.claude/settings.local.json
+CLAUDE.local.md

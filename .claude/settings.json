@@ -1,0 +1,71 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Edit(./.env)",
+      "Read(//c/MyProjects/_keys/**)",
+      "Read(**/*.jks)",
+      "Read(**/*.keystore)",
+      "Read(**/keystore.properties)",
+      "Edit(./out/**/review/verdicts.json)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git reset *)",
+      "Bash(git checkout *)",
+      "Bash(git switch *)",
+      "Bash(git stash *)",
+      "Bash(git restore *)",
+      "Bash(git rm *)",
+      "Bash(git clean *)",
+      "Bash(git merge *)",
+      "Bash(git rebase *)",
+      "PowerShell(git add *)",
+      "PowerShell(git commit *)",
+      "PowerShell(git push *)",
+      "PowerShell(git reset *)",
+      "PowerShell(git checkout *)",
+      "PowerShell(git switch *)",
+      "PowerShell(git stash *)",
+      "PowerShell(git restore *)",
+      "PowerShell(git rm *)",
+      "PowerShell(git clean *)",
+      "PowerShell(git merge *)",
+      "PowerShell(git rebase *)",
+      "Bash(adb uninstall *)",
+      "Bash(adb shell pm uninstall *)",
+      "Bash(adb shell pm clear *)",
+      "Bash(adb shell settings *)",
+      "Bash(adb reboot *)",
+      "Bash(adb shell reboot *)",
+      "PowerShell(adb uninstall *)",
+      "PowerShell(adb shell pm uninstall *)",
+      "PowerShell(adb shell pm clear *)",
+      "PowerShell(adb shell settings *)",
+      "PowerShell(adb reboot *)",
+      "PowerShell(adb shell reboot *)"
+    ],
+    "ask": [
+      "Bash(rm *)",
+      "PowerShell(Remove-Item *)"
+    ],
+    "allow": [
+      "Bash(node scripts/*)",
+      "Bash(python scripts/*)",
+      "Bash(ffprobe *)",
+      "Bash(git --no-optional-locks status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "PowerShell(node scripts/*)",
+      "PowerShell(python scripts/*)",
+      "PowerShell(ffprobe *)",
+      "PowerShell(git --no-optional-locks status *)",
+      "PowerShell(git diff *)",
+      "PowerShell(git log *)"
+    ],
+    "additionalDirectories": [
+      "C:/MyProjects/_reports",
+      "C:/MyProjects/PetAnimation-Wiki"
+    ]
+  }
+}

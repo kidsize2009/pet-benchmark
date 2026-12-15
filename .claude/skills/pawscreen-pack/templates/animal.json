@@ -1,0 +1,42 @@
+{
+  "id": "daisy",
+  "name": "Daisy",
+  "species": "cat",
+  "breed": "house cat (long-haired)",
+  "idPrefix": "DS",
+  "packId": "daisy_room_v1",
+  "status": "stage-1",
+  "reference": {
+    "closeup": "inputs/cats/closeup/house_cat_daisy.jpg",
+    "app": "inputs/cats/app/house_cat_daisy.jpg"
+  },
+  "character": "animals/daisy/character.md",
+  "wikiCard": "C:/MyProjects/PetAnimation-Wiki/Животные/Кошка Daisy.md",
+  "frame": { "width": 720, "height": 1280, "fps": 24 },
+  "safeZone": { "x0": 80, "x1": 640, "topEmptyFraction": 0.33 },
+  "room": {
+    "day": null,
+    "morning": null,
+    "evening": null,
+    "night": null,
+    "emptyDay": null,
+    "emptyNight": null
+  },
+  "cushion": { "center": null, "ellipse": null, "heightFraction": null },
+  "places": {
+    "windowsill": null,
+    "shelf": null,
+    "door": null,
+    "bowls": null,
+    "armchair": null
+  },
+  "roomNouns": {
+    "cushion": null,
+    "stillObjects": null,
+    "window": "The window view stays exactly the same."
+  },
+  "sizeCanon": { "file": null, "pose": null, "heightPx": null, "maskArea": null },
+  "anchors": {},
+  "budgetsUsd": { "stage1": 1, "stage2": 5, "stage3": 3, "pilot": 10, "batch": null },
+  "notes": "Fill null fields at stages 2-3; Pavel approves each value at its gate."
+}
