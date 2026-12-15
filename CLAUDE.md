@@ -35,3 +35,10 @@ For any pack work load the skill **pawscreen-pack** (`.claude/skills/pawscreen-p
 
 ## Tools on this machine
 Windows, PowerShell; Node (sharp, @fal-ai/client, dotenv), Python 3 (numpy, PIL, OpenCV), ffmpeg/ffprobe. Draw sheet labels with PIL and `C:\Windows\Fonts\arial.ttf` (sharp's SVG text rendered blank).
+
+## Tasks from Claude chat (handoff file)
+Pavel plans and reviews with Claude in the claude.ai chat; that Claude writes the next task into `C:\MyProjects\_reports\_next.md`.
+- When Pavel writes **"задание"** (or "task"), read `C:\MyProjects\_reports\_next.md` and do exactly that task. Check its first line `Repo:` - if it names another repo, stop and tell Pavel.
+- The file is the instruction; a later message from Pavel in this panel overrides it.
+- Do not edit or delete `_next.md`. When done (or stopped at a gate), write the report the task names; the chat Claude reads reports and files directly from disk.
+- If something is unclear or a decision is needed mid-task, stop and ask Pavel in this panel in Russian, in one short message.
