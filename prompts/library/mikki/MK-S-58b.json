@@ -1,0 +1,55 @@
+{
+  "id": "MK-S-58b",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "night_belly_up",
+  "start": "out/loops-20/anchors4f/MK-S-58b_anchor.png",
+  "end": "out/loops-20/anchors4f/MK-S-58b_anchor.png",
+  "duration": 5,
+  "family": "belly_up",
+  "status": "якорь",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-15",
+      "action": "Mikki sleeps on his back on the cushion, snout pointing up, eyes closed, front paws folded and relaxed, one ear hanging over the edge of the cushion. Slow belly breathing, a tiny twitch of a front paw. He stays on his back and keeps his eyes closed.",
+      "suffix_ids": [
+        "loop_night@1"
+      ],
+      "full_prompt": "Mikki sleeps on his back on the cushion, snout pointing up, eyes closed, front paws folded and relaxed, one ear hanging over the edge of the cushion. Slow belly breathing, a tiny twitch of a front paw. He stays on his back and keeps his eyes closed. The room stays dark with the same night lighting; nothing gets brighter. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "loop from the end frame of transition 65_t1 / 66_t1, so every accepted transition lands in a loop"
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "take": 1,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-58b_t1.mp4",
+      "provider": "replicate",
+      "prediction_id": "4hc3h2y4x9rmw0d2f9b87fxrm4",
+      "request_id": "4hc3h2y4x9rmw0d2f9b87fxrm4",
+      "cost": 0.9,
+      "prompt_version": 1,
+      "drift": "area +0.00% / +2.01% (21 samples, f0 vs every 6th; max abs 2.01%); hint only: motion-derived mask + scale registration, no size verdict",
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-15T15:36:45.673Z; run=loops20-stage4f; duration=5s; first=last=out/loops-20/anchors4f/MK-S-58b_anchor.png; action + loop_night@1 copied unchanged from MK-S-58 v3; Replicate primary; fallback did not fire; no verdict yet",
+      "anchor_file": "out/loops-20/anchors4f/MK-S-58b_anchor.png",
+      "anchor_role": "4f first+last (66_t1 end)",
+      "bookend": "out/loops-20/bookend4f/clips/MK-S-58b_t1.mp4",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-15",
+      "verdict_source": "out/loops-20/review/verdicts.json:535; C:/MyProjects/PetAnimation-Wiki/14 Решения.md:198; confirmed by Pavel 17 Dec 2026 (Stage 6c)",
+      "verdict_comment": "confirmed by Pavel 17 Dec 2026 (Stage 6c); Stage 6b report section 3"
+    }
+  ]
+}

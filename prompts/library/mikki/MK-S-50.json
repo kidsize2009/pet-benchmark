@@ -1,0 +1,88 @@
+{
+  "id": "MK-S-50",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_chin_on_paws",
+  "start": "out/loops-20/anchors3/MK-S-50a_anchor.png",
+  "end": "out/loops-20/anchors3/MK-S-50a_anchor.png",
+  "duration": 5,
+  "family": "eyebrows",
+  "status": "якорь",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-13",
+      "action": "The dog lies with its chin resting on its front paws and keeps its head still; only its eyes and eyebrows move: it looks up at the viewer, the eyebrows rise, the eyes glance to the side and back; one slow blink.",
+      "suffix_ids": [
+        "loop_viewer@1"
+      ],
+      "full_prompt": "The dog lies with its chin resting on its front paws and keeps its head still; only its eyes and eyebrows move: it looks up at the viewer, the eyebrows rise, the eyes glance to the side and back; one slow blink. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. The dog keeps looking at the viewer as in the image. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Loops 20 stage 1B anchor-only entry (day_chin_on_paws); no video generated in stage 1. Tail loop_viewer@1."
+    },
+    {
+      "v": 2,
+      "date": "2026-12-14",
+      "action": "The dog lies on the cushion with its head raised, looking at the viewer, and keeps its head still; only its eyes and eyebrows move: the eyebrows rise, the eyes glance to the side and back to the viewer; one slow blink.",
+      "suffix_ids": [
+        "loop_viewer@1"
+      ],
+      "full_prompt": "The dog lies on the cushion with its head raised, looking at the viewer, and keeps its head still; only its eyes and eyebrows move: the eyebrows rise, the eyes glance to the side and back to the viewer; one slow blink. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. The dog keeps looking at the viewer as in the image. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Stage 3: size fixed to the preset reference (S18 lying); viewer variant from anchor a.",
+      "anchor": "out/loops-20/anchors3/MK-S-50a_anchor.png"
+    }
+  ],
+  "takes": [
+    {
+      "v": 2,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-50_fal.mp4",
+      "provider": "fal",
+      "request_id": "01a27503-0126-74d3-b2d2-1e8e318f1b0f",
+      "cost": 1.517,
+      "sha256": "0168d1786419855f410a7ad6198868b59f62669f71fb71c32adf04b5ff0c4915",
+      "drift": "area 0.0%, head 0.0% (frame 0 vs every 6th, 21 samples; limit 7%) PASS",
+      "verdict": "годен",
+      "defects": [],
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-14T16:45:56.362Z",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "note": "generated 2026-12-14T14:46:52.153Z; run=loops20-stage3b; attempt=1; fal does not report a cost, estimate used",
+      "verdict_comment": ""
+    }
+  ],
+  "anchor_candidates": [
+    {
+      "label": "S-50 a",
+      "file": "out/loops-20/anchors2_work/day_chin_on_paws_v1_anchor.png"
+    },
+    {
+      "label": "S-50 b",
+      "file": "out/loops-20/anchors2_work/day_chin_on_paws_v2_anchor.png"
+    },
+    {
+      "label": "S-50 c",
+      "file": "out/loops-20/anchors2_work/day_chin_on_paws_v3_anchor.png"
+    },
+    {
+      "label": "Stage 3 size-fixed a",
+      "file": "out/loops-20/anchors3/MK-S-50a_anchor.png"
+    },
+    {
+      "label": "Stage 3 size-fixed b",
+      "file": "out/loops-20/anchors3/MK-S-50b_anchor.png"
+    }
+  ],
+  "anchor_sheet": "out/loops-20/anchors2_sheet.jpg",
+  "anchor_candidates_note": "Stage 3: dog layer rescaled around the contact point to the S18 reference; outside mask = exact plate.",
+  "anchor_size_fixed": "out/loops-20/anchors3/MK-S-50a_anchor.png",
+  "anchor_size_gate": "scripts/qa/dog_size.mjs",
+  "anchor_size_reference": "out/loops-20/size_reference.json",
+  "anchor_size_sheet": "out/loops-20/anchors3_sheet.jpg"
+}

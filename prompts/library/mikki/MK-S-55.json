@@ -1,0 +1,39 @@
+{
+  "id": "MK-S-55",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_under_blanket",
+  "start": "out/loops-20/anchors/day_under_blanket.png",
+  "end": "out/loops-20/anchors/day_under_blanket.png",
+  "duration": 5,
+  "family": "under_blanket",
+  "status": "якорь",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-13",
+      "action": "Mikki lies on the cushion under a small separate knitted blanket; the nose, both eyes and the tips of the long floppy ears peek out. The blanket is not the armchair plaid, and the plaid stays on the armchair. The soft floppy ears stay long, soft and hanging.",
+      "suffix_ids": [
+        "loop_calm@1"
+      ],
+      "full_prompt": "Mikki lies on the cushion under a small separate knitted blanket; the nose, both eyes and the tips of the long floppy ears peek out. The blanket is not the armchair plaid, and the plaid stays on the armchair. The soft floppy ears stay long, soft and hanging. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Loops 20 stage 1B anchor-only entry (day_under_blanket); no video generated in stage 1. Tail loop_calm@1.; postponed: burrow pose not achieved by image edit (draped / mosaic)"
+    }
+  ],
+  "takes": [],
+  "anchor_candidates": [
+    {
+      "label": "S-55 a",
+      "file": "out/loops-20/anchors2_work/S-55_h.png"
+    },
+    {
+      "label": "S-55 b",
+      "file": "out/loops-20/anchors2_work/S-55_i.png"
+    }
+  ],
+  "anchor_sheet": "out/loops-20/anchors2_sheet.jpg",
+  "anchor_candidates_note": "Seedream could not cover the head after repeated edits; burrowed look built by extending the existing knitted blanket texture over the dog+blanket mask, exact plate outside the mask. Pavel to pick.",
+  "status_note": "postponed: burrow pose not achieved by image edit (draped / mosaic)"
+}

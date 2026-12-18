@@ -1,0 +1,50 @@
+{
+  "id": "MK-S-52",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_lying",
+  "start": "out/room-v2/bases/base_day_lying_S18.png",
+  "end": "out/room-v2/bases/base_day_lying_S18.png",
+  "duration": 5,
+  "family": "sleepy_blink",
+  "status": "годен",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-13",
+      "action": "The dog lies on the cushion, sleepy: the eyelids slowly droop and close, stay closed for a moment, then slowly open again to look at the viewer; the head sinks a tiny bit and rises back.",
+      "suffix_ids": [
+        "loop_calm@1"
+      ],
+      "full_prompt": "The dog lies on the cushion, sleepy: the eyelids slowly droop and close, stay closed for a moment, then slowly open again to look at the viewer; the head sinks a tiny bit and rises back. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Loops 20 stage 1A clip on the existing day_lying canon. Tail loop_calm@1."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-52.mp4",
+      "prediction_id": "y0vc62qwmnrmy0d2e41bpzns6r",
+      "cost": 1.512,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-13T20:07:59.809Z; run=loops20-stage1a-b; attempt=1; provider did not report cost; estimate used",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_at": "2026-12-14T07:31:46.750Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-14T07:31:46.750Z",
+      "verdict_comment": ""
+    }
+  ]
+}

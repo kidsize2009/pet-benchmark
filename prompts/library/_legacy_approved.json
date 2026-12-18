@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "generated": "2026-12-17",
+  "archived": "Stage 6c: all 44 legacy takes now carry verdicts in the library; the original list is kept at build/_to_delete/stage6c_backup/_legacy_approved.json (history only).",
+  "note": "History only. Empty on purpose: the verdict gate must pass from prompts/library/mikki alone and fail on any take without a library verdict.",
+  "takes": {}
+}

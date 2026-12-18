@@ -1,0 +1,93 @@
+{
+  "id": "MK-S-62",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_guard_toy",
+  "start": "out/loops-20/anchors3d/MK-S-62_anchor.png",
+  "end": "out/loops-20/anchors3d/MK-S-62_anchor.png",
+  "duration": 5,
+  "family": "toy_guard",
+  "status": "якорь",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-13",
+      "action": "Mikki lies on the cushion with his chin resting on the red toy, glancing sideways at the viewer. The red toy is the same small red rubber toy from the pack, and it stays in place. The soft floppy ears stay long, soft and hanging.",
+      "suffix_ids": [
+        "loop_viewer@1"
+      ],
+      "full_prompt": "Mikki lies on the cushion with his chin resting on the red toy, glancing sideways at the viewer. The red toy is the same small red rubber toy from the pack, and it stays in place. The soft floppy ears stay long, soft and hanging. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. The dog keeps looking at the viewer as in the image. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Loops 20 stage 1B anchor-only entry (day_guard_toy); no video generated in stage 1. Tail loop_viewer@1."
+    },
+    {
+      "v": 2,
+      "date": "2026-12-14",
+      "action": "Mikki lies on the cushion with his chin resting on the red toy, glancing sideways at the viewer. The red toy is the same small red rubber toy from the pack, and it stays in place. The soft floppy ears stay long, soft and hanging.",
+      "suffix_ids": [
+        "loop_viewer@1"
+      ],
+      "full_prompt": "Mikki lies on the cushion with his chin resting on the red toy, glancing sideways at the viewer. The red toy is the same small red rubber toy from the pack, and it stays in place. The soft floppy ears stay long, soft and hanging. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. The dog keeps looking at the viewer as in the image. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Stage 4a: approved 3d anchor; same prompt as v1 (no rewrite)."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-62.mp4",
+      "prediction_id": "xrhac9jy3hrmw0d2ee9856r8yr",
+      "cost": 1.512,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-14T08:04:31.225Z; run=loops20-stage2; attempt=1; provider did not report cost; estimate used",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-14T10:12:29.835Z",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_verdict_at": "2026-12-14T10:16:07.492Z",
+      "verdict_comment": ""
+    },
+    {
+      "v": 2,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-62_3d.mp4",
+      "provider": "replicate",
+      "prediction_id": "1059hrpdwhrmy0d2eqvakg9740",
+      "request_id": "1059hrpdwhrmy0d2eqvakg9740",
+      "cost": 1.512,
+      "drift": "area +6.09% / -9.75% (21 samples, f0 vs every 6th; max abs 9.75%; hint +/-7%: over)",
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-14T19:14:19Z; run=loops20-stage4a; first=last=out/loops-20/anchors3d/MK-S-62_anchor.png; same prompt as accepted v1; Replicate primary; fallback did not fire; no verdict yet",
+      "anchor_file": "out/loops-20/anchors3d/MK-S-62_anchor.png",
+      "anchor_role": "3d",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-15",
+      "verdict_source": "out/loops-20/review/verdicts.json:295; C:/MyProjects/PetAnimation-Wiki/14 Решения.md:190; confirmed by Pavel 17 Dec 2026 (Stage 6c)",
+      "verdict_comment": "confirmed by Pavel 17 Dec 2026 (Stage 6c); Stage 6b report section 3"
+    }
+  ],
+  "anchor_3d": "out/loops-20/anchors3d/MK-S-62_anchor.png",
+  "anchor_3d_approved": true,
+  "anchor_3d_note": "Pavel 2026-12-14: approved for generation.",
+  "anchor_size_fixed": "out/loops-20/anchors3d/MK-S-62_anchor.png",
+  "defect_counts_3d": {
+    "blue": 33,
+    "lighter": 1891,
+    "note": "report only; anchor not changed"
+  }
+}

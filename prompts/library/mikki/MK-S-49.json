@@ -1,0 +1,50 @@
+{
+  "id": "MK-S-49",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_standing",
+  "start": "out/room-v2/bases/base_day_standing_S18.png",
+  "end": "out/room-v2/bases/base_day_standing_S18.png",
+  "duration": 5,
+  "family": "sniff_cushion",
+  "status": "годен",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-13",
+      "action": "The dog lowers its nose to the edge of the striped cushion and sniffs along the stripes, moving the nose a little left and right, then lifts its head back up.",
+      "suffix_ids": [
+        "loop_calm@1"
+      ],
+      "full_prompt": "The dog lowers its nose to the edge of the striped cushion and sniffs along the stripes, moving the nose a little left and right, then lifts its head back up. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Loops 20 stage 1A clip on the existing day_standing canon. Tail loop_calm@1."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-49.mp4",
+      "prediction_id": "20y0349aj5rmy0d2e3ysz428dr",
+      "cost": 1.512,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-13T20:01:45.924Z; run=loops20-stage1a-b; attempt=1; provider did not report cost; estimate used",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_at": "2026-12-14T07:31:36.476Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-14T07:31:36.476Z",
+      "verdict_comment": ""
+    }
+  ]
+}

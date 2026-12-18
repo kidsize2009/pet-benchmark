@@ -1,0 +1,190 @@
+{
+  "id": "MK-S-61",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_sun_spot",
+  "start": "out/loops-20/anchors3d/MK-S-61_anchor.png",
+  "end": "out/loops-20/anchors3d/MK-S-61_anchor.png",
+  "duration": 5,
+  "family": "sun_spot",
+  "status": "тест",
+  "registry": null,
+  "place": "floor",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-13",
+      "action": "Mikki lies on his side on the floor inside the existing sunlit patch, eyes half closed. The light stays exactly as it is; no new light appears. The soft floppy ears stay long, soft and hanging.",
+      "suffix_ids": [
+        "loop_floor@1"
+      ],
+      "full_prompt": "Mikki lies on his side on the floor inside the existing sunlit patch, eyes half closed. The light stays exactly as it is; no new light appears. The soft floppy ears stay long, soft and hanging. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. The paws stay on the floor or rug. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Loops 20 stage 1B anchor-only entry (day_sun_spot); no video generated in stage 1. Tail loop_floor@1."
+    },
+    {
+      "v": 2,
+      "date": "2026-12-14",
+      "action": "Mikki lies on his side on the floor inside the existing sunlit patch, eyes half closed. The light stays exactly as it is; no new light appears. The soft floppy ears stay long, soft and hanging.",
+      "suffix_ids": [
+        "loop_floor@1"
+      ],
+      "full_prompt": "Mikki lies on his side on the floor inside the existing sunlit patch, eyes half closed. The light stays exactly as it is; no new light appears. The soft floppy ears stay long, soft and hanging. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. The paws stay on the floor or rug. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Stage 3: size fixed to the preset reference (S18 lying); Pavel: dog too big."
+    },
+    {
+      "v": 3,
+      "date": "2026-12-14",
+      "action": "Mikki lies on his side on the floor inside the existing sunlit patch, eyes half closed. The light stays exactly as it is; no new light appears. The soft floppy ears stay long, soft and hanging.",
+      "suffix_ids": [
+        "loop_floor@1"
+      ],
+      "full_prompt": "Mikki lies on his side on the floor inside the existing sunlit patch, eyes half closed. The light stays exactly as it is; no new light appears. The soft floppy ears stay long, soft and hanging. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. The paws stay on the floor or rug. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Stage 4a: approved 3d anchor; same prompt as v2 (no rewrite)."
+    },
+    {
+      "v": 4,
+      "date": "2026-12-15",
+      "action": "Mikki lies stretched out on his side in the sun patch on the rug, eyes half closed. He slowly lifts his head a little, blinks once and lowers it back; the tip of his tail flicks once. His body stays lying on his side in the same spot the whole time; he does not roll over, stand up or turn.",
+      "suffix_ids": [
+        "loop_floor@1"
+      ],
+      "full_prompt": "Mikki lies stretched out on his side in the sun patch on the rug, eyes half closed. He slowly lifts his head a little, blinks once and lowers it back; the tip of his tail flicks once. His body stays lying on his side in the same spot the whole time; he does not roll over, stand up or turn. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. The paws stay on the floor or rug. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Stage 4d: promoted prompt_v3_draft (stage 4c); anchors3d size, first = last, one take."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-61.mp4",
+      "prediction_id": "d4w3thtzbdrmt0d2ee7r39adkw",
+      "cost": 1.512,
+      "verdict": "с оговоркой",
+      "defects": [],
+      "note": "generated 2026-12-14T08:01:41.310Z; run=loops20-stage2; attempt=1; provider did not report cost; estimate used",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "comment": "Here, on the contrary, the dog is very large.",
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-14T10:16:07.492Z",
+      "raw_verdict": "с оговоркой",
+      "raw_defects": [
+        "dog too big"
+      ],
+      "raw_note": "Here, on the contrary, the dog is very large.",
+      "raw_verdict_at": "2026-12-14T10:16:07.492Z",
+      "verdict_comment": "а тут наоборот собака очень большая"
+    },
+    {
+      "v": 2,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-61_v2.mp4",
+      "provider": "replicate",
+      "request_id": "nc368qbcq1rmy0d2ehmbjka578",
+      "cost": 1.512,
+      "sha256": "f8a9df77e19e5d8d23ded228d634e8088b5a9d7080c2ca47e62b5326c050570a",
+      "drift": "",
+      "verdict": "годен",
+      "defects": [],
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-14T16:47:37.721Z",
+      "verdict_comment": "",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "note": "generated 2026-12-14T14:01:55.507Z; run=loops20-stage3; duration=5s; recovered after poller restart",
+      "anchor_role": "backup",
+      "anchor_note": "backup: new clip from the re-sized anchor will replace it"
+    },
+    {
+      "v": 3,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-61_3d.mp4",
+      "provider": "replicate",
+      "prediction_id": "6p9gssk09hrmr0d2eqt8b0jwnr",
+      "request_id": "6p9gssk09hrmr0d2eqt8b0jwnr",
+      "cost": 1.512,
+      "drift": "area +8.16% / -1.00% (21 samples, f0 vs every 6th; max abs 8.16%; hint +/-7%: over)",
+      "verdict": "",
+      "defects": [],
+      "note": "generated 2026-12-14T19:10:36Z; run=loops20-stage4a; first=last=out/loops-20/anchors3d/MK-S-61_anchor.png; same prompt as accepted v2; Replicate primary; fallback did not fire; no verdict yet",
+      "anchor_file": "out/loops-20/anchors3d/MK-S-61_anchor.png",
+      "anchor_role": "3d",
+      "replaces_backup": "MK-S-61_v2",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      }
+    },
+    {
+      "v": 4,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-61_v3draft.mp4",
+      "provider": "replicate",
+      "prediction_id": "hr8e7k6ga5rmy0d2f5yr9rhmem",
+      "request_id": "hr8e7k6ga5rmy0d2f5yr9rhmem",
+      "cost": 0.9,
+      "drift": "area -1.99% / +0.00% (21 samples, f0 vs every 6th; max abs 1.99%); head 1.00% max (reliable); hint ±7%: inside",
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-15T11:39:11.827Z; run=loops20-stage4d; prompt_v3_draft (stage 4c) promoted to version 4; first=last=out/loops-20/anchors3d/MK-S-61_anchor.png; Replicate primary; fallback did not fire; no verdict yet",
+      "anchor_file": "out/loops-20/anchors3d/MK-S-61_anchor.png",
+      "anchor_role": "3d",
+      "bookend": "out/loops-20/bookend4d/clips/MK-S-61_v3draft.mp4",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "build_verdict": "годен",
+      "build_verdict_reviewer": "Pavel",
+      "build_verdict_at": "2026-12-16T15:23:23.000Z",
+      "build_verdict_source": "out/exp/e4b_raw_v2/phone_check_v21b/ p4 (blind A/B phone check, pack v2.1b)",
+      "build_verdict_note": "",
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-15",
+      "verdict_source": "out/loops-20/review/verdicts.json:345; C:/MyProjects/PetAnimation-Wiki/14 Решения.md:198; confirmed by Pavel 17 Dec 2026 (Stage 6c)",
+      "verdict_comment": "confirmed by Pavel 17 Dec 2026 (Stage 6c); Stage 6b report section 3"
+    }
+  ],
+  "anchor_size_fixed": "out/loops-20/anchors3d/MK-S-61_anchor.png",
+  "anchor_size_gate": "scripts/qa/dog_size.mjs",
+  "anchor_size_reference": "out/loops-20/size_reference.json",
+  "anchor_size_sheet": "out/loops-20/anchors3_sheet.jpg",
+  "anchor_candidates": [
+    {
+      "label": "Stage 3 size-fixed",
+      "file": "out/loops-20/anchors3/MK-S-61_anchor.png"
+    }
+  ],
+  "anchor_candidates_note": "Stage 3: dog layer rescaled around the contact point to the S18 reference; outside mask = exact plate.",
+  "anchor_3d": "out/loops-20/anchors3d/MK-S-61_anchor.png",
+  "anchor_3d_approved": true,
+  "anchor_3d_note": "Pavel 2026-12-14: approved for generation.",
+  "defect_counts_3d": {
+    "blue": 0,
+    "lighter": 1237,
+    "note": "report only; anchor not changed"
+  },
+  "prompt_v3_draft": {
+    "status": "тест",
+    "date": "2026-12-15",
+    "action": "Mikki lies stretched out on his side in the sun patch on the rug, eyes half closed. He slowly lifts his head a little, blinks once and lowers it back; the tip of his tail flicks once. His body stays lying on his side in the same spot the whole time; he does not roll over, stand up or turn.",
+    "suffix_ids": [
+      "loop_floor@1"
+    ],
+    "full_prompt": "Mikki lies stretched out on his side in the sun patch on the rug, eyes half closed. He slowly lifts his head a little, blinks once and lowers it back; the tip of his tail flicks once. His body stays lying on his side in the same spot the whole time; he does not roll over, stand up or turn. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. The paws stay on the floor or rug. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+    "why": "Take 61_3d morphs at f52-66 (head flattens, blurred ghost paw) because v1-v3 described only the pose. The draft names the action beats and states that the body stays lying on its side in the same spot, with no roll over, stand up or turn. Not generated; no Seedance call.",
+    "promoted_to": "version 4 / take 4 (stage 4d)"
+  }
+}

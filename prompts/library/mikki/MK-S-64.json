@@ -1,0 +1,213 @@
+{
+  "id": "MK-S-64",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_door_lying",
+  "start": "out/loops-20/anchors3f/MK-S-64a_c1_anchor.png",
+  "end": "out/loops-20/anchors3f/MK-S-64a_c1_anchor.png",
+  "duration": 5,
+  "family": "door_lying",
+  "status": "approved_for_generation",
+  "registry": null,
+  "place": "floor",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-13",
+      "action": "Mikki lies on the floor at the door with his nose at the gap under the closed door. The door stays closed and does not move. The soft floppy ears stay long, soft and hanging.",
+      "suffix_ids": [
+        "loop_floor@1"
+      ],
+      "full_prompt": "Mikki lies on the floor at the door with his nose at the gap under the closed door. The door stays closed and does not move. The soft floppy ears stay long, soft and hanging. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. The paws stay on the floor or rug. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Loops 20 stage 1B anchor-only entry (day_door_lying); no video generated in stage 1. Tail loop_floor@1."
+    },
+    {
+      "v": 2,
+      "date": "2026-12-14",
+      "action": "Mikki lies on the floor at the door with his nose at the gap under the closed door. The door stays closed and does not move. The soft floppy ears stay long, soft and hanging.",
+      "suffix_ids": [
+        "loop_floor@1"
+      ],
+      "full_prompt": "Mikki lies on the floor at the door with his nose at the gap under the closed door. The door stays closed and does not move. The soft floppy ears stay long, soft and hanging. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. The paws stay on the floor or rug. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Stage 3: size fixed to the preset reference (S18 lying); candidate a."
+    },
+    {
+      "v": 3,
+      "date": "2026-12-14",
+      "action": "Mikki lies on the floor in front of the closed door with his head up, looking at the viewer. He slowly tilts his head a little to one side and back, his thin smooth tail sweeps once across the floor, and he blinks once. He stays lying in the same spot and does not stand up or walk. The door stays closed and the two metal bowls stay in place. The soft floppy ears stay long, soft and hanging.",
+      "suffix_ids": [
+        "loop_floor_viewer@1"
+      ],
+      "full_prompt": "Mikki lies on the floor in front of the closed door with his head up, looking at the viewer. He slowly tilts his head a little to one side and back, his thin smooth tail sweeps once across the floor, and he blinks once. He stays lying in the same spot and does not stand up or walk. The door stays closed and the two metal bowls stay in place. The soft floppy ears stay long, soft and hanging. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. The paws stay on the floor or rug. The dog keeps looking at the viewer as in the image. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "new anchors 3d c1/c3 (Pavel 14 Dec); a loop prompt must name the motion (lesson S-59)"
+    }
+  ],
+  "takes": [
+    {
+      "v": 2,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-64.mp4",
+      "provider": "replicate",
+      "request_id": "59081drkbsrmy0d2ehm9z44mgm",
+      "cost": 1.512,
+      "sha256": "e43fef6d6feae41d8629cbf22c6f227a063f07167fc09b31969ac45475809838",
+      "drift": "",
+      "verdict": "брак",
+      "defects": [],
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-14T16:48:01.515Z",
+      "verdict_comment": "огромная собака",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "note": "generated 2026-12-14T14:13:10.246Z; run=loops20-stage3; duration=5s; recovered after poller restart",
+      "anchor_role": "rejected",
+      "anchor_note": "брак: new floor-by-door candidate replaces it"
+    },
+    {
+      "v": 3,
+      "variant": "c1",
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-64_c1.mp4",
+      "provider": "replicate",
+      "prediction_id": "qm88z3s545rmy0d2f2gbf9p524",
+      "request_id": "qm88z3s545rmy0d2f2gbf9p524",
+      "cost": 0.9,
+      "prompt_version": 3,
+      "drift": "area +0.00% / -1.00% (21 samples, f0 vs every 6th; max abs 1.00%; hint +/-7%: inside); head 0.00% max (reliable); motion peak f99=4.17; start/end diff 2.26",
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-15T07:37:02Z; run=loops20-stage4b; first=last=out/loops-20/anchors3f/MK-S-64a_c1_anchor.png; prompt v3; Replicate primary; fallback did not fire; no verdict yet",
+      "anchor_file": "out/loops-20/anchors3f/MK-S-64a_c1_anchor.png",
+      "anchor_role": "3f",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "build_verdict": "годен",
+      "build_verdict_reviewer": "Pavel",
+      "build_verdict_at": "2026-12-16T15:23:23.000Z",
+      "build_verdict_source": "out/exp/e4b_raw_v2/phone_check_v21b/ p6 (blind A/B phone check, pack v2.1b)",
+      "build_verdict_note": "",
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-15",
+      "verdict_source": "out/loops-20/review/verdicts.json:325; C:/MyProjects/PetAnimation-Wiki/14 Решения.md:187; C:/MyProjects/PetAnimation-Wiki/14 Решения.md:190; confirmed by Pavel 17 Dec 2026 (Stage 6c)",
+      "verdict_comment": "confirmed by Pavel 17 Dec 2026 (Stage 6c); Stage 6b report section 3"
+    },
+    {
+      "v": 4,
+      "variant": "c3",
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-64_c3.mp4",
+      "provider": "replicate",
+      "prediction_id": "0qbv2ehgddrmy0d2f2hbk9mr4g",
+      "request_id": "0qbv2ehgddrmy0d2f2hbk9mr4g",
+      "cost": 0.9,
+      "prompt_version": 3,
+      "drift": "area +2.01% / -3.96% (21 samples, f0 vs every 6th; max abs 3.96%; hint +/-7%: inside); head 0.00% max (reliable); motion peak f100=5.39; start/end diff 2.21",
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-15T07:40:45Z; run=loops20-stage4b; first=last=out/loops-20/anchors3e/MK-S-64a_c3_anchor.png; prompt v3; Replicate primary; fallback did not fire; no verdict yet",
+      "anchor_file": "out/loops-20/anchors3e/MK-S-64a_c3_anchor.png",
+      "anchor_role": "3e",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-15",
+      "verdict_source": "out/loops-20/review/verdicts.json:335; C:/MyProjects/PetAnimation-Wiki/14 Решения.md:187; C:/MyProjects/PetAnimation-Wiki/14 Решения.md:190; confirmed by Pavel 17 Dec 2026 (Stage 6c)",
+      "verdict_comment": "confirmed by Pavel 17 Dec 2026 (Stage 6c); Stage 6b report section 3"
+    }
+  ],
+  "anchor_candidates": [
+    {
+      "label": "S-64 a",
+      "file": "out/loops-20/anchors2_work/day_door_lying_v2_anchor.png"
+    },
+    {
+      "label": "S-64 b",
+      "file": "out/loops-20/anchors2_work/day_door_lying_v13_anchor.png"
+    },
+    {
+      "label": "Stage 3 size-fixed",
+      "file": "out/loops-20/anchors3/MK-S-64a_anchor.png"
+    },
+    {
+      "label": "3d c1",
+      "file": "out/loops-20/anchors3d/MK-S-64a_c1_anchor.png"
+    },
+    {
+      "label": "3d c2",
+      "file": "out/loops-20/anchors3d/MK-S-64a_c2_anchor.png"
+    },
+    {
+      "label": "3d c3",
+      "file": "out/loops-20/anchors3d/MK-S-64a_c3_anchor.png"
+    },
+    {
+      "label": "3d c4",
+      "file": "out/loops-20/anchors3d/MK-S-64a_c4_anchor.png"
+    }
+  ],
+  "anchor_sheet": "out/loops-20/anchors2_sheet.jpg",
+  "anchor_candidates_note": "Stage 3: dog layer rescaled around the contact point to the S18 reference; outside mask = exact plate.",
+  "anchor_size_fixed": "out/loops-20/anchors3/MK-S-64a_anchor.png",
+  "anchor_size_gate": "scripts/qa/dog_size.mjs",
+  "anchor_size_reference": "out/loops-20/size_reference.json",
+  "anchor_size_sheet": "out/loops-20/anchors3_sheet.jpg",
+  "status_note": "Pavel 2026-12-14: old take v2 is rejected; the 3d candidates c1 and c3 become the two pack variants, c2 and c4 are rejected. No clip generated yet.",
+  "stage4a": {
+    "date": "2026-12-14",
+    "decision": "MK-S-64a c1 and c3 become clips (two pack variants); c2 and c4 rejected.",
+    "pack_variants": [
+      {
+        "candidate": "c1",
+        "anchor_3d": "out/loops-20/anchors3d/MK-S-64a_c1_anchor.png",
+        "anchor_3e": "out/loops-20/anchors3e/MK-S-64a_c1_anchor.png",
+        "file": "out/loops-20/raw/MK-S-64_c1.mp4",
+        "status": "approved_for_generation",
+        "generated": false,
+        "cleanup": {
+          "count_before": 1736,
+          "count_after": 1601,
+          "dog_delta_pct": -1.2
+        }
+      },
+      {
+        "candidate": "c3",
+        "anchor_3d": "out/loops-20/anchors3d/MK-S-64a_c3_anchor.png",
+        "anchor_3e": "out/loops-20/anchors3e/MK-S-64a_c3_anchor.png",
+        "file": "out/loops-20/raw/MK-S-64_c3.mp4",
+        "status": "approved_for_generation",
+        "generated": false,
+        "cleanup": {
+          "count_before": 1173,
+          "count_after": 1173,
+          "dog_delta_pct": -0.08
+        }
+      }
+    ],
+    "rejected_candidates": [
+      "c2",
+      "c4"
+    ]
+  },
+  "anchor_3f_c1": {
+    "file": "out/loops-20/anchors3f/MK-S-64a_c1_anchor.png",
+    "status": "cleaned anchor, first=last",
+    "note": "Pavel 14 Dec; not modified"
+  },
+  "anchor_3e_c3": {
+    "file": "out/loops-20/anchors3e/MK-S-64a_c3_anchor.png",
+    "status": "cleaned anchor, first=last",
+    "note": "Pavel 14 Dec; not modified"
+  }
+}

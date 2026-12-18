@@ -64,6 +64,18 @@
         "cushion": null,
         "return_to_anchor": null
       }
+    },
+    {
+      "v": 2,
+      "run": "out/base-pack/b3-fix/h09",
+      "file": "out/base-pack/b3-fix/h09/MK-H-09-2x-all.mp4",
+      "note": "explicit 2x retime of the b3 MK-H-09 raw (b3-fix, 30 Nov): MK-H-09__2x-all годен (action, 6.2 s)",
+      "verdict": "годен",
+      "defects": [],
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-11-30",
+      "verdict_source": "out/base-pack/b3-fix/review/verdicts.json:25; confirmed by Pavel 17 Dec 2026 (Stage 6c)",
+      "verdict_comment": "confirmed by Pavel 17 Dec 2026 (Stage 6c); Stage 6b report section 3"
     }
   ]
 }

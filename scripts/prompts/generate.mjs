@@ -125,14 +125,28 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function createPrediction(input) {
   for (let waits = 0; ; ) {
-    const res = await fetch(`${REP_API}/models/${SEEDANCE_MODEL}/predictions`, {
-      method: "POST",
-      headers: headers(),
-      body: JSON.stringify({ input }),
-    });
+    let res;
+    try {
+      res = await fetch(`${REP_API}/models/${SEEDANCE_MODEL}/predictions`, {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify({ input }),
+      });
+    } catch (error) {
+      waits += 1;
+      if (waits > 6) throw error;
+      console.warn(`[create] transient network error (${error.message}); retry ${waits}/6`);
+      await sleep(5000 * waits);
+      continue;
+    }
     if (res.status === 429 && waits < 12) {
       waits += 1;
       await sleep(25000 * waits);
+      continue;
+    }
+    if (res.status >= 500 && waits < 6) {
+      waits += 1;
+      await sleep(5000 * waits);
       continue;
     }
     const text = await res.text();
@@ -145,10 +159,27 @@ async function createPrediction(input) {
 
 async function waitPrediction(id) {
   const deadline = Date.now() + 30 * 60 * 1000;
+  let transient = 0;
   while (Date.now() < deadline) {
     await sleep(4000);
-    const res = await fetch(`${REP_API}/predictions/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${REP_TOKEN}` } });
-    if (!res.ok) throw new Error(`replicate poll ${res.status}`);
+    let res;
+    try {
+      res = await fetch(`${REP_API}/predictions/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${REP_TOKEN}` } });
+    } catch (error) {
+      transient += 1;
+      console.warn(`[poll] transient network error (${error.message}); keeping prediction ${id}; retry ${transient}`);
+      await sleep(Math.min(20000, 2000 * transient));
+      continue;
+    }
+    if (!res.ok) {
+      if (res.status === 429 || res.status >= 500) {
+        transient += 1;
+        console.warn(`[poll] HTTP ${res.status}; keeping prediction ${id}; retry ${transient}`);
+        await sleep(Math.min(20000, 2000 * transient));
+        continue;
+      }
+      throw new Error(`replicate poll ${res.status}`);
+    }
     const data = await res.json();
     const status = String(data.status || "").toLowerCase();
     if (status === "succeeded") return data;

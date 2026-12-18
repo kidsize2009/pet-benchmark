@@ -1,0 +1,50 @@
+{
+  "id": "MK-S-53__night",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "night_sleeping",
+  "start": "out/room-v2/bases/base_night_sleeping_S18_c3.png",
+  "end": "out/room-v2/bases/base_night_sleeping_S18_c3.png",
+  "duration": 5,
+  "family": "snore",
+  "status": "годен",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-13",
+      "action": "The dog sleeps on the cushion with eyes closed and snores softly: its side rises and falls in a slow deep rhythm, the loose lip puffs out with each breath, one ear twitches once. The eyes stay closed the whole time. The soft floppy ears stay long, soft and hanging.",
+      "suffix_ids": [
+        "loop_night@1"
+      ],
+      "full_prompt": "The dog sleeps on the cushion with eyes closed and snores softly: its side rises and falls in a slow deep rhythm, the loose lip puffs out with each breath, one ear twitches once. The eyes stay closed the whole time. The soft floppy ears stay long, soft and hanging. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. The room stays dark with the same night lighting; nothing gets brighter. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Loops 20 stage 1A clip on the existing night_sleeping canon. Tail loop_night@1."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-53__night.mp4",
+      "prediction_id": "vc2j4n00k9rmy0d2e42scxnzpr",
+      "cost": 1.512,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-13T20:10:27.067Z; run=loops20-stage1a-b; attempt=1; provider did not report cost; estimate used",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_at": "2026-12-14T07:32:35.785Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-14T07:32:35.785Z",
+      "verdict_comment": ""
+    }
+  ]
+}

@@ -483,6 +483,26 @@ function renderCenter(clip) {
     </div>
   `;
 
+  const stage4bBlock = (clip.motionCurveFile || clip.startEnd2xFile || clip.dogStrip7File) ? `
+    <div class="block">
+      <h3>Stage 4b: motion, start/end, dog strip</h3>
+      <div class="images">
+        ${clip.motionCurveFile ? `<figure>
+          <a href="${media(clip.motionCurveFile)}" target="_blank" rel="noopener"><img src="${media(clip.motionCurveFile)}" alt="motion curve"></a>
+          <figcaption>РєСЂРёРІР°СЏ РґРІРёР¶РµРЅРёСЏ: СЃСЂРµРґРЅРёР№ |RGB diff| РїРѕ СЂР°РјРєРµ РІ Р±РѕРєСЃРµ СЃРѕР±Р°РєРё РЅР° РєР°РґСЂРµ 0; РїРёРє f${clip.motion?.peak_frame ?? "?"} = ${fmtNum(clip.motion?.peak_value)}${clip.drift ? `; drift ${esc(clip.drift.gate_7pct)} (${fmtNum(clip.drift.area_max_abs_pct)}%)` : ""}</figcaption>
+        </figure>` : ""}
+        ${clip.startEnd2xFile ? `<figure>
+          <a href="${media(clip.startEnd2xFile)}" target="_blank" rel="noopener"><img src="${media(clip.startEnd2xFile)}" alt="start and end 2x"></a>
+          <figcaption>РєР°РґСЂ 0 СЃР»РµРІР° / РїРѕСЃР»РµРґРЅРёР№ РєР°РґСЂ СЃРїСЂР°РІР°; 2Г— РІРѕРєСЂСѓРі СЃРѕР±Р°РєРё</figcaption>
+        </figure>` : ""}
+        ${clip.dogStrip7File ? `<figure>
+          <a href="${media(clip.dogStrip7File)}" target="_blank" rel="noopener"><img src="${media(clip.dogStrip7File)}" alt="7-frame dog strip"></a>
+          <figcaption>7 РєР°РґСЂРѕРІ СЃРѕР±Р°РєРё С‡РµСЂРµР· РІРµСЃСЊ РєР»РёРї</figcaption>
+        </figure>` : ""}
+      </div>
+    </div>
+  ` : "";
+
   const jerkFigures = (clip.jerks || [])
     .filter((jerk) => jerk.image)
     .map((jerk) => `
@@ -512,6 +532,7 @@ function renderCenter(clip) {
     ${compareBlock}
     ${mainBlock}
     ${seamBlock}
+    ${stage4bBlock}
     ${jerkBlock}
 
     <div class="block">

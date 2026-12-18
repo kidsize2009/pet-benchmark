@@ -1,0 +1,127 @@
+{
+  "id": "MK-S-63",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_chew_toy",
+  "start": "out/loops-20/anchors3f/MK-S-63b_anchor.png",
+  "end": "out/loops-20/anchors3f/MK-S-63b_anchor.png",
+  "duration": 5,
+  "family": "toy_chew",
+  "status": "якорь",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-13",
+      "action": "Mikki lies on the cushion holding the red toy between his front paws. The red toy is the same small red rubber toy from the pack, and it stays in place. The soft floppy ears stay long, soft and hanging.",
+      "suffix_ids": [
+        "loop_calm@1"
+      ],
+      "full_prompt": "Mikki lies on the cushion holding the red toy between his front paws. The red toy is the same small red rubber toy from the pack, and it stays in place. The soft floppy ears stay long, soft and hanging. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Loops 20 stage 1B anchor-only entry (day_chew_toy); no video generated in stage 1. Tail loop_calm@1."
+    },
+    {
+      "v": 2,
+      "date": "2026-12-14",
+      "action": "Mikki lies on the cushion holding the red toy between his front paws. The red toy is the same small red rubber toy from the pack, and it stays in place. The soft floppy ears stay long, soft and hanging.",
+      "suffix_ids": [
+        "loop_calm@1"
+      ],
+      "full_prompt": "Mikki lies on the cushion holding the red toy between his front paws. The red toy is the same small red rubber toy from the pack, and it stays in place. The soft floppy ears stay long, soft and hanging. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Stage 3: size fixed to the preset reference (S18 lying); candidate b."
+    }
+  ],
+  "takes": [
+    {
+      "v": 2,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-63.mp4",
+      "provider": "replicate",
+      "request_id": "cw2afc7re5rmy0d2ehkv39qgem",
+      "cost": 1.512,
+      "sha256": "b5d3ca91071faea66f13b5d3c2c391316447813b6e0496627f54880905defda2",
+      "drift": "",
+      "verdict": "годен",
+      "defects": [],
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-14T16:42:59.189Z",
+      "verdict_comment": "",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "note": "generated 2026-12-14T14:23:51.184Z; run=loops20-stage3b; duration=5s; completed after the 3b switch",
+      "anchor_role": "backup",
+      "anchor_note": "backup: new clip from the re-sized anchor will replace it"
+    },
+    {
+      "v": 3,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-63_3f.mp4",
+      "provider": "replicate",
+      "prediction_id": "fj8fwyhc41rmw0d2f2fabjzk30",
+      "request_id": "fj8fwyhc41rmw0d2f2fabjzk30",
+      "cost": 0.9,
+      "prompt_version": 2,
+      "drift": "area +34.56% / -9.75% (21 samples, f0 vs every 6th; max abs 34.56%; hint +/-7%: over; single outlier f48, neighbours -7.84%); head 0.50% max (reliable); motion peak f94=6.33; start/end diff 2.71",
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-15T07:34:48Z; run=loops20-stage4b; first=last=out/loops-20/anchors3f/MK-S-63b_anchor.png; same prompt as accepted take v2; Replicate primary; fallback did not fire; no verdict yet",
+      "anchor_file": "out/loops-20/anchors3f/MK-S-63b_anchor.png",
+      "anchor_role": "3f",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-15",
+      "verdict_source": "out/loops-20/review/verdicts.json:315; C:/MyProjects/PetAnimation-Wiki/14 Решения.md:190; confirmed by Pavel 17 Dec 2026 (Stage 6c)",
+      "verdict_comment": "confirmed by Pavel 17 Dec 2026 (Stage 6c); Stage 6b report section 3"
+    }
+  ],
+  "anchor_candidates": [
+    {
+      "label": "S-63 a",
+      "file": "out/loops-20/anchors2_work/day_chew_toy_v1_anchor.png"
+    },
+    {
+      "label": "S-63 b",
+      "file": "out/loops-20/anchors2_work/day_chew_toy_v2_anchor.png"
+    },
+    {
+      "label": "S-63 c",
+      "file": "out/loops-20/anchors2_work/day_chew_toy_v3_anchor.png"
+    },
+    {
+      "label": "Stage 3 size-fixed",
+      "file": "out/loops-20/anchors3/MK-S-63b_anchor.png"
+    }
+  ],
+  "anchor_sheet": "out/loops-20/anchors2_sheet.jpg",
+  "anchor_candidates_note": "Stage 3: dog layer rescaled around the contact point to the S18 reference; outside mask = exact plate.",
+  "anchor_size_fixed": "out/loops-20/anchors3/MK-S-63b_anchor.png",
+  "anchor_size_gate": "scripts/qa/dog_size.mjs",
+  "anchor_size_reference": "out/loops-20/size_reference.json",
+  "anchor_size_sheet": "out/loops-20/anchors3_sheet.jpg",
+  "anchor_3d": "out/loops-20/anchors3d/MK-S-63b_anchor.png",
+  "anchor_3e": {
+    "file": "out/loops-20/anchors3e/MK-S-63b_anchor.png",
+    "status": "cleaned (not a clip yet)",
+    "count_before": 184,
+    "count_after": 0,
+    "count_name": "blue px: B>R+25 & B>90 & alpha>40 & max|anchor-plate|>25",
+    "dog_area_3d": 20572,
+    "dog_area_after": 20563,
+    "dog_delta_pct": -0.04
+  },
+  "anchor_3f": {
+    "file": "out/loops-20/anchors3f/MK-S-63b_anchor.png",
+    "status": "cleaned anchor, first=last",
+    "note": "Pavel 14 Dec; not modified"
+  }
+}

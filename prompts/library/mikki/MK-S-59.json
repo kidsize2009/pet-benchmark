@@ -1,0 +1,118 @@
+{
+  "id": "MK-S-59",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "night_donut",
+  "start": "out/loops-20/anchors3/MK-S-59b_anchor.png",
+  "end": "out/loops-20/anchors3/MK-S-59b_anchor.png",
+  "duration": 5,
+  "family": "donut",
+  "status": "якорь",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-13",
+      "action": "Mikki lies asleep curled into a tight ring on the cushion, nose tucked under the tail, eyes closed. The soft floppy ears stay long, soft and hanging.",
+      "suffix_ids": [
+        "loop_night@1"
+      ],
+      "full_prompt": "Mikki lies asleep curled into a tight ring on the cushion, nose tucked under the tail, eyes closed. The soft floppy ears stay long, soft and hanging. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. The room stays dark with the same night lighting; nothing gets brighter. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Loops 20 stage 1B anchor-only entry (night_donut); no video generated in stage 1. Tail loop_night@1."
+    },
+    {
+      "v": 2,
+      "date": "2026-12-14",
+      "action": "Mikki lies asleep curled into a tight ring on the cushion, nose tucked under the tail, eyes closed. The soft floppy ears stay long, soft and hanging.",
+      "suffix_ids": [
+        "loop_night@1"
+      ],
+      "full_prompt": "Mikki lies asleep curled into a tight ring on the cushion, nose tucked under the tail, eyes closed. The soft floppy ears stay long, soft and hanging. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. The room stays dark with the same night lighting; nothing gets brighter. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Stage 3: size fixed to the preset reference (S18 sleeping); candidate b."
+    },
+    {
+      "v": 3,
+      "date": "2026-12-14",
+      "status": "не нужно",
+      "draft": true,
+      "generated": false,
+      "action": "Mikki sleeps curled in a tight ring on the cushion, nose tucked under the tail, eyes closed. Slow, deep breathing: the ribcage rises and falls; one ear twitches once; the tip of the tail flicks once. The body stays curled in the same ring the whole time and the head stays tucked; the dog does not stretch, uncurl or lift its head.",
+      "suffix_ids": [
+        "loop_night@1"
+      ],
+      "full_prompt": "Mikki sleeps curled in a tight ring on the cushion, nose tucked under the tail, eyes closed. Slow, deep breathing: the ribcage rises and falls; one ear twitches once; the tip of the tail flicks once. The body stays curled in the same ring the whole time and the head stays tucked; the dog does not stretch, uncurl or lift its head. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. The room stays dark with the same night lighting; nothing gets brighter. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "v3 draft (not generated): v1/v2 described only a pose, so Seedance invented the movement - MK-S-59_fal fully uncurls at f56-66 and curls back within ~1 s. v3 names the only allowed motion (breathing, one ear twitch, one tail-tip flick) and forbids stretching, uncurling and lifting the head. Pavel accepted the v2 takes.",
+      "status_note": "Pavel accepted the v2 takes"
+    }
+  ],
+  "takes": [
+    {
+      "v": 2,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-59_fal.mp4",
+      "provider": "fal",
+      "request_id": "01a27508-ca3d-7831-a655-043c94f70abb",
+      "cost": 1.517,
+      "sha256": "207efb2106086ff00c7206a5290ab81eb5715d211de1e4bb77f03e9f0f011160",
+      "drift": "area 0.0%..+12.36% (f48), head reliable 0%; FAIL (limit 7%) - body uncurls mid-clip",
+      "verdict": "годен",
+      "defects": [],
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-14T16:44:28.222Z",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "note": "generated 2026-12-14T14:53:09.685Z; run=loops20-stage3b; attempt=1; fal does not report a cost, estimate used",
+      "verdict_comment": "",
+      "pack_variant": true
+    },
+    {
+      "v": 1,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-59.mp4",
+      "provider": "replicate",
+      "request_id": "wdmfdjy8zsrmw0d2ehktj3bx9m",
+      "cost": 1.512,
+      "sha256": "998e0c28a2e3dc474c5a333bbeb9d9ec4fb3f7f8073d1586cdeeae4b4269ae96",
+      "drift": "",
+      "verdict": "годен",
+      "defects": [],
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-14T16:48:18.780Z",
+      "verdict_comment": "",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "note": "generated 2026-12-14T14:23:50.640Z; run=loops20-stage3b; duration=5s; completed after the 3b switch",
+      "pack_variant": true
+    }
+  ],
+  "anchor_candidates": [
+    {
+      "label": "S-59 a",
+      "file": "out/loops-20/anchors2_work/night_donut_v5_anchor.png"
+    },
+    {
+      "label": "S-59 b",
+      "file": "out/loops-20/anchors2_work/night_donut_v15_anchor.png"
+    },
+    {
+      "label": "Stage 3 size-fixed",
+      "file": "out/loops-20/anchors3/MK-S-59b_anchor.png"
+    }
+  ],
+  "anchor_sheet": "out/loops-20/anchors2_sheet.jpg",
+  "anchor_candidates_note": "Stage 3: dog layer rescaled around the contact point to the S18 reference; outside mask = exact plate.",
+  "anchor_size_fixed": "out/loops-20/anchors3/MK-S-59b_anchor.png",
+  "anchor_size_gate": "scripts/qa/dog_size.mjs",
+  "anchor_size_reference": "out/loops-20/size_reference.json",
+  "anchor_size_sheet": "out/loops-20/anchors3_sheet.jpg",
+  "pack_variant_note": "both provider takes kept as pack variants (Pavel, 14 Dec): 2 takes marked"
+}

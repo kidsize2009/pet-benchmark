@@ -71,7 +71,7 @@
       "file": "out/base-pack/b3/20261130T192128/MK-V-09.mp4",
       "prediction_id": "dqp86xx2g1rmw0d25r7vrknkm4",
       "cost": 3.6288,
-      "verdict": null,
+      "verdict": "годен",
       "defects": [],
       "note": "generated 2026-11-30T20:09:20.047Z; provider did not report cost; estimate used",
       "flags": {
@@ -79,7 +79,11 @@
         "ramp": null,
         "cushion": null,
         "return_to_anchor": null
-      }
+      },
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-11-30",
+      "verdict_source": "out/base-pack/b3/review/verdicts.json:155; C:/MyProjects/PetAnimation-Wiki/12 Пресет Mikki — клипы и эпизоды.md:129; confirmed by Pavel 17 Dec 2026 (Stage 6c)",
+      "verdict_comment": "confirmed by Pavel 17 Dec 2026 (Stage 6c); Stage 6b report section 3"
     }
   ],
   "registry_new": true

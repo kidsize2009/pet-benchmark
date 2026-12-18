@@ -1,0 +1,82 @@
+{
+  "id": "MK-S-51",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_lying",
+  "start": "out/room-v2/bases/base_day_lying_S18.png",
+  "end": "out/room-v2/bases/base_day_lying_S18.png",
+  "duration": 5,
+  "family": "big_sigh",
+  "status": "брак",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-13",
+      "action": "The dog lies on the cushion and lets out a big dramatic sigh: its chest and sides rise slowly, the cheeks puff out a little, then the body sinks back down; head and ears barely move. The soft floppy ears stay long, soft and hanging.",
+      "suffix_ids": [
+        "loop_calm@1"
+      ],
+      "full_prompt": "The dog lies on the cushion and lets out a big dramatic sigh: its chest and sides rise slowly, the cheeks puff out a little, then the body sinks back down; head and ears barely move. The soft floppy ears stay long, soft and hanging. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Loops 20 stage 1A clip on the existing day_lying canon. Tail loop_calm@1."
+    },
+    {
+      "v": 2,
+      "date": "2026-12-14",
+      "action": "The dog lies on the cushion and takes one small, quiet breath: the chest rises just a little and slowly settles back with a soft exhale. The cheeks stay relaxed and do not puff out; the body keeps its shape; head and ears barely move.",
+      "suffix_ids": [
+        "loop_calm@1"
+      ],
+      "full_prompt": "The dog lies on the cushion and takes one small, quiet breath: the chest rises just a little and slowly settles back with a soft exhale. The cheeks stay relaxed and do not puff out; the body keeps its shape; head and ears barely move. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Pavel: puffed up too much - only a small breath. Retake as v2."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-51.mp4",
+      "prediction_id": "a51sfq2sf5rmy0d2e3ztmm9rmc",
+      "cost": 1.512,
+      "verdict": "брак",
+      "defects": [],
+      "note": "слишком сильно надувается, давай переделаем  - в промпте исправим - немного набирает воздух",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_at": "2026-12-14T07:33:52.371Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "брак",
+      "raw_defects": [],
+      "raw_note": "слишком сильно надувается, давай переделаем  - в промпте исправим - немного набирает воздух",
+      "raw_verdict_at": "2026-12-14T07:33:52.371Z",
+      "verdict_comment": "слишком сильно надувается, давай переделаем  - в промпте исправим - немного набирает воздух"
+    },
+    {
+      "v": 2,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-51_v2.mp4",
+      "prediction_id": "yrdbh7fnsnrmr0d2eea8xed1wc",
+      "cost": 1.512,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-14T08:07:46.290Z; run=loops20-stage2; attempt=1; recovered from orphaned prediction after shell timeout; provider did not report cost; estimate used",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-14T10:14:08.465Z",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_verdict_at": "2026-12-14T10:16:07.492Z",
+      "verdict_comment": ""
+    }
+  ]
+}

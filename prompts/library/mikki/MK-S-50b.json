@@ -1,0 +1,86 @@
+{
+  "id": "MK-S-50b",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_chin_on_paws",
+  "start": "out/loops-20/anchors3/MK-S-50b_anchor.png",
+  "end": "out/loops-20/anchors3/MK-S-50b_anchor.png",
+  "duration": 5,
+  "family": "eyebrows",
+  "status": "якорь",
+  "registry": null,
+  "place": "cushion",
+  "anchor_size_fixed": "out/loops-20/anchors3/MK-S-50b_anchor.png",
+  "anchor_size_gate": "scripts/qa/dog_size.mjs",
+  "anchor_size_reference": "out/loops-20/size_reference.json",
+  "anchor_size_sheet": "out/loops-20/anchors3_sheet.jpg",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-14",
+      "action": "The dog lies on the cushion with its head raised and keeps its head still; only its eyes and eyebrows move: it looks up and to the side, the eyebrows rise and fall; one slow blink.",
+      "suffix_ids": [
+        "loop_calm@1"
+      ],
+      "full_prompt": "The dog lies on the cushion with its head raised and keeps its head still; only its eyes and eyebrows move: it looks up and to the side, the eyebrows rise and fall; one slow blink. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Stage 3: size fixed to the preset reference (S18 lying); not-viewer variant from anchor b."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-50b_fal.mp4",
+      "provider": "fal",
+      "request_id": "01a27505-59d1-78a0-8181-c1bf228c6d79",
+      "cost": 1.517,
+      "sha256": "3c401a1da055ddfdefe898081686c1481d3801544b4b1df903e601ed506bf8ef",
+      "drift": "area 0.0%, head 0.0% (frame 0 vs every 6th, 21 samples; limit 7%) PASS",
+      "verdict": "годен",
+      "defects": [],
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-14T16:48:07.523Z",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "note": "generated 2026-12-14T14:50:37.241Z; run=loops20-stage3b; attempt=1; fal does not report a cost, estimate used",
+      "verdict_comment": "",
+      "pack_variant": true
+    },
+    {
+      "v": 1,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-50b.mp4",
+      "provider": "replicate",
+      "request_id": "g3z1zkn8d1rmr0d2ehht5g28a4",
+      "cost": 1.512,
+      "sha256": "7e7bed0f3e4033b9f12abb4f4e39b572c1018981a6b98f8333a8bf9eed3b0235",
+      "drift": "",
+      "verdict": "годен",
+      "defects": [],
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-14T16:46:40.143Z",
+      "verdict_comment": "",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "note": "generated 2026-12-14T14:09:08.709Z; run=loops20-stage3; duration=5s; recovered after poller restart",
+      "pack_variant": true
+    }
+  ],
+  "anchor_candidates": [
+    {
+      "label": "Stage 3 size-fixed b",
+      "file": "out/loops-20/anchors3/MK-S-50b_anchor.png"
+    }
+  ],
+  "anchor_sheet": "out/loops-20/anchors3_sheet.jpg",
+  "anchor_candidates_note": "Stage 3: dog layer rescaled around the contact point to the S18 reference; outside mask = exact plate.",
+  "pack_variant_note": "both provider takes kept as pack variants (Pavel, 14 Dec): 2 takes marked"
+}

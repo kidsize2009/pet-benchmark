@@ -29,7 +29,7 @@
       "file": "out/base-pack/b7/seedance/20261206T180005/MK-R-02.mp4",
       "prediction_id": "ag2mw7xwdxrmw0d29j1t7agncr",
       "cost": 2.4192,
-      "verdict": null,
+      "verdict": "годен",
       "defects": [],
       "note": "generated 2026-12-06T18:03:20.551Z; run=b7; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain+ramp; motion1s 3.1145; jerk 4.1937 (0 spikes); zoom 1.020992; room 2.444/141.3333",
       "flags": {
@@ -103,7 +103,11 @@
         "first_and_last_pose_match": false,
         "action_visible": true,
         "notes": "The dog and prop are present in all frames. The room is empty at the start. The dog does not leave the frame."
-      }
+      },
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-06",
+      "verdict_source": "C:/MyProjects/PetAnimation-Wiki/12 Пресет Mikki — клипы и эпизоды.md:314; out/base-pack/b7/review/verdicts.json:165; confirmed by Pavel 17 Dec 2026 (Stage 6c)",
+      "verdict_comment": "confirmed by Pavel 17 Dec 2026 (Stage 6c); Stage 6b report section 3"
     }
   ]
 }

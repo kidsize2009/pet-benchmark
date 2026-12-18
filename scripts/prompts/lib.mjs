@@ -8,7 +8,8 @@ export const LIBRARY_DIR = path.join(PROMPTS_DIR, "library", "mikki");
 export const SUFFIXES_FILE = path.join(PROMPTS_DIR, "suffixes.json");
 export const STATS_FILE = path.join(PROMPTS_DIR, "STATS.md");
 export const SEEDANCE_MODEL = "bytedance/seedance-2.0";
-export const SEEDANCE_RATE_USD_S = 0.3024;
+// Replicate Seedance 2.0 720p: .90 per 5 s clip (0.18/s) from 2026-12-14.
+export const SEEDANCE_RATE_USD_S = 0.18;
 export const DEFAULT_SUFFIX = "shared@3";
 export const ACCEPTED_VERDICTS = new Set(["годен", "с оговоркой", "accepted", "accepted with caveat"]);
 

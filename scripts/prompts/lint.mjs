@@ -100,8 +100,11 @@ for (const file of files) {
   const place = String(entry.place || "cushion");
   const isPavel = entry.source === "pavel";
 
+  const loopTails = new Set(["loop_viewer@1", "loop_calm@1", "loop_floor@1", "loop_floor_viewer@1", "loop_night@1", "loop_window@1"]);
+  const hasLoopTail = suffixIds.some((id) => loopTails.has(id));
   if (!isPavel) {
-    const tailIds = ["shared@3", "paws_free@1", "place@1", "exit@1", "enter@1", "empty@1", "fast@1", "transition_noend@1", "roundtrip@1"];
+    const tailIds = ["shared@3", "paws_free@1", "place@1", "exit@1", "enter@1", "empty@1", "fast@1", "transition_noend@1", "roundtrip@1",
+      "loop_viewer@1", "loop_calm@1", "loop_floor@1", "loop_floor_viewer@1", "loop_night@1", "loop_window@1"];
     const tails = suffixIds.filter((id) => tailIds.includes(id));
     if (tails.length !== 1) {
       err(entry, `latest version v${latest.v} must use exactly one tail (${tailIds.join(", ")}); found ${tails.length}`);
@@ -113,10 +116,10 @@ for (const file of files) {
         err(entry, `enter entry must use enter@1, not ${tail}`);
       } else if (tail === "transition_noend@1" && (type !== "transition" || !entry.no_last_frame)) {
         err(entry, `transition_noend@1 is only for a transition with no_last_frame: true, not ${type}`);
-      } else if (type !== "exit" && type !== "enter" && place !== "cushion" && tail !== "place@1" && tail !== "empty@1" && tail !== "roundtrip@1") {
-        err(entry, `place "${place}" must use place@1, empty@1, or roundtrip@1, not ${tail}`);
-      } else if (type !== "exit" && type !== "enter" && place === "cushion" && tail !== "shared@3" && tail !== "paws_free@1" && tail !== "fast@1" && tail !== "transition_noend@1" && tail !== "roundtrip@1") {
-        err(entry, `cushion entry must use shared@3, paws_free@1, transition_noend@1, or roundtrip@1, not ${tail}`);
+      } else if (type !== "exit" && type !== "enter" && place !== "cushion" && !hasLoopTail && tail !== "place@1" && tail !== "empty@1" && tail !== "roundtrip@1") {
+        err(entry, `place "${place}" must use place@1, empty@1, roundtrip@1, or a loop tail, not ${tail}`);
+      } else if (type !== "exit" && type !== "enter" && place === "cushion" && !hasLoopTail && tail !== "shared@3" && tail !== "paws_free@1" && tail !== "fast@1" && tail !== "transition_noend@1" && tail !== "roundtrip@1") {
+        err(entry, `cushion entry must use shared@3, paws_free@1, transition_noend@1, roundtrip@1, or a loop tail, not ${tail}`);
       }
       if (tail === "roundtrip@1" && !entry.round_trip_cut) {
         err(entry, "roundtrip@1 is only for a cut entry with round_trip_cut: true");
@@ -147,14 +150,14 @@ for (const file of files) {
   if (idleVariants > 0 && type !== "idle") {
     err(entry, "idle@1, idle_noviewer@1, idle_noviewer@2 and sleep@1 are only allowed on idle");
   }
-  if (type === "idle" && idleVariants === 0) {
-    err(entry, "idle entry must use idle@1, idle_noviewer@1, idle_noviewer@2 or sleep@1");
+  if (type === "idle" && idleVariants === 0 && !hasLoopTail) {
+    err(entry, "idle entry must use idle@1, idle_noviewer@1, idle_noviewer@2, sleep@1, or a loop tail");
   }
   if (idleVariants > 1) {
     err(entry, "idle prompt cannot use more than one idle/sleep tail");
   }
   if (type === "idle") {
-    if (!/subtle, natural motion:/i.test(prompt)) err(entry, "idle prompt is missing the idle motion text");
+    if (!hasLoopTail && !/subtle, natural motion:/i.test(prompt)) err(entry, "idle prompt is missing the idle motion text");
     if (hasIdle && !/keeps looking at the viewer/i.test(prompt)) err(entry, "idle prompt is missing the idle@1 viewer text");
     if ((hasIdleNoViewer || hasIdleNoViewer2) && /keeps looking at the viewer/i.test(prompt)) err(entry, "no-viewer idle prompt must not say the dog keeps looking at the viewer");
     const sleepingCanon = [entry.start, entry.end].some((value) => /sleep/i.test(path.basename(String(value || ""), path.extname(String(value || "")))));

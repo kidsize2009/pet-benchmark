@@ -41,8 +41,8 @@
   },
   "transition_noend@1": {
     "date": "2026-12-04",
-    "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose. Static camera. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. Movements are slow and smooth, no sudden snaps.",
-    "reason": "Deliberate no-last-frame transition for a clip that creates a new pose canon. The shared@3 end-pose clause is removed because there is no target last frame; the generated last frame becomes the candidate canon. Same stillness lock, with the camera and room named twice as requested."
+    "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose. Static camera. The room and the furniture stay fixed and unchanged.",
+    "reason": "Deliberate no-last-frame transition for a clip that creates a new pose canon. The shared@3 end-pose clause is removed because there is no target last frame; the generated last frame becomes the candidate canon. Same stillness lock, with the camera and room named twice as requested. Stage 4d: the second stillness sentence was rephrased because the old duplicate failed lint's repeated-sentence check."
   },
   "night@1": {
     "date": "2026-11-29",
@@ -83,5 +83,40 @@
     "date": "2026-12-06",
     "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. The dog stays on the cushion the whole time. The action is quick and lively at a natural real-time pace, not slow motion, with no teleporting and no sudden snaps. The dog starts in exactly the first image pose and ends in exactly the last image pose.",
     "reason": "Fast viewer reactions need an immediate, lively beat; the shared@3 and paws_free@1 slow-motion clause would damp it. The cushion and room locks stay identical."
+  },
+  "loop_viewer@1": {
+    "date": "2026-12-13",
+    "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. The dog keeps looking at the viewer as in the image. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+    "reason": "Loop tail for active viewer-facing cushion loops: keeps the dog looking at the viewer without the idle-only breathing/blink list that fights a real action."
+  },
+  "loop_calm@1": {
+    "date": "2026-12-13",
+    "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+    "reason": "Loop tail for active cushion loops where the anchor does not look at the viewer; no idle-only motion list."
+  },
+  "loop_floor@1": {
+    "date": "2026-12-13",
+    "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. The paws stay on the floor or rug. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+    "reason": "Loop tail for floor/rug loops: the cushion-paw clause would be wrong."
+  },
+  "loop_floor_viewer@1": {
+    "date": "2026-12-13",
+    "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. The paws stay on the floor or rug. The dog keeps looking at the viewer as in the image. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+    "reason": "Loop tail for viewer-facing floor/rug loops."
+  },
+  "loop_night@1": {
+    "date": "2026-12-13",
+    "text": "The room stays dark with the same night lighting; nothing gets brighter. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+    "reason": "Night loop tail: the night-lock sentence plus the loop room lock, without the viewer sentence."
+  },
+  "loop_window@1": {
+    "date": "2026-12-13",
+    "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. The dog stays at the window with its front paws on the windowsill the whole time and does not walk anywhere. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+    "reason": "Loop tail for the window-sill canon; the cushion-paw clause would be wrong."
+  },
+  "run@1": {
+    "date": "2026-12-16",
+    "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door, bowls and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. The dog stays inside the frame the whole time. Nothing new appears in the room. No teleporting, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+    "reason": "first off-cushion fast-locomotion test, 16 Dec; shared@3 forbids leaving the cushion"
   }
 }

@@ -1,0 +1,70 @@
+{
+  "id": "MK-E-05",
+  "animal": "mikki",
+  "type": "episode",
+  "anchor": "day_sitting",
+  "start": "out/room-v2/bases/base_day_sitting_S18_c2.png",
+  "end": "out/room-v2/bases/base_day_sitting_S18_c2.png",
+  "duration": 10,
+  "family": "rug_sniff",
+  "status": "годен",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-16",
+      "action": "The dog steps off the cushion onto the rug right in front of it and chases his own tail, spinning quickly in two tight circles, then stops, gives a happy shake of the head, walks back onto the cushion and sits down facing the viewer in exactly the starting pose. Quick and lively at a natural real-time pace, not slow motion. He always has exactly four legs and one tail. The collar tag stays plain and blank.",
+      "suffix_ids": [
+        "run@1"
+      ],
+      "full_prompt": "The dog steps off the cushion onto the rug right in front of it and chases his own tail, spinning quickly in two tight circles, then stops, gives a happy shake of the head, walks back onto the cushion and sits down facing the viewer in exactly the starting pose. Quick and lively at a natural real-time pace, not slow motion. He always has exactly four legs and one tail. The collar tag stays plain and blank. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door, bowls and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. The dog stays inside the frame the whole time. Nothing new appears in the room. No teleporting, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Stage A1 capability test: off-cushion tail chase on the rug; checks the fast spin, four legs and one tail, and the return to the anchor. Production note: Seedance did not make a tail chase; the dog steps off the cushion, wanders around the rug sniffing the floor and comes back. Family renamed tail_chase -> rug_sniff; the original prompt is kept unchanged."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/locomotion-a1",
+      "file": "out/locomotion-a1/MK-E-05_t1.mp4",
+      "prediction_id": "0e6an933mdrmw0d2fz7vebaxgc",
+      "provider": "replicate",
+      "cost": 1.8,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-16T17:06:52.628Z; run=locomotion-a1; take=1; provider=replicate; duration=10s; 720p; 9:16; no audio; first+last frame; estimate used",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_at": "2026-12-16T20:12:00.000Z",
+      "verdict_reviewer": "Pavel",
+      "verdict_comment": "",
+      "verdict_source": "Pavel, locomotion A1 review, 16 Dec 2026"
+    },
+    {
+      "v": 1,
+      "run": "out/locomotion-a1",
+      "file": "out/locomotion-a1/MK-E-05_t2.mp4",
+      "prediction_id": "c5773y1r8xrmw0d2fz9b3g1pe4",
+      "provider": "replicate",
+      "cost": 1.8,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-16T17:10:02.933Z; run=locomotion-a1; take=2; provider=replicate; duration=10s; 720p; 9:16; no audio; first+last frame; estimate used",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_at": "2026-12-16T20:12:00.000Z",
+      "verdict_reviewer": "Pavel",
+      "verdict_comment": "",
+      "verdict_source": "Pavel, locomotion A1 review, 16 Dec 2026"
+    }
+  ],
+  "description": "wanders on the rug and sniffs"
+}

@@ -7,7 +7,7 @@
   "end": "out/base-pack/b7/bookend/canon/day_empty.png",
   "duration": 6,
   "family": "empty_ball",
-  "status": "С‚РµСЃС‚",
+  "status": "не берём",
   "registry": null,
   "place": "room",
   "versions": [
@@ -29,8 +29,10 @@
       "file": "out/base-pack/b7/seedance/20261206T174706/MK-R-05.mp4",
       "prediction_id": "qr1sxqm1e9rmw0d29hvvw2gfmg",
       "cost": 1.8144,
-      "verdict": null,
-      "defects": [],
+      "verdict": "брак",
+      "defects": [
+        "настоящая такса, не Mikki (реалистичная собака вместо мультяшного Mikki)"
+      ],
       "note": "generated 2026-12-06T17:51:17.295Z; run=b7; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain+ramp; motion1s 3.3527; jerk 5.5584 (0 spikes); zoom 1.020987; room 2.9501/193",
       "flags": {
         "jerks": 5.5584,
@@ -103,7 +105,11 @@
         "first_and_last_pose_match": true,
         "action_visible": true,
         "notes": ""
-      }
+      },
+      "verdict_at": "2026-12-13T20:42:26.000Z",
+      "verdict_reviewer": "Pavel",
+      "verdict_comment": "настоящая такса, не Mikki (реалистичная собака вместо мультяшного Mikki) — брак / не берём",
+      "verdict_source": "Pavel, blind phone check 13 Dec 2026; PetAnimation-Wiki/12 Пресет Mikki — клипы и эпизоды.md:321; PetAnimation-Wiki/14 Решения.md:175,205"
     }
   ]
 }

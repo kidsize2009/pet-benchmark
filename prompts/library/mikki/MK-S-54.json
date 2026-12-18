@@ -1,0 +1,55 @@
+{
+  "id": "MK-S-54",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_window_sill",
+  "start": "out/base-pack/b6/bookend/canon/day_window_sill.png",
+  "end": "out/base-pack/b6/bookend/canon/day_window_sill.png",
+  "duration": 5,
+  "family": "watch_bird",
+  "status": "годен",
+  "registry": null,
+  "place": "window",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-13",
+      "action": "The dog at the window watches something outside: its head slowly follows a movement from left to right and back, the tail is held still and tense, the soft floppy ears lift slightly at the base and fall back. Nothing appears in the window. The ears stay long, soft and hanging.",
+      "suffix_ids": [
+        "loop_window@1"
+      ],
+      "full_prompt": "The dog at the window watches something outside: its head slowly follows a movement from left to right and back, the tail is held still and tense, the soft floppy ears lift slightly at the base and fall back. Nothing appears in the window. The ears stay long, soft and hanging. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. The dog stays at the window with its front paws on the windowsill the whole time and does not walk anywhere. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Loops 20 stage 1A clip on the existing day_window_sill canon. Tail loop_window@1."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-54.mp4",
+      "prediction_id": "ggmm5jb7nnrmt0d2e44vg0hngm",
+      "cost": 1.512,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-13T20:15:26.510Z; run=loops20-stage1a-b; attempt=1; provider did not report cost; estimate used",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_at": "2026-12-14T07:32:26.050Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-14T07:32:26.050Z",
+      "verdict_comment": "",
+      "build_verdict": "годен",
+      "build_verdict_reviewer": "Pavel",
+      "build_verdict_at": "2026-12-16T15:23:23.000Z",
+      "build_verdict_source": "out/exp/e4b_raw_v2/phone_check_v21b/ p7 (blind A/B phone check, pack v2.1b)",
+      "build_verdict_note": ""
+    }
+  ]
+}

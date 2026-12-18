@@ -1,0 +1,50 @@
+{
+  "id": "MK-S-48",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_standing",
+  "start": "out/room-v2/bases/base_day_standing_S18.png",
+  "end": "out/room-v2/bases/base_day_standing_S18.png",
+  "duration": 5,
+  "family": "propeller_wag",
+  "status": "годен",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-13",
+      "action": "The dog stands facing the viewer and wags its tail quickly and widely, so its long body sways side to side behind the chest; mouth open in a happy smile; front paws stay planted; the wag slows down at the end. The tail stays thin and smooth exactly as in the image and never looks fluffy.",
+      "suffix_ids": [
+        "loop_viewer@1"
+      ],
+      "full_prompt": "The dog stands facing the viewer and wags its tail quickly and widely, so its long body sways side to side behind the chest; mouth open in a happy smile; front paws stay planted; the wag slows down at the end. The tail stays thin and smooth exactly as in the image and never looks fluffy. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. The dog keeps looking at the viewer as in the image. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Loops 20 stage 1A clip on the existing day_standing canon. Tail loop_viewer@1."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-48.mp4",
+      "prediction_id": "zr5jbq7gq9rmt0d2e3x8zzkwfw",
+      "cost": 1.512,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-13T19:59:24.384Z; run=loops20-stage1a-b; attempt=1; provider did not report cost; estimate used",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_at": "2026-12-14T07:31:14.595Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-14T07:31:14.595Z",
+      "verdict_comment": ""
+    }
+  ]
+}

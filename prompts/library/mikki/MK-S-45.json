@@ -1,0 +1,77 @@
+{
+  "id": "MK-S-45",
+  "animal": "mikki",
+  "type": "idle",
+  "anchor": "day_sitting",
+  "start": "out/room-v2/bases/base_day_sitting_S18_c2.png",
+  "end": "out/room-v2/bases/base_day_sitting_S18_c2.png",
+  "duration": 5,
+  "family": "sniff_air",
+  "status": "годен",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-13",
+      "action": "The dog sits on the cushion and sniffs the air: its nose twitches and the nostrils flare, the muzzle lifts slightly and turns a little to one side, then comes back to the viewer.",
+      "suffix_ids": [
+        "loop_viewer@1"
+      ],
+      "full_prompt": "The dog sits on the cushion and sniffs the air: its nose twitches and the nostrils flare, the muzzle lifts slightly and turns a little to one side, then comes back to the viewer. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. The dog keeps looking at the viewer as in the image. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Loops 20 stage 1A clip on the existing day_sitting canon. Tail loop_viewer@1."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-45.mp4",
+      "prediction_id": "pdvhn5348drmt0d2e3pv87dkag",
+      "cost": 1.512,
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-13T19:44:30.413Z; run=loops20-stage1a; attempt=1; provider did not report cost; estimate used",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_at": "2026-12-14T07:31:53.230Z",
+      "verdict_reviewer": "Pavel",
+      "raw_verdict": "годен",
+      "raw_defects": [],
+      "raw_note": "",
+      "raw_verdict_at": "2026-12-14T07:31:53.230Z",
+      "verdict_comment": "",
+      "build_verdict": "годен",
+      "build_verdict_reviewer": "Pavel",
+      "build_verdict_at": "2026-12-16T15:23:23.000Z",
+      "build_verdict_source": "out/exp/e4b_raw_v2/phone_check_v21b/ p3 (blind A/B phone check, pack v2.1b)",
+      "build_verdict_note": ""
+    },
+    {
+      "v": 1,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-45_fal.mp4",
+      "provider": "fal",
+      "request_id": "01a274f6-f6e4-7c91-9e91-f05f9f883506",
+      "cost": 1.517,
+      "sha256": "2a514e8fb3e9a0d5f8ab089b455debc0fecc7f2ece349f263b54526babb92f05",
+      "drift": "not measured in 3b (calibration run); dog bbox 198x232 vs 198x231 on Replicate (+0.5%), room luma -0.6%",
+      "verdict": "годен",
+      "defects": [],
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-14T16:43:37.392Z",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "note": "generated 2026-12-14T14:33:40.863Z; run=loops20-stage3b; attempt=1; fal does not report a cost, estimate used; identical full prompt and anchor as the accepted Replicate take",
+      "verdict_comment": ""
+    }
+  ]
+}

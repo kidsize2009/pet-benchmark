@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { loadEntries, writeEntryFile } from "../prompts/lib.mjs";
+import { isAccepted, loadEntries, writeEntryFile } from "../prompts/lib.mjs";
 
 const VERDICTS = ["годен", "брак", "с оговоркой"];
 const DEFECTS = [
@@ -97,18 +97,21 @@ async function applyToLibrary(records, runName) {
   let takesUpdated = 0;
   for (const { file, entry } of entries) {
     let changed = false;
+    let entryVerdict = null;
     for (const take of entry.takes || []) {
       const match = findTakeRecords(records, take);
       if (!match) continue;
       const { current, raw } = match;
+      const effective = current || raw;
       const before = JSON.stringify(take);
-      if (current) {
-        take.verdict = current.verdict;
-        take.defects = [...(current.defects || [])];
-        const keepCushion = /cushion rotated/i.test(take.note || "") && !/cushion rotated/i.test(current.comment || "");
-        take.note = `${current.comment || take.note || ""}${keepCushion ? " cushion rotated." : ""}`.trim();
-        take.verdict_at = current.timestamp || null;
-        take.verdict_reviewer = current.reviewer || null;
+      if (effective) {
+        take.verdict = effective.verdict;
+        take.defects = [...(effective.defects || [])];
+        const keepCushion = /cushion rotated/i.test(take.note || "") && !/cushion rotated/i.test(effective.comment || "");
+        take.note = `${effective.comment || take.note || ""}${keepCushion ? " cushion rotated." : ""}`.trim();
+        take.verdict_at = effective.timestamp || null;
+        take.verdict_reviewer = effective.reviewer || null;
+        if (!entryVerdict) entryVerdict = effective.verdict;
       }
       if (raw) {
         take.raw_verdict = raw.verdict;
@@ -118,6 +121,13 @@ async function applyToLibrary(records, runName) {
       }
       if (JSON.stringify(take) !== before) {
         takesUpdated += 1;
+        changed = true;
+      }
+    }
+    if (entryVerdict) {
+      const status = isAccepted(entryVerdict) ? "годен" : "брак";
+      if (entry.status !== status) {
+        entry.status = status;
         changed = true;
       }
     }

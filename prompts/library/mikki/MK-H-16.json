@@ -39,7 +39,7 @@
       "file": "out/base-pack/b3/20261130T192128/MK-H-16.mp4",
       "prediction_id": "3jwe04gt0xrmr0d25r6bv91e78",
       "cost": 3.6288,
-      "verdict": null,
+      "verdict": "брак",
       "defects": [],
       "note": "generated 2026-11-30T20:05:04.303Z; provider did not report cost; estimate used",
       "flags": {
@@ -47,7 +47,11 @@
         "ramp": null,
         "cushion": null,
         "return_to_anchor": null
-      }
+      },
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-11-30T21:34:43.898Z",
+      "verdict_source": "out/base-pack/b3-fix/review/verdicts.json:85; confirmed by Pavel 17 Dec 2026 (Stage 6c)",
+      "verdict_comment": "Pavel Stage 6c: original b3 = брак (b3-fix review 30 Nov); superseded by retake-v2"
     },
     {
       "v": 2,
@@ -55,7 +59,7 @@
       "file": "out/base-pack/b3-fix/20261130T205911/MK-H-16.mp4",
       "prediction_id": "wqbzdreegxrmw0d25s1tsm2mec",
       "cost": 3.6288,
-      "verdict": null,
+      "verdict": "годен",
       "defects": [],
       "note": "generated 2026-11-30T21:07:35.739Z; provider did not report cost; estimate used",
       "flags": {
@@ -63,7 +67,11 @@
         "ramp": null,
         "cushion": null,
         "return_to_anchor": null
-      }
+      },
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-11-30T21:34:56.245Z",
+      "verdict_source": "out/base-pack/b3-fix/review/verdicts.json:95; confirmed by Pavel 17 Dec 2026 (Stage 6c)",
+      "verdict_comment": "Pavel Stage 6c: retake-v2 (b3-fix) = годен; used in pack v2.2.2"
     }
   ]
 }

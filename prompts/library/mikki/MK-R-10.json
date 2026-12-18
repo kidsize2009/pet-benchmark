@@ -7,7 +7,7 @@
   "end": "out/base-pack/b7/bookend/canon/day_empty.png",
   "duration": 8,
   "family": "empty_slipper",
-  "status": "С‚РµСЃС‚",
+  "status": "не берём",
   "registry": null,
   "place": "room",
   "versions": [
@@ -39,8 +39,11 @@
       "file": "out/base-pack/b7/seedance/20261206T180005/MK-R-10.mp4",
       "prediction_id": "sddce22rt9rmy0d29j39f6whwm",
       "cost": 2.4192,
-      "verdict": "с оговоркой",
-      "defects": [],
+      "verdict": "брак",
+      "defects": [
+        "настоящая такса, не Mikki (реалистичная собака вместо мультяшного Mikki)",
+        "широкий кадр комнаты с потолком — комната прыгает на стыках"
+      ],
       "note": "bookend есть артефакт в raw нету",
       "flags": {
         "jerks": 3.0444,
@@ -114,12 +117,17 @@
         "action_visible": true,
         "notes": ""
       },
-      "verdict_at": "2026-12-07T07:00:10.358Z",
+      "verdict_at": "2026-12-13T20:42:26.000Z",
       "verdict_reviewer": "Pavel",
-      "raw_verdict": "с оговоркой",
-      "raw_defects": [],
+      "raw_verdict": "брак",
+      "raw_defects": [
+        "настоящая такса, не Mikki (реалистичная собака вместо мультяшного Mikki)",
+        "широкий кадр комнаты с потолком — комната прыгает на стыках"
+      ],
       "raw_note": "в край того места куда уходит собака появляются искажения на самом кране экрана видео, возможно не будет видно при обрезке экрана, потом посмотрим на тестовых телефонах  ",
-      "raw_verdict_at": "2026-12-07T10:27:16.048Z"
+      "raw_verdict_at": "2026-12-13T20:42:26.000Z",
+      "verdict_comment": "настоящая такса, не Mikki (реалистичная собака вместо мультяшного Mikki); широкий кадр комнаты с потолком — комната прыгает на стыках — брак / не берём",
+      "verdict_source": "Pavel, blind phone check 13 Dec 2026; PetAnimation-Wiki/12 Пресет Mikki — клипы и эпизоды.md:321; PetAnimation-Wiki/14 Решения.md:175,205"
     },
     {
       "v": 2,
@@ -127,8 +135,11 @@
       "file": "out/base-pack/b7/retakes/raw/MK-R-10.mp4",
       "prediction_id": "6dfxmrkss1rmw0d29kts3jq7m8",
       "cost": 4.536,
-      "verdict": "с оговоркой",
-      "defects": [],
+      "verdict": "брак",
+      "defects": [
+        "настоящая такса, не Mikki (реалистичная собака вместо мультяшного Mikki)",
+        "широкий кадр комнаты с потолком — комната прыгает на стыках"
+      ],
       "note": "bookend есть артефакт в raw нету",
       "prompt": "The action starts immediately, in the first second. Mikki hops off the cushion and runs out past the right edge. The room stays empty for about two seconds. Then he trots in with a soft beige house slipper clearly held in his mouth, drops it on the blue-and-white striped rug, sniffs it, picks it up again and trots out past the right edge with it. The slipper enters visibly with him in his mouth and leaves with him; it never appears from nowhere. The room stays empty for about one second. Then he trots back in without the slipper and stands on the cushion as in the first image. Keep the dog exactly the same dog as in the first image: a small long-bodied black-and-tan dachshund with a black spiked collar and a plain blank round silver tag. The tag stays completely blank, with no text, letters, numbers or logo. His long floppy ears stay soft and hang down, and his ears never stand upright. His tail stays thin and smooth and never looks fluffy. He wears no clothing, harness or other accessory. The floor, rug, armchair, plaid blanket, wooden door, hanging leash, two bowls and blue-and-white striped cushion stay completely still and locked in place. Nothing new appears in the room: no people, no hands, no extra objects, and no changes to the furniture, door, leash, bowls or cushion. Only the dog moves. He leaves the room only past the right edge of the frame and comes back in only past the right edge. While he is outside the frame the room is completely empty with no dog and no other animal. He starts from the exact pose of the first image, standing on the blue-and-white striped cushion, and ends in exactly the same pose on the cushion.",
       "processed": "out/base-pack/b7/retakes/bookend/clips/MK-R-10.mp4",
@@ -240,12 +251,17 @@
           }
         ]
       },
-      "verdict_at": "2026-12-07T07:00:10.358Z",
+      "verdict_at": "2026-12-13T20:42:26.000Z",
       "verdict_reviewer": "Pavel",
-      "raw_verdict": "с оговоркой",
-      "raw_defects": [],
+      "raw_verdict": "брак",
+      "raw_defects": [
+        "настоящая такса, не Mikki (реалистичная собака вместо мультяшного Mikki)",
+        "широкий кадр комнаты с потолком — комната прыгает на стыках"
+      ],
       "raw_note": "в край того места куда уходит собака появляются искажения на самом кране экрана видео, возможно не будет видно при обрезке экрана, потом посмотрим на тестовых телефонах  ",
-      "raw_verdict_at": "2026-12-07T10:27:16.048Z"
+      "raw_verdict_at": "2026-12-13T20:42:26.000Z",
+      "verdict_comment": "настоящая такса, не Mikki (реалистичная собака вместо мультяшного Mikki); широкий кадр комнаты с потолком — комната прыгает на стыках — брак / не берём",
+      "verdict_source": "Pavel, blind phone check 13 Dec 2026; PetAnimation-Wiki/12 Пресет Mikki — клипы и эпизоды.md:321; PetAnimation-Wiki/14 Решения.md:175,205"
     }
   ],
   "round_trip_cut": true,

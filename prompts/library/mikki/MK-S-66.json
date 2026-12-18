@@ -1,0 +1,83 @@
+{
+  "id": "MK-S-66",
+  "animal": "mikki",
+  "type": "transition",
+  "anchor": "night_belly_up",
+  "start": "out/room-v2/bases/base_night_lying_S18.png",
+  "end": null,
+  "duration": 5,
+  "family": "roll_belly_up",
+  "status": "тест",
+  "registry": null,
+  "place": "cushion",
+  "no_last_frame": true,
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-15",
+      "action": "Mikki slowly rolls from lying on his belly onto his back on the cushion: belly up, front paws folded on his chest, hind legs relaxed, head resting back on the cushion, ears flopped to the sides. He ends lying still on his back.",
+      "suffix_ids": [
+        "night@1",
+        "transition_noend@1"
+      ],
+      "full_prompt": "Mikki slowly rolls from lying on his belly onto his back on the cushion: belly up, front paws folded on his chest, hind legs relaxed, head resting back on the cushion, ears flopped to the sides. He ends lying still on his back. The room stays dark with the same night lighting; nothing gets brighter. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, and room remain completely frozen, rigid, and locked in position. All four paws stay on the cushion. Movements are slow and smooth, no sudden snaps. The dog starts in exactly the first image pose. Static camera. The room and the furniture stay fixed and unchanged.",
+      "why": "Stage 4d: belly-up anchors through a Seedance transition from the accepted night lying preset (size rule p.3), not image compositing. Start out/room-v2/bases/base_night_lying_S18.png, no end frame, 5 s, plus the night@1 tail."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-66_t1.mp4",
+      "provider": "replicate",
+      "prediction_id": "tmwnqsw9nnrmr0d2f5wbrn40qm",
+      "request_id": "tmwnqsw9nnrmr0d2f5wbrn40qm",
+      "cost": 0.9,
+      "drift": "area -34.39% / +36.89% (21 samples, f0 vs every 6th; max abs 36.89%); head n/a (registration unreliable); hint only: pose change, ±10% cap",
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-15T11:33:36.427Z; run=loops20-stage4d; duration=5s; start=out/room-v2/bases/base_night_lying_S18.png; no end frame; prompt=night roll + night@1 + transition_noend@1; Replicate primary; fallback did not fire; no verdict yet",
+      "anchor_file": "out/room-v2/bases/base_night_lying_S18.png",
+      "anchor_role": "start",
+      "last_frame": "out/loops-20/anchors4d_seedance/MK-S-66_t1_last.png",
+      "bookend": "out/loops-20/bookend4d/clips/MK-S-66_t1.mp4",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-15",
+      "verdict_source": "out/loops-20/review/verdicts.json:405; C:/MyProjects/PetAnimation-Wiki/14 Решения.md:198; confirmed by Pavel 17 Dec 2026 (Stage 6c)",
+      "verdict_comment": "confirmed by Pavel 17 Dec 2026 (Stage 6c); Stage 6b report section 3"
+    },
+    {
+      "v": 1,
+      "run": "out/loops-20/raw",
+      "file": "out/loops-20/raw/MK-S-66_t2.mp4",
+      "provider": "replicate",
+      "prediction_id": "98s6fjpbvsrmt0d2f5x90b0zdr",
+      "request_id": "98s6fjpbvsrmt0d2f5x90b0zdr",
+      "cost": 0.9,
+      "drift": "area -29.44% / +36.89% (21 samples, f0 vs every 6th; max abs 36.89%); head n/a (registration unreliable); hint only: pose change, ±10% cap",
+      "verdict": "годен",
+      "defects": [],
+      "note": "generated 2026-12-15T11:36:56.003Z; run=loops20-stage4d; duration=5s; start=out/room-v2/bases/base_night_lying_S18.png; no end frame; prompt=night roll + night@1 + transition_noend@1; Replicate primary; fallback did not fire; no verdict yet",
+      "anchor_file": "out/room-v2/bases/base_night_lying_S18.png",
+      "anchor_role": "start",
+      "last_frame": "out/loops-20/anchors4d_seedance/MK-S-66_t2_last.png",
+      "bookend": "out/loops-20/bookend4d/clips/MK-S-66_t2.mp4",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-15",
+      "verdict_source": "out/loops-20/review/verdicts.json:425; C:/MyProjects/PetAnimation-Wiki/14 Решения.md:198; confirmed by Pavel 17 Dec 2026 (Stage 6c)",
+      "verdict_comment": "confirmed by Pavel 17 Dec 2026 (Stage 6c); Stage 6b report section 3"
+    }
+  ]
+}

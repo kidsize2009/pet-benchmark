@@ -30,7 +30,7 @@
       "file": "out/base-pack/b6/seedance/20261206T151612/MK-S-44.mp4",
       "prediction_id": "fr4w7mkra9rmw0d29g0vh55v6w",
       "cost": 1.512,
-      "verdict": null,
+      "verdict": "годен",
       "defects": [],
       "note": "generated 2026-12-06T15:42:16.329Z; run=b6-stageB; attempt=1; provider did not report cost; estimate used; bookend dezoom+gain+ramp; jerk 3.2642 (0 spikes); zoom 1.021026; room 2.2069/60",
       "flags": {
@@ -84,7 +84,11 @@
         "first_and_last_pose_match": true,
         "action_visible": true,
         "notes": ""
-      }
+      },
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-06",
+      "verdict_source": "C:/MyProjects/PetAnimation-Wiki/12 Пресет Mikki — клипы и эпизоды.md:313; out/base-pack/b6/review/verdicts.json:65; confirmed by Pavel 17 Dec 2026 (Stage 6c)",
+      "verdict_comment": "confirmed by Pavel 17 Dec 2026 (Stage 6c); Stage 6b report section 3"
     }
   ]
 }
