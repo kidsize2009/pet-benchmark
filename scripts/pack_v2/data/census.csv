@@ -1,0 +1,222 @@
+stem,phase,family,pose_start,pose_end,frames,swept_area_raw_pct,dog_shadow_area_pct,bbox_x0,bbox_y0,bbox_x1,bbox_y1,group,patch_rect,full_bytes,patch_bytes_crf20
+MK-E-01,day,wake_story,sleeping,standing,289,14.17,13.14,0,832,440,1280,cushion-only,R1,1878499,712015
+MK-E-01__morning,morning,wake_story,sleeping,standing,289,15.61,14.09,0,828,444,1280,cushion-only,R1,1994961,787921
+MK-E-02__evening,evening,bed_story,standing,sleeping,289,12.38,12.04,0,836,456,1280,cushion-only,R1,1843654,772092
+MK-E-03,day,door_wait,day_door_wait,day_door_wait,241,11.77,11.15,96,664,704,1160,window/door/bowls/armchair,R3,1451809,1021177
+MK-E-03__evening,evening,door_wait,day_door_wait,day_door_wait,241,9.53,9.16,104,716,680,1124,window/door/bowls/armchair,R3,1377594,993040
+MK-E-03__morning,morning,door_wait,day_door_wait,day_door_wait,241,14.88,13.17,96,652,688,1192,window/door/bowls/armchair,R3,1410839,1058161
+MK-G-01,day,yawn,sitting,sitting,289,11.68,10.79,84,492,608,1160,floor mover,R3,1728962,1389100
+MK-G-01__evening,evening,yawn,sitting,sitting,289,9.44,8.9,88,496,580,1152,floor mover,R3,1730465,1340640
+MK-G-01__morning,morning,yawn,sitting,sitting,289,13.7,12.7,84,492,636,1164,floor mover,R3,1859852,1480663
+MK-G-02,day,ear_scratch,sitting,sitting,289,7.91,7.88,76,840,412,1156,cushion-only,R1,1853528,707513
+MK-G-02__evening,evening,ear_scratch,sitting,sitting,289,7.7,7.74,76,840,416,1152,cushion-only,R1,1868768,674255
+MK-G-02__morning,morning,ear_scratch,sitting,sitting,289,8.37,8.31,76,836,424,1160,cushion-only,R1,1963938,766871
+MK-G-03,day,stretch,standing,standing,289,18.9,16.9,0,388,568,1280,floor mover,FULL,1827938,1827938
+MK-G-03__evening,evening,stretch,standing,standing,289,14.92,13.35,0,388,564,1228,floor mover,FULL,1841906,1841906
+MK-G-03__morning,morning,stretch,standing,standing,289,21.17,19.58,0,392,636,1280,floor mover,FULL,2010528,2010528
+MK-G-04,day,alert_stand,standing,standing,145,14.94,13.33,28,832,456,1280,cushion-only,R1,1133074,495910
+MK-G-04__evening,evening,alert_stand,standing,standing,145,13.11,12.58,24,844,432,1280,cushion-only,R1,1096773,472146
+MK-G-04__morning,morning,alert_stand,standing,standing,145,16.49,13.92,28,824,456,1280,cushion-only,R1,1193436,533753
+MK-G-05,day,head_tilt_sound,sitting,sitting,289,6.03,6.01,92,856,384,1152,cushion-only,R1,1657775,568040
+MK-G-05__evening,evening,head_tilt_sound,sitting,sitting,289,5.87,5.88,88,856,384,1152,cushion-only,R1,1661960,562943
+MK-G-05__morning,morning,head_tilt_sound,sitting,sitting,289,6.61,6.66,84,840,384,1164,cushion-only,R1,1798311,638457
+MK-G-06,day,sigh,lying,lying,289,6.87,6.89,64,864,356,1280,cushion-only,R1,1678893,596234
+MK-G-06__evening,evening,sigh,lying,lying,289,6.61,6.67,72,852,360,1280,cushion-only,R1,1745443,592741
+MK-G-06__morning,morning,sigh,lying,lying,289,7.66,7.66,60,848,360,1280,cushion-only,R1,1817648,662808
+MK-G-07,day,look_window_sniff,standing,standing,289,7.6,6.3,80,852,356,1160,window/door/bowls/armchair,R1,1695341,626119
+MK-G-07__evening,evening,look_window_sniff,standing,standing,289,6.42,6.02,84,856,340,1156,window/door/bowls/armchair,R1,1687429,608738
+MK-G-07__morning,morning,look_window_sniff,standing,standing,289,8.85,8.31,76,568,540,1172,window/door/bowls/armchair,R3,1783892,1409080
+MK-G-08,day,circle_on_cushion,standing,standing,289,21.05,19.3,0,476,568,1280,floor mover,R3,2150459,1838004
+MK-G-08__evening,evening,circle_on_cushion,standing,standing,289,17.64,16.8,0,476,564,1280,floor mover,R3,2124194,1766228
+MK-G-08__morning,morning,circle_on_cushion,standing,standing,289,23.05,21.61,0,476,628,1280,floor mover,R3,2364204,1980556
+MK-G-09,day,rest_settle_1,day_rest,day_rest,193,25.07,23.04,0,156,720,1220,floor mover,FULL,1202506,1202506
+MK-G-09__evening,evening,rest_settle_1,day_rest,day_rest,193,22.7,21.13,0,156,720,1200,floor mover,FULL,1208490,1208490
+MK-G-09__morning,morning,rest_settle_1,day_rest,day_rest,193,27.27,24.67,0,156,720,1248,floor mover,FULL,1265143,1265143
+MK-G-10,day,rest_settle_2,day_rest,day_rest,193,11.34,10.8,32,844,504,1280,floor mover,R2,1221000,623432
+MK-G-10__evening,evening,rest_settle_2,day_rest,day_rest,193,9.8,9.79,44,844,500,1280,floor mover,R2,1188321,589480
+MK-G-10__morning,morning,rest_settle_2,day_rest,day_rest,193,12.84,11.98,28,844,504,1280,floor mover,R2,1283716,661063
+MK-G-11,day,window_watch,day_window,day_window,193,11.91,10.78,48,812,456,1196,window/door/bowls/armchair,R2,1285339,656849
+MK-G-11__evening,evening,window_watch,day_window,day_window,193,10.33,10.07,48,820,456,1196,window/door/bowls/armchair,R2,1254867,631164
+MK-G-11__morning,morning,window_watch,day_window,day_window,193,13.55,12.81,24,584,540,1196,window/door/bowls/armchair,R3,1349042,1016516
+MK-G-13,day,lie_stretch,lying,lying,193,9.31,8.51,40,828,456,1164,cushion-only,R1,1274948,450871
+MK-G-13__evening,evening,lie_stretch,lying,lying,193,7.82,7.71,52,848,452,1164,cushion-only,R1,1239237,428320
+MK-G-13__morning,morning,lie_stretch,lying,lying,193,11.17,9.45,40,836,456,1184,cushion-only,R1,1348829,488628
+MK-G-14,day,bowls_eat,day_bowls_eat,day_bowls_eat,193,9.94,8.53,100,840,720,1132,window/door/bowls/armchair,R2,1241052,606078
+MK-G-14__evening,evening,bowls_eat,day_bowls_eat,day_bowls_eat,193,8.15,7.38,104,844,720,1128,window/door/bowls/armchair,R2,1213026,585821
+MK-G-14__morning,morning,bowls_eat,day_bowls_eat,day_bowls_eat,193,13.57,12.26,40,808,720,1196,window/door/bowls/armchair,R2,1317083,658295
+MK-H-02,day,stand_to_lie,standing,lying,193,15.23,13.67,16,836,472,1280,floor mover,R2,1479322,847389
+MK-H-02__evening,evening,stand_to_lie,standing,lying,193,13.07,12.75,24,844,456,1280,cushion-only,R1,1420394,583677
+MK-H-02__morning,morning,stand_to_lie,standing,lying,193,17.03,14.71,12,828,520,1280,floor mover,R2,1582434,924661
+MK-H-03,day,sill_watch,day_window_sill,day_window_sill,241,12.45,11.28,0,648,520,1136,window/door/bowls/armchair,R3,1484488,1055522
+MK-H-03__evening,evening,sill_watch,day_window_sill,day_window_sill,241,10.63,10.28,0,652,504,1120,window/door/bowls/armchair,R3,1465200,1049684
+MK-H-03__morning,morning,sill_watch,day_window_sill,day_window_sill,241,15.13,13.57,0,644,520,1196,window/door/bowls/armchair,R3,1592986,1140155
+MK-H-05,day,stand_stretch,standing,standing,193,12.74,11.02,28,840,456,1204,cushion-only,R1,1462774,619059
+MK-H-05__evening,evening,stand_stretch,standing,standing,193,11.11,10.14,24,848,428,1204,cushion-only,R1,1358907,576134
+MK-H-05__morning,morning,stand_stretch,standing,standing,193,14.24,12.72,24,564,536,1212,floor mover,R3,1477684,1158308
+MK-H-06,day,stand_look,standing,standing,193,11.76,11.08,52,852,512,1252,floor mover,R2,1290993,719143
+MK-H-06__evening,evening,stand_look,standing,standing,193,10.04,9.87,88,848,440,1252,cushion-only,R1,1223541,482835
+MK-H-06__morning,morning,stand_look,standing,standing,193,13.76,12.5,28,832,512,1256,floor mover,R2,1385611,783440
+MK-H-08,day,belly_up,lying,lying,289,12.48,10.38,8,492,540,1208,floor mover,R3,1962236,1617087
+MK-H-08__evening,evening,belly_up,lying,lying,289,10.43,9.44,8,856,436,1208,cushion-only,R1,1986253,845287
+MK-H-08__morning,morning,belly_up,lying,lying,289,14.35,11.65,8,488,584,1212,floor mover,R3,2133917,1749723
+MK-H-09,day,beg,sitting,sitting,193,9.73,9.36,88,728,416,1176,floor mover,R3,1248590,998748
+MK-H-09-2x-all,day,beg,sitting,sitting,149,11.18,11.08,96,564,540,1280,floor mover,R3,1242531,985067
+MK-H-09-2x-all__evening,evening,beg,sitting,sitting,149,10.24,9.53,92,700,368,1280,floor mover,R3,1207485,944825
+MK-H-09-2x-all__morning,morning,beg,sitting,sitting,149,12.76,11.83,84,552,544,1280,floor mover,R3,1340353,1059895
+MK-H-09__evening,evening,beg,sitting,sitting,193,9.32,9.06,92,740,364,1172,floor mover,R3,1197647,945599
+MK-H-09__morning,morning,beg,sitting,sitting,193,10.28,9.82,88,728,396,1216,floor mover,R3,1350560,1072530
+MK-H-12,day,stomp,standing,standing,289,9.16,9.19,40,856,408,1204,cushion-only,R1,1750512,716293
+MK-H-12__evening,evening,stomp,standing,standing,289,8.9,8.91,44,848,408,1200,cushion-only,R1,1845030,714764
+MK-H-12__morning,morning,stomp,standing,standing,289,9.64,9.67,40,852,408,1220,cushion-only,R1,1949722,795572
+MK-H-16,day,wiggle,standing,standing,289,6.38,6.02,52,864,352,1152,cushion-only,R1,1626571,571506
+MK-H-16__evening,evening,wiggle,standing,standing,289,6.01,5.94,56,856,356,1152,cushion-only,R1,1629694,553207
+MK-H-16__morning,morning,wiggle,standing,standing,289,7.0,6.6,52,840,360,1156,cushion-only,R1,1750228,623489
+MK-R-02,day,toy_enter,empty,day_standing_toy,193,21.06,20.91,28,828,720,1220,exit/enter (empty),R2,1354095,824685
+MK-R-03,day,toy_play,day_standing_toy,day_standing_toy,193,12.78,11.35,40,828,492,1228,floor mover,R2,1469147,835021
+MK-R-04,day,toy_exit,day_standing_toy,empty,145,27.52,26.61,0,816,720,1280,exit/enter (empty),R2,1262543,744986
+MK-R-05,day,empty_room_1,empty,empty,145,22.94,22.63,28,840,720,1280,exit/enter (empty),R2,1107097,689168
+MK-R-06,day,empty_room_2,empty,empty,158,10.79,10.65,432,836,720,1280,exit/enter (empty),R2,1071673,504002
+MK-R-09,day,empty_room_3,empty,empty,149,26.7,25.77,0,816,720,1280,exit/enter (empty),R2,1235526,658007
+MK-R-10,day,empty_room_4,empty,empty,199,18.52,17.72,0,900,720,1280,exit/enter (empty),R2,1419333,780679
+MK-S-01,day,idle_standing,standing,standing,121,6.14,6.15,84,860,356,1156,cushion-only,R1,866826,320461
+MK-S-01__evening,evening,idle_standing,standing,standing,121,6.01,5.99,84,860,360,1152,cushion-only,R1,858441,299594
+MK-S-01__morning,morning,idle_standing,standing,standing,121,6.65,6.64,84,844,360,1160,cushion-only,R1,952066,350291
+MK-S-03,day,idle_sitting,sitting,sitting,121,5.33,5.35,96,864,360,1156,cushion-only,R1,824959,271167
+MK-S-03__evening,evening,idle_sitting,sitting,sitting,121,5.19,5.25,92,864,344,1156,cushion-only,R1,787904,252035
+MK-S-03__morning,morning,idle_sitting,sitting,sitting,121,5.94,5.95,92,852,360,1164,cushion-only,R1,869015,295689
+MK-S-05,night,idle_standing,standing,standing,121,5.55,5.55,84,860,340,1156,cushion-only,R1,819839,250633
+MK-S-06,night,night_idle,lying,lying,121,5.02,5.02,88,896,356,1156,cushion-only,R1,894214,272476
+MK-S-08,night,night_sleep,sleeping,sleeping,121,3.7,3.57,84,976,364,1152,cushion-only,R1,838713,250697
+MK-S-09,night,night_sleep,sleeping,sleeping,121,3.64,3.54,84,972,352,1156,cushion-only,R1,823790,255154
+MK-S-10,day,sit_stand,standing,sitting,121,13.1,11.9,56,492,608,1224,floor mover,R3,912748,735987
+MK-S-10__evening,evening,sit_stand,standing,sitting,121,10.49,9.91,64,492,568,1220,floor mover,R3,903441,702323
+MK-S-10__morning,morning,sit_stand,standing,sitting,121,14.78,13.62,64,488,608,1224,floor mover,R3,1008019,783574
+MK-S-11,day,sit_stand,sitting,standing,121,6.49,6.51,84,856,376,1160,cushion-only,R1,858368,332113
+MK-S-11__evening,evening,sit_stand,sitting,standing,121,6.34,6.36,92,856,364,1156,cushion-only,R1,874126,325766
+MK-S-11__morning,morning,sit_stand,sitting,standing,121,6.92,6.89,84,852,388,1168,cushion-only,R1,964536,377569
+MK-S-12,night,stand_lying,standing,lying,121,6.82,6.8,72,864,372,1156,cushion-only,R1,906292,354443
+MK-S-13,day,lying_stand,lying,standing,121,6.14,6.16,104,864,352,1156,cushion-only,R1,926429,346785
+MK-S-13__evening,evening,lying_stand,lying,standing,121,6.07,6.11,92,860,356,1160,cushion-only,R1,867069,314173
+MK-S-13__morning,morning,lying_stand,lying,standing,121,6.58,6.57,92,848,356,1164,cushion-only,R1,942603,364782
+MK-S-14,night,settle_sleep,lying,sleeping,121,6.48,6.38,76,892,436,1156,cushion-only,R1,884573,318670
+MK-S-15,night,wake_up,sleeping,lying,121,6.07,5.92,44,904,392,1152,cushion-only,R1,915520,306853
+MK-S-16,day,exit,standing,empty,121,21.11,21.1,64,852,720,1280,exit/enter (empty),R2,973539,604562
+MK-S-16__evening,evening,exit,standing,empty,121,19.49,19.47,68,852,720,1280,exit/enter (empty),R2,994106,569653
+MK-S-16__morning,morning,exit,standing,empty,121,22.03,21.96,68,848,720,1280,exit/enter (empty),R2,1078491,654767
+MK-S-16b,day,exit_b,standing,empty,73,24.47,24.08,24,812,720,1280,exit/enter (empty),R2,765317,441152
+MK-S-16c,day,exit_c,standing,empty,52,21.19,19.93,56,816,720,1204,exit/enter (empty),R2,577380,311606
+MK-S-16d,day,exit_d,standing,empty,54,27.03,26.47,0,832,720,1280,exit/enter (empty),R2,634620,389092
+MK-S-17,day,enter,empty,standing,193,21.25,21.06,48,860,720,1264,exit/enter (empty),R2,1390062,839898
+MK-S-17__evening,evening,enter,empty,standing,193,20.57,20.61,32,856,720,1224,exit/enter (empty),R2,1385505,802034
+MK-S-17__morning,morning,enter,empty,standing,193,22.06,21.4,32,844,720,1228,exit/enter (empty),R2,1524464,918034
+MK-S-17b,day,enter_b,empty,standing,120,24.68,24.3,24,800,720,1276,exit/enter (empty),R2,1104827,596668
+MK-S-17c,day,enter_c,empty,standing,137,19.23,18.06,24,848,720,1180,exit/enter (empty),R2,1094610,588511
+MK-S-17d,day,enter_d,empty,standing,109,28.61,27.63,0,836,720,1280,exit/enter (empty),R2,994814,600221
+MK-S-19,day,idle_armchair,armchair,armchair,145,12.53,12.53,76,760,628,1132,window/door/bowls/armchair,R3,932204,729935
+MK-S-19__evening,evening,idle_armchair,armchair,armchair,145,11.83,11.82,84,772,608,1132,window/door/bowls/armchair,R3,922370,703386
+MK-S-20,day,idle_lying,lying,lying,121,11.14,6.84,16,856,380,1184,cushion-only,R1,853643,298111
+MK-S-20__evening,evening,idle_lying,lying,lying,121,8.2,5.87,88,848,352,1152,cushion-only,R1,833110,281045
+MK-S-20__morning,morning,idle_lying,lying,lying,121,13.41,9.8,16,568,536,1168,floor mover,R3,901455,711113
+MK-S-21,day,day_sleep,sleeping,sleeping,121,4.75,4.75,88,868,352,1160,cushion-only,R1,801570,260518
+MK-S-21__evening,evening,day_sleep,sleeping,sleeping,121,4.61,4.6,88,872,340,1156,cushion-only,R1,802250,251055
+MK-S-21__morning,morning,day_sleep,sleeping,sleeping,121,6.21,6.19,84,856,352,1168,cushion-only,R1,852318,283326
+MK-S-22,day,stand_lying,standing,lying,121,6.28,6.26,92,864,356,1156,cushion-only,R1,920208,359680
+MK-S-22__evening,evening,stand_lying,standing,lying,121,6.08,6.06,104,860,348,1152,cushion-only,R1,915382,346525
+MK-S-22__morning,morning,stand_lying,standing,lying,121,6.7,6.72,88,848,372,1160,cushion-only,R1,958078,387513
+MK-S-23,day,settle_sleep,lying,sleeping,121,7.01,6.91,88,856,404,1156,cushion-only,R1,959121,368380
+MK-S-23__evening,evening,settle_sleep,lying,sleeping,121,6.73,6.76,88,860,396,1156,cushion-only,R1,940186,345763
+MK-S-23__morning,morning,settle_sleep,lying,sleeping,121,7.49,7.42,84,856,412,1164,cushion-only,R1,993459,391723
+MK-S-24,day,wake_up,sleeping,lying,121,6.67,6.64,84,864,408,1160,cushion-only,R1,875744,311206
+MK-S-24__evening,evening,wake_up,sleeping,lying,121,6.61,6.6,84,864,408,1160,cushion-only,R1,865145,298757
+MK-S-24__morning,morning,wake_up,sleeping,lying,121,7.39,7.36,84,856,408,1160,cushion-only,R1,936421,341073
+MK-S-25,day,idle_rest,day_rest,day_rest,121,10.3,9.58,28,848,456,1196,cushion-only,R1,829599,266737
+MK-S-25__evening,evening,idle_rest,day_rest,day_rest,121,8.82,8.74,40,848,452,1196,cushion-only,R1,805613,259119
+MK-S-25__morning,morning,idle_rest,day_rest,day_rest,121,11.67,10.72,40,836,512,1196,floor mover,R2,880919,445073
+MK-S-26,day,lie_to_rest,lying,day_rest,121,10.34,9.86,28,836,504,1196,floor mover,R2,833621,440545
+MK-S-26__evening,evening,lie_to_rest,lying,day_rest,121,8.8,8.59,44,844,376,1196,cushion-only,R1,834357,285368
+MK-S-26__morning,morning,lie_to_rest,lying,day_rest,121,11.83,10.6,28,836,456,1196,cushion-only,R1,909699,319987
+MK-S-27,day,rest_to_lie,day_rest,lying,121,10.14,9.67,28,848,472,1196,floor mover,R2,834354,444856
+MK-S-27__evening,evening,rest_to_lie,day_rest,lying,121,8.97,8.87,44,848,444,1188,cushion-only,R1,822760,288312
+MK-S-27__morning,morning,rest_to_lie,day_rest,lying,121,11.83,10.74,36,832,456,1200,cushion-only,R1,898802,323472
+MK-S-28,day,idle_window,day_window,day_window,121,9.21,8.77,52,844,456,1196,window/door/bowls/armchair,R1,850632,271165
+MK-S-28__evening,evening,idle_window,day_window,day_window,121,8.12,8.06,52,836,452,1196,window/door/bowls/armchair,R1,830073,260500
+MK-S-28__morning,morning,idle_window,day_window,day_window,121,10.99,10.03,52,832,456,1196,window/door/bowls/armchair,R1,870346,290310
+MK-S-29,day,sit_to_window,sitting,day_window,121,9.87,9.12,48,832,456,1196,window/door/bowls/armchair,R1,858291,293240
+MK-S-29__evening,evening,sit_to_window,sitting,day_window,121,8.14,8.09,48,828,456,1196,window/door/bowls/armchair,R1,825700,277870
+MK-S-29__morning,morning,sit_to_window,sitting,day_window,121,11.36,10.2,52,832,456,1212,window/door/bowls/armchair,R1,909620,317751
+MK-S-30,day,window_to_sit,day_window,sitting,121,9.64,8.75,52,836,456,1196,window/door/bowls/armchair,R1,860655,305545
+MK-S-30__evening,evening,window_to_sit,day_window,sitting,121,8.11,8.04,60,844,448,1192,window/door/bowls/armchair,R1,842694,292022
+MK-S-30__morning,morning,window_to_sit,day_window,sitting,121,11.23,9.91,52,836,456,1196,window/door/bowls/armchair,R1,918320,324845
+MK-S-31,day,idle_sleep_side,day_sleep_side,day_sleep_side,121,11.61,10.99,8,844,504,1232,floor mover,R2,818554,433962
+MK-S-31__evening,evening,idle_sleep_side,day_sleep_side,day_sleep_side,121,9.83,9.64,12,840,444,1232,cushion-only,R1,803008,269729
+MK-S-31__morning,morning,idle_sleep_side,day_sleep_side,day_sleep_side,121,13.83,12.77,8,832,500,1232,floor mover,R2,872271,460309
+MK-S-32,day,sleep_to_side,sleeping,day_sleep_side,145,11.95,11.14,16,828,456,1232,cushion-only,R1,940110,338835
+MK-S-32__evening,evening,sleep_to_side,sleeping,day_sleep_side,145,9.54,9.54,16,848,432,1220,cushion-only,R1,922455,331883
+MK-S-32__morning,morning,sleep_to_side,sleeping,day_sleep_side,145,13.96,12.63,16,832,512,1232,floor mover,R2,1008613,559077
+MK-S-33,day,side_to_sleep,day_sleep_side,sleeping,145,11.73,10.95,12,844,456,1228,cushion-only,R1,955827,346829
+MK-S-33__evening,evening,side_to_sleep,day_sleep_side,sleeping,145,9.64,9.6,16,848,436,1212,cushion-only,R1,921876,330863
+MK-S-33__morning,morning,side_to_sleep,day_sleep_side,sleeping,145,13.71,12.39,4,832,504,1232,floor mover,R2,1019856,569407
+MK-S-34,night,night_sleeping,night_sleeping,night_sleeping,193,8.09,6.91,52,840,452,1168,cushion-only,R1,1349681,457515
+MK-S-35,night,night_rest,night_rest,night_rest,121,9.54,8.89,40,840,436,1196,cushion-only,R1,916217,289321
+MK-S-36,night,night_lie_to_rest,night_lying,night_rest,145,9.43,8.98,36,840,448,1192,cushion-only,R1,1045677,356114
+MK-S-37,night,night_rest_to_sleep,night_rest,night_sleeping,145,9.62,9.01,36,840,440,1200,cushion-only,R1,1121332,363512
+MK-S-38,night,night_sleep_side,night_sleep_side,night_sleep_side,121,10.04,9.37,16,840,480,1228,floor mover,R2,910359,434153
+MK-S-39,night,night_sleep_to_side,night_sleeping,night_sleep_side,145,10.25,9.51,16,856,456,1228,cushion-only,R1,1109967,383381
+MK-S-40,day,sit_to_lie,sitting,lying,121,8.54,7.47,92,852,500,1164,floor mover,R2,884207,489211
+MK-S-40__evening,evening,sit_to_lie,sitting,lying,121,6.91,6.69,96,840,448,1156,cushion-only,R1,893660,321188
+MK-S-40__morning,morning,sit_to_lie,sitting,lying,121,10.02,8.48,92,828,512,1164,floor mover,R2,948664,516143
+MK-S-41,day,idle_sill,day_window_sill,day_window_sill,121,11.34,10.48,0,676,524,1136,window/door/bowls/armchair,R3,866744,637617
+MK-S-41__evening,evening,idle_sill,day_window_sill,day_window_sill,121,9.48,9.26,0,676,520,1116,window/door/bowls/armchair,R3,838142,619008
+MK-S-41__morning,morning,idle_sill,day_window_sill,day_window_sill,121,13.75,11.67,0,676,520,1172,window/door/bowls/armchair,R3,927399,678651
+MK-S-42,day,idle_door_wait,day_door_wait,day_door_wait,121,10.34,9.83,104,652,648,1128,window/door/bowls/armchair,R3,884971,641720
+MK-S-42__evening,evening,idle_door_wait,day_door_wait,day_door_wait,121,8.47,7.26,108,724,648,1036,window/door/bowls/armchair,R3,849878,625637
+MK-S-42__morning,morning,idle_door_wait,day_door_wait,day_door_wait,121,13.26,12.11,100,652,648,1188,window/door/bowls/armchair,R3,937406,684799
+MK-S-43,day,idle_door,day_door,day_door,121,11.8,10.51,28,652,648,1196,window/door/bowls/armchair,R3,883792,654661
+MK-S-43__evening,evening,idle_door,day_door,day_door,121,8.86,7.75,100,656,628,1116,window/door/bowls/armchair,R3,853643,635121
+MK-S-43__morning,morning,idle_door,day_door,day_door,121,15.42,14.52,28,520,632,1196,window/door/bowls/armchair,R3,925048,691059
+MK-S-44,day,idle_bowls,day_bowls,day_bowls,121,10.18,9.51,96,792,688,1140,window/door/bowls/armchair,R2,867255,438184
+MK-S-44__evening,evening,idle_bowls,day_bowls,day_bowls,121,8.23,7.94,104,792,692,1120,window/door/bowls/armchair,R2,836620,419687
+MK-S-44__morning,morning,idle_bowls,day_bowls,day_bowls,121,13.36,12.59,40,784,688,1196,window/door/bowls/armchair,R2,918433,468269
+MK-V-01,day,wink,sitting,sitting,145,5.31,5.33,88,864,356,1156,cushion-only,R1,923416,293692
+MK-V-01__evening,evening,wink,sitting,sitting,145,5.17,5.19,96,868,344,1156,cushion-only,R1,937224,291641
+MK-V-01__morning,morning,wink,sitting,sitting,145,5.89,5.88,92,856,352,1160,cushion-only,R1,994543,322508
+MK-V-02,day,wink,standing,standing,145,5.49,5.49,84,864,356,1152,cushion-only,R1,930798,299816
+MK-V-02__evening,evening,wink,standing,standing,145,5.42,5.4,108,856,344,1152,cushion-only,R1,934399,286875
+MK-V-02__morning,morning,wink,standing,standing,145,6.0,6.02,88,848,360,1160,cushion-only,R1,1025160,330299
+MK-V-03,day,window_to_viewer,sitting,sitting,145,6.36,6.08,88,848,356,1184,window/door/bowls/armchair,R1,1005494,357258
+MK-V-03__evening,evening,window_to_viewer,sitting,sitting,145,5.74,5.58,104,864,356,1160,window/door/bowls/armchair,R1,1007373,344131
+MK-V-03__morning,morning,window_to_viewer,sitting,sitting,145,7.28,6.64,88,844,360,1184,window/door/bowls/armchair,R1,1104227,394539
+MK-V-04,day,big_smile_wag,standing,standing,145,13.88,12.42,52,492,588,1200,floor mover,R3,997987,798362
+MK-V-04__evening,evening,big_smile_wag,standing,standing,145,11.46,10.47,52,496,568,1200,floor mover,R3,1033825,792059
+MK-V-04__morning,morning,big_smile_wag,standing,standing,145,15.86,13.85,52,492,604,1204,floor mover,R3,1142678,881197
+MK-V-05,day,puppy_eyes,sitting,sitting,145,6.15,5.83,88,656,540,1156,floor mover,R3,910355,721102
+MK-V-05__evening,evening,puppy_eyes,sitting,sitting,145,5.64,5.35,88,864,348,1152,cushion-only,R1,925522,294530
+MK-V-05__morning,morning,puppy_eyes,sitting,sitting,145,7.07,6.98,84,556,540,1164,floor mover,R3,984566,772431
+MK-V-06,day,nose_lick,sitting,sitting,145,5.3,5.33,92,864,344,1156,cushion-only,R1,914652,311738
+MK-V-06__evening,evening,nose_lick,sitting,sitting,145,5.16,5.26,88,856,356,1152,cushion-only,R1,905149,295572
+MK-V-06__morning,morning,nose_lick,sitting,sitting,145,6.05,6.02,84,848,356,1164,cushion-only,R1,997392,345003
+MK-V-07,night,one_eye_open,sleeping,sleeping,145,3.58,3.44,84,976,352,1152,cushion-only,R1,991252,280842
+MK-V-08,day,sleepy_smile,lying,lying,145,8.07,6.68,88,476,552,1156,floor mover,R3,933264,747449
+MK-V-08__evening,evening,sleepy_smile,lying,lying,145,6.65,5.28,108,860,356,1156,cushion-only,R1,928794,306320
+MK-V-08__morning,morning,sleepy_smile,lying,lying,145,10.12,8.24,80,476,552,1164,floor mover,R3,1031774,811782
+MK-V-09,day,head_tilt_viewer,standing,standing,289,7.06,6.26,56,844,356,1156,cushion-only,R1,1806198,603745
+MK-V-09__evening,evening,head_tilt_viewer,standing,standing,289,6.34,6.11,60,848,352,1156,cushion-only,R1,1827719,603467
+MK-V-09__morning,morning,head_tilt_viewer,standing,standing,289,8.17,6.9,48,836,388,1160,cushion-only,R1,1948691,665984
+MK-V-10,day,fast_stand_1,standing,standing,121,15.68,14.23,24,768,500,1280,floor mover,R3,1004567,805616
+MK-V-10__evening,evening,fast_stand_1,standing,standing,121,14.3,13.44,24,784,428,1280,floor mover,R2,982524,592241
+MK-V-10__morning,morning,fast_stand_1,standing,standing,121,17.76,16.49,24,580,604,1280,floor mover,R3,1084167,871759
+MK-V-11,day,fast_sit_1,sitting,sitting,121,9.8,9.06,52,844,452,1212,cushion-only,R1,875020,289650
+MK-V-11__evening,evening,fast_sit_1,sitting,sitting,121,8.39,8.18,52,844,452,1204,cushion-only,R1,861927,279399
+MK-V-11__morning,morning,fast_sit_1,sitting,sitting,121,11.37,10.42,40,824,516,1208,floor mover,R2,924516,474054
+MK-V-12,day,fast_stand_2,standing,standing,121,16.38,15.31,0,840,456,1280,cushion-only,R1,1122093,534670
+MK-V-12__evening,evening,fast_stand_2,standing,standing,121,14.74,14.52,0,836,452,1280,cushion-only,R1,1054990,511517
+MK-V-12__morning,morning,fast_stand_2,standing,standing,121,17.46,16.5,0,828,636,1280,floor mover,R2,1156454,742729
+MK-V-13,day,fast_lie_1,lying,lying,121,15.36,14.89,0,828,552,1280,floor mover,R2,1058456,629648
+MK-V-13__evening,evening,fast_lie_1,lying,lying,121,14.11,14.05,4,848,552,1280,floor mover,R2,1037606,592690
+MK-V-13__morning,morning,fast_lie_1,lying,lying,121,16.43,15.52,0,836,552,1280,floor mover,R2,1066127,669425
+MK-V-14,day,fast_sleep_1,sleeping,sleeping,121,10.9,8.74,40,848,440,1200,cushion-only,R1,873879,299696
+MK-V-14__evening,evening,fast_sleep_1,sleeping,sleeping,121,8.64,7.84,52,848,436,1200,cushion-only,R1,850908,286430
+MK-V-14__morning,morning,fast_sleep_1,sleeping,sleeping,121,12.81,9.9,24,836,436,1204,cushion-only,R1,909615,327153
+MK-V-15,day,fast_sit_2,sitting,sitting,121,10.98,10.3,48,840,456,1204,cushion-only,R1,911260,345969
+MK-V-15__evening,evening,fast_sit_2,sitting,sitting,121,9.57,9.5,48,840,452,1196,cushion-only,R1,916245,339268
+MK-V-15__morning,morning,fast_sit_2,sitting,sitting,121,12.25,11.1,32,832,464,1220,floor mover,R2,976719,536875

@@ -1,0 +1,138 @@
+{
+  "animal": "mikki",
+  "pack_id": "mikki_room_v2_2_3",
+  "paths": {
+    "ffmpeg": "node_modules/ffmpeg-static/ffmpeg.exe",
+    "library_dir": "prompts/library/mikki",
+    "base": {
+      "raw_root": "out/base-pack",
+      "batches": ["b1", "b2", "b3", "b3-fix", "b4", "b5", "b6", "b7"],
+      "manifest_meta": "scripts/pack_v2/data/base_manifest.json",
+      "disabled": "scripts/pack_v2/data/disabled.json",
+      "census_csv": "scripts/pack_v2/data/census.csv",
+      "static_masks_zip": "scripts/pack_v2/data/static_masks.zip",
+      "union_masks_zip": "scripts/pack_v2/data/union_masks.zip",
+      "zones_dir": "scripts/pack_v2/data/zones",
+      "canon_dir": "out/base-pack/b1/bookend/canon",
+      "refine_clips": ["MK-H-09"],
+      "plates": {
+        "morning": "out/exp/colourfix3/mikki_room_v2/bg_morning.png",
+        "day": "out/exp/colourfix3/mikki_room_v2/bg_day.png",
+        "evening": "out/exp/colourfix3/mikki_room_v2/bg_evening.png",
+        "night": "out/exp/e4b_patch/bg_night.png"
+      }
+    },
+    "loops": {
+      "raw_dir": "out/loops-20/raw",
+      "anchors4e_dir": "out/loops-20/anchors4e",
+      "anchors4f_dir": "out/loops-20/anchors4f"
+    },
+    "a1": {
+      "raw_dir": "out/locomotion-a1",
+      "metrics_dir": "out/locomotion-a1/metrics"
+    },
+    "h16": {
+      "raw": "out/base-pack/b3-fix/20261130T205911/MK-H-16.mp4"
+    }
+  },
+  "render": {
+    "width": 720,
+    "height": 1280,
+    "fps": 24,
+    "crf": 20,
+    "preset": "veryfast",
+    "gop": 9999,
+    "x264_params": "chroma-qp-offset=-9:aq-mode=3",
+    "body_frames": 12,
+    "bookend_frames": 4,
+    "exposure_frames": 16,
+    "feather": 32,
+    "edge_feather": 8
+  },
+  "phases": {
+    "order": ["morning", "day", "evening", "night", "bedtime"],
+    "plates": {
+      "morning": "bg_morning.png",
+      "day": "bg_day.png",
+      "evening": "bg_evening.png",
+      "night": "bg_night.png",
+      "bedtime": "bg_evening.png"
+    }
+  },
+  "rects": {
+    "R1": [0, 800, 480, 1280],
+    "R2": [0, 760, 720, 1280],
+    "R3": [0, 440, 720, 1280],
+    "R1n": [0, 786, 480, 1280],
+    "R2n": [0, 786, 720, 1280],
+    "R3n": [0, 440, 720, 1280]
+  },
+  "thresholds": {
+    "base": {
+      "edge_max": 0.8,
+      "loop_max": 0.6,
+      "loop_wrap_max": 0.2,
+      "flicker_slack": 0.15,
+      "near_target": 0.5,
+      "near_max": 1.2,
+      "exposure_max_step": 0.15,
+      "field_sigma": 72.0,
+      "field_clamp": 20.0,
+      "body_frames": 12
+    },
+    "loops": {
+      "dog_t": 22,
+      "motion_t": 18,
+      "shadow_t": 6,
+      "shadow_near": 15,
+      "dog_dilate": 8,
+      "reg_identity_max_px": 0.5,
+      "reg_sample_frames": [12, 20, 28, 36, 44, 52, 60, 68, 76, 84, 92, 100, 108],
+      "reg_max_disp_threshold": 0.5
+    },
+    "a1": {
+      "mask_pad": 12,
+      "identity_max_px": 0.5,
+      "sample_frames": 13,
+      "cooldown_min": 10,
+      "weight": 1
+    },
+    "h16": {
+      "identity_max_px": 0.5,
+      "sample_frames": 13,
+      "mask_zone": [650, 1230, 0, 600],
+      "mask_dilate": 4,
+      "mask_dev_t": 25.0
+    },
+    "edge_fill": {
+      "dev_t": 35.0,
+      "res_t": 150.0,
+      "dilate": 4,
+      "sigma": 3.0,
+      "mask_band": 32,
+      "edge_feather": 8
+    }
+  },
+  "edge_affected": [
+    "MK-E-01", "MK-E-01__morning", "MK-E-02__evening",
+    "MK-G-09", "MK-G-09__evening", "MK-G-09__morning",
+    "MK-H-02", "MK-H-02__evening", "MK-H-02__morning",
+    "MK-R-02", "MK-R-04",
+    "MK-S-61_v2", "MK-S-61_v3draft",
+    "MK-V-10", "MK-V-10__evening", "MK-V-10__morning",
+    "MK-V-12", "MK-V-12__evening", "MK-V-12__morning",
+    "MK-V-13", "MK-V-13__evening", "MK-V-13__morning"
+  ],
+  "split": {
+    "pack_id": "mikki_room_v2",
+    "base_suffix": " (base)",
+    "plus_suffix": " (Mikki+)",
+    "base_desc": " Free base subset.",
+    "plus_desc": " Mikki+ fast-follow subset.",
+    "cushion_poses": ["standing", "sitting", "lying", "day_rest", "sleeping", "day_sleep_side", "night_rest", "night_sleeping", "night_sleep_side"],
+    "free_habits": ["yawn", "stretch", "circle_on_cushion"],
+    "free_reactions": ["wink", "nose_lick", "sleepy_smile"],
+    "free_stories": ["wake_story", "bed_story"],
+    "weather_tokens": ["weather", "rain", "snow", "wind"]
+  }
+}

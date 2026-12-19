@@ -1,0 +1,16 @@
+{
+ "MK-H-09__bedtime": "ends standing on hind legs; needs regeneration with end = sitting",
+ "MK-H-09__day": "ends standing on hind legs; needs regeneration with end = sitting",
+ "MK-H-09__evening": "ends standing on hind legs; needs regeneration with end = sitting",
+ "MK-H-09__morning": "ends standing on hind legs; needs regeneration with end = sitting",
+ "MK-R-05__day": "not Mikki \u2014 realistic dog, Pavel's verdict",
+ "MK-R-06__day": "not Mikki \u2014 realistic dog, Pavel's verdict",
+ "MK-R-09__day": "not Mikki \u2014 realistic dog, Pavel's verdict",
+ "MK-R-10__day": "not Mikki \u2014 realistic dog, Pavel's verdict",
+ "MK-S-16b__day": "no frame matches the empty median first frame within dog MAE 12 (min 20.6)",
+ "MK-S-16c__day": "no frame matches the empty median first frame within dog MAE 12 (min 20.8)",
+ "MK-S-16d__day": "no frame matches the empty median first frame within dog MAE 12 (min 22.7)",
+ "MK-S-17b__day": "no frame matches the standing median first frame within dog MAE 12 (min 18.0)",
+ "MK-S-17c__day": "no frame matches the standing median first frame within dog MAE 12 (min 20.2)",
+ "MK-S-17d__day": "no frame matches the standing median first frame within dog MAE 12 (min 19.9)"
+}

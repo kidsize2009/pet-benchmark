@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "sample-pets": "tsx src/samplePets.ts",
     "sample-clips": "tsx src/sampleClips.ts",
-    "duration-test": "tsx src/durationTest.ts"
+    "duration-test": "tsx src/durationTest.ts",
+    "test:pack-v2": "python -m unittest discover -s scripts/pack_v2/tests -v"
   },
   "dependencies": {
     "@fal-ai/client": "^1.6.2",
