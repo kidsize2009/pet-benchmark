@@ -150,13 +150,15 @@ class ManifestBuildTests(unittest.TestCase):
         man = manifest.assemble_manifest(base_recs, loops_recs, a1_recs,
                                          h16_recs, {})
         self.assertEqual(man["id"], "mikki_room_v2_2_3")
-        self.assertEqual(len(man["clips"]), 422)
+        self.assertEqual(len(man["clips"]), 418)
         enabled = [e for e in man["clips"] if not e.get("disabled")]
-        self.assertEqual(len(enabled), 412)
-        self.assertEqual(len({e["id"] for e in man["clips"]}), 422)
+        self.assertEqual(len(enabled), 408)
+        self.assertEqual(len({e["id"] for e in man["clips"]}), 418)
         ids = {e["id"] for e in man["clips"]}
         for rid in manifest.REMOVED_IDS:
             self.assertNotIn(rid, ids)
+        for vid in ("MK-V-14__morning", "MK-V-14__day", "MK-V-14__evening", "MK-V-14__bedtime"):
+            self.assertNotIn(vid, ids)
         for hidden in ("MK-H-09__day", "MK-S-16b__day"):
             e = next(x for x in man["clips"] if x["id"] == hidden)
             self.assertTrue(e.get("disabled"))

@@ -214,9 +214,6 @@ MK-V-12__morning,morning,fast_stand_2,standing,standing,121,17.46,16.5,0,828,636
 MK-V-13,day,fast_lie_1,lying,lying,121,15.36,14.89,0,828,552,1280,floor mover,R2,1058456,629648
 MK-V-13__evening,evening,fast_lie_1,lying,lying,121,14.11,14.05,4,848,552,1280,floor mover,R2,1037606,592690
 MK-V-13__morning,morning,fast_lie_1,lying,lying,121,16.43,15.52,0,836,552,1280,floor mover,R2,1066127,669425
-MK-V-14,day,fast_sleep_1,sleeping,sleeping,121,10.9,8.74,40,848,440,1200,cushion-only,R1,873879,299696
-MK-V-14__evening,evening,fast_sleep_1,sleeping,sleeping,121,8.64,7.84,52,848,436,1200,cushion-only,R1,850908,286430
-MK-V-14__morning,morning,fast_sleep_1,sleeping,sleeping,121,12.81,9.9,24,836,436,1204,cushion-only,R1,909615,327153
 MK-V-15,day,fast_sit_2,sitting,sitting,121,10.98,10.3,48,840,456,1204,cushion-only,R1,911260,345969
 MK-V-15__evening,evening,fast_sit_2,sitting,sitting,121,9.57,9.5,48,840,452,1196,cushion-only,R1,916245,339268
 MK-V-15__morning,morning,fast_sit_2,sitting,sitting,121,12.25,11.1,32,832,464,1220,floor mover,R2,976719,536875

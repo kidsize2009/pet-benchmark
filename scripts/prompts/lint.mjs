@@ -100,11 +100,12 @@ for (const file of files) {
   const place = String(entry.place || "cushion");
   const isPavel = entry.source === "pavel";
 
-  const loopTails = new Set(["loop_viewer@1", "loop_calm@1", "loop_floor@1", "loop_floor_viewer@1", "loop_night@1", "loop_window@1"]);
+  const loopTails = new Set(["loop_viewer@1", "loop_calm@1", "loop_floor@1", "loop_floor_viewer@1", "loop_night@1", "loop_window@1", "green_loop@1"]);
   const hasLoopTail = suffixIds.some((id) => loopTails.has(id));
   if (!isPavel) {
     const tailIds = ["shared@3", "paws_free@1", "place@1", "exit@1", "enter@1", "empty@1", "fast@1", "transition_noend@1", "roundtrip@1",
-      "loop_viewer@1", "loop_calm@1", "loop_floor@1", "loop_floor_viewer@1", "loop_night@1", "loop_window@1"];
+      "loop_viewer@1", "loop_calm@1", "loop_floor@1", "loop_floor_viewer@1", "loop_night@1", "loop_window@1",
+      "green_enter@1", "green_loop@1", "green_fast@1"];
     const tails = suffixIds.filter((id) => tailIds.includes(id));
     if (tails.length !== 1) {
       err(entry, `latest version v${latest.v} must use exactly one tail (${tailIds.join(", ")}); found ${tails.length}`);
@@ -112,14 +113,14 @@ for (const file of files) {
       const tail = tails[0];
       if (type === "exit" && tail !== "exit@1") {
         err(entry, `exit entry must use exit@1, not ${tail}`);
-      } else if (type === "enter" && tail !== "enter@1") {
-        err(entry, `enter entry must use enter@1, not ${tail}`);
+      } else if (type === "enter" && tail !== "enter@1" && tail !== "green_enter@1") {
+        err(entry, `enter entry must use enter@1 or green_enter@1, not ${tail}`);
       } else if (tail === "transition_noend@1" && (type !== "transition" || !entry.no_last_frame)) {
         err(entry, `transition_noend@1 is only for a transition with no_last_frame: true, not ${type}`);
       } else if (type !== "exit" && type !== "enter" && place !== "cushion" && !hasLoopTail && tail !== "place@1" && tail !== "empty@1" && tail !== "roundtrip@1") {
         err(entry, `place "${place}" must use place@1, empty@1, roundtrip@1, or a loop tail, not ${tail}`);
-      } else if (type !== "exit" && type !== "enter" && place === "cushion" && !hasLoopTail && tail !== "shared@3" && tail !== "paws_free@1" && tail !== "fast@1" && tail !== "transition_noend@1" && tail !== "roundtrip@1") {
-        err(entry, `cushion entry must use shared@3, paws_free@1, transition_noend@1, roundtrip@1, or a loop tail, not ${tail}`);
+      } else if (type !== "exit" && type !== "enter" && place === "cushion" && !hasLoopTail && tail !== "shared@3" && tail !== "paws_free@1" && tail !== "fast@1" && tail !== "transition_noend@1" && tail !== "roundtrip@1" && tail !== "green_fast@1") {
+        err(entry, `cushion entry must use shared@3, paws_free@1, transition_noend@1, roundtrip@1, green_fast@1, or a loop tail, not ${tail}`);
       }
       if (tail === "roundtrip@1" && !entry.round_trip_cut) {
         err(entry, "roundtrip@1 is only for a cut entry with round_trip_cut: true");
@@ -128,7 +129,7 @@ for (const file of files) {
     if (!/static tripod shot/i.test(prompt)) {
       err(entry, `latest version v${latest.v} is missing "Static tripod shot."`);
     }
-    if (!/remain completely frozen, rigid, and locked in position/i.test(prompt)) {
+    if (!/remains? completely frozen, rigid, and locked in position/i.test(prompt)) {
       err(entry, `latest version v${latest.v} is missing the positive stillness sentence`);
     }
     if (type !== "enter" && !/first (image pose|frame)/i.test(prompt)) {
@@ -234,6 +235,16 @@ for (const file of files) {
         err(entry, "round_trip_cut requires round_trip_cut_frames: [firstFrame, lastFrame]");
       }
     }
+  }
+
+  const noAwakeFace = (value) => /(sleep|empty)/i.test(baseOf(value));
+  const action = String(latest.action || "");
+  const wantsAwakeFace = /\b(?:wakes?|waking|woke|woken|awaken\w*)\b/i.test(action)
+    || /\bopen(?:s|ing)?\s+(?:(?:his|her|its|the|one|an)\s+)?eyes?\b/i.test(action)
+    || /\beyes?\s+open(?:s|ing)?\b/i.test(action)
+    || /\blook(?:s|ing)?\s+(?:at|toward|towards|into)\s+(?:the\s+)?viewer\b/i.test(action);
+  if (noAwakeFace(entry.start) && noAwakeFace(entry.end) && wantsAwakeFace) {
+    warn(entry, "start and end have no awake face (sleeping/empty) but the action wakes, opens eyes or looks at the viewer; add an awake-face keyframe or change the start/end pose (rule 25)");
   }
 
   if (entry.registry_new && !entry.registry) warn(entry, "registry_new is set but registry is null");

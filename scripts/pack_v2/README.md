@@ -21,8 +21,8 @@ Outputs:
 
 * `build/pack_v2_repro/` — full pack:
   `manifest.json`, `QA.json`, `APP_SPEC.md`, `verdicts.json`,
-  `bg_{morning,day,evening,night}.png`, `clips/*.mp4` (328 files, 412 enabled
-  entries, 422 entries total with 10 disabled).
+  `bg_{morning,day,evening,night}.png`, `clips/*.mp4` (325 files, 408 enabled
+  entries, 418 entries total with 10 disabled; MK-V-14 removed from all phases).
 * `build/pack_v2_repro_split/` — D1 split:
   `mikkibase/src/main/assets/packs/mikki_room_v2/{manifest.json,verdicts.json,bg_*.png,APP_SPEC.md,clips/}`
   and
@@ -108,7 +108,7 @@ Configured in `config/mikki.json`:
 * D1 split: `verdict_gate.check_manifest` on both `manifest.json` and
   `manifest_plus.json`; all split files copied byte-for-byte, no overlap files.
 * Unit tests (`tests/test_pack_v2.py`): whitelist rules, base/plus split rules,
-  manifest lineage/counts (422 entries / 412 enabled / 10 disabled), patch
+  manifest lineage/counts (418 entries / 408 enabled / 10 disabled), patch
   application.
 
 ## Layout
