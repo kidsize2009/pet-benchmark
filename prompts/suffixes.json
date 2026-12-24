@@ -118,5 +118,25 @@
     "date": "2026-12-16",
     "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door, bowls and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. The dog stays inside the frame the whole time. Nothing new appears in the room. No teleporting, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
     "reason": "first off-cushion fast-locomotion test, 16 Dec; shared@3 forbids leaving the cushion"
+  },
+  "green_lock@1": {
+    "date": "2026-12-18",
+    "text": "Static tripod shot. The background is one flat, even chroma-key green from edge to edge and it stays exactly the same in every frame: no room, no floor line, no horizon, no wall, no shadows or reflections on the background, no gradient, no vignette, no light changes. The blue-and-white striped cushion remains completely frozen, rigid, and locked in position. Nothing new appears: no people, no hands, no extra objects.",
+    "reason": "Onboarding hero green-screen series MK-O (2026-12-18): all room tails name the room; this locks a flat chroma-key green background and frozen cushion only."
+  },
+  "green_loop@1": {
+    "date": "2026-12-18",
+    "text": "Static tripod shot. The background is one flat, even chroma-key green from edge to edge and it stays exactly the same in every frame: no room, no floor line, no horizon, no wall, no shadows or reflections on the background, no gradient, no vignette, no light changes. The blue-and-white striped cushion remains completely frozen, rigid, and locked in position. Nothing new appears: no people, no hands, no extra objects. Smooth, natural, continuous motion, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+    "reason": "Onboarding hero MK-O loops/reactions on green screen (start = end = G1); green_lock@1 plus loop motion and exact first/final pose bookends."
+  },
+  "green_enter@1": {
+    "date": "2026-12-18",
+    "text": "Static tripod shot. The background is one flat, even chroma-key green from edge to edge and it stays exactly the same in every frame: no room, no floor line, no horizon, no wall, no shadows or reflections on the background, no gradient, no vignette, no light changes. The blue-and-white striped cushion remains completely frozen, rigid, and locked in position. Nothing new appears: no people, no hands, no extra objects. Smooth, natural, continuous running motion, no sudden snaps. The first frame shows only the cushion on the green background, and the dog ends in the exact pose of the final frame.",
+    "reason": "Onboarding hero MK-O-01 enter on green screen (start G0 empty cushion -> end G1 dog on cushion); green_lock@1 plus enter wording for the G0 first frame."
+  },
+  "green_fast@1": {
+    "date": "2026-12-18",
+    "text": "Static tripod shot. The background is one flat, even chroma-key green from edge to edge and it stays exactly the same in every frame: no room, no floor line, no horizon, no wall, no shadows or reflections on the background, no gradient, no vignette, no light changes. The blue-and-white striped cushion remains completely frozen, rigid, and locked in position. Nothing new appears: no people, no hands, no extra objects. The dog stays on the cushion the whole time. The dog begins in the exact pose of the first frame and returns to the exact pose of the final frame.",
+    "reason": "Onboarding hero MK-O-03 lively tap reaction on green screen (start = end = G1); green_lock@1 plus the dog-on-cushion and first/final pose clauses."
   }
 }

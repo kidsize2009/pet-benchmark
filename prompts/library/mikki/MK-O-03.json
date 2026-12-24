@@ -1,0 +1,157 @@
+{
+  "id": "MK-O-03",
+  "animal": "mikki",
+  "series": "MK-O",
+  "onboarding": true,
+  "pack": null,
+  "type": "reaction",
+  "anchor": "onb_sit_green",
+  "start": "out/onb-hero/anchors/onb_sit_green_comp_sharp.png",
+  "end": "out/onb-hero/anchors/onb_sit_green_comp_sharp.png",
+  "duration": 5,
+  "family": "tap_happy",
+  "status": "onboarding",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-18",
+      "action": "The action starts immediately, in the first second. Mikki opens his mouth in a big happy smile, wags his thin tail fast and does two small excited hops with his front paws on the cushion, then calms down and settles back into exactly the starting pose, looking at the viewer. Keep the dog exactly the same dog as in the first image: a small long-bodied black-and-tan dachshund with a black spiked collar and a plain blank round silver tag. The tag stays completely blank, with no text, letters, numbers or logo. His long floppy ears stay soft and hang down, and his ears never stand upright. His tail stays thin and smooth and never looks fluffy. He wears no clothing, harness or other accessory.",
+      "suffix_ids": [
+        "green_fast@1"
+      ],
+      "full_prompt": "The action starts immediately, in the first second. Mikki opens his mouth in a big happy smile, wags his thin tail fast and does two small excited hops with his front paws on the cushion, then calms down and settles back into exactly the starting pose, looking at the viewer. Keep the dog exactly the same dog as in the first image: a small long-bodied black-and-tan dachshund with a black spiked collar and a plain blank round silver tag. The tag stays completely blank, with no text, letters, numbers or logo. His long floppy ears stay soft and hang down, and his ears never stand upright. His tail stays thin and smooth and never looks fluffy. He wears no clothing, harness or other accessory. Static tripod shot. The background is one flat, even chroma-key green from edge to edge and it stays exactly the same in every frame: no room, no floor line, no horizon, no wall, no shadows or reflections on the background, no gradient, no vignette, no light changes. The blue-and-white striped cushion remains completely frozen, rigid, and locked in position. Nothing new appears: no people, no hands, no extra objects. The dog stays on the cushion the whole time. The dog begins in the exact pose of the first frame and returns to the exact pose of the final frame.",
+      "why": "Onboarding hero MK-O-03 (onboarding only, NOT part of wallpaper pack; reaction on tap): happy smile, fast thin-tail wag, two front-paw hops; green_fast@1 lively beat."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/onb-hero/raw",
+      "file": "out/onb-hero/raw/MK-O-03_t1.mp4",
+      "provider": "replicate",
+      "prediction_id": "9rx63mw5f9rmw0d2h3t94g630w",
+      "request_id": "9rx63mw5f9rmw0d2h3t94g630w",
+      "cost": 0.8999999999999999,
+      "start": "out/onb-hero/anchors/onb_sit_green_comp_sharp.png",
+      "end": "out/onb-hero/anchors/onb_sit_green_comp_sharp.png",
+      "suffix_ids": [
+        "green_fast@1"
+      ],
+      "anchor_file": "out/onb-hero/anchors/onb_sit_green_comp_sharp.png",
+      "anchor_role": "start_end",
+      "final": {
+        "stacked": "out/onb-hero/final/MK-O-03_t1_stacked.mp4",
+        "light": "out/onb-hero/final/MK-O-03_t1_light.mp4",
+        "dark": "out/onb-hero/final/MK-O-03_t1_dark.mp4",
+        "contact_sheet": "out/onb-hero/final/MK-O-03_t1_contact.png",
+        "edge_sheet": "out/onb-hero/final/MK-O-03_t1_edges.png"
+      },
+      "key_method": "soft chroma key #00B140 (q=G-max(R,B), 20..92) + unmix/despill",
+      "key_pass": true,
+      "flags": {
+        "identity": "ok (VLM contact hint; G1 anchor comp_sharp from approved source)",
+        "ears": "fail/watch (VLM: ears upright at f60; high airborne jump)",
+        "tag": "ok (blank; anchor + VLM contact hint)",
+        "cushion_still": "ok",
+        "cushion_visible_diff_mean_max": [
+          2.67,
+          5.19
+        ],
+        "green_flat": true,
+        "green_border_std_max": 1.36,
+        "green_median_rgb": [
+          0.38,
+          171.71,
+          60.67
+        ],
+        "seam": "ok (keyed frame0 vs last 0.0/p99 0.0; encoded decode floor 0.73/p99 11)",
+        "key_quality": "ok",
+        "key_method": "soft chroma key #00B140 (q=G-max(R,B), 20..92) + unmix/despill",
+        "key_metrics": {
+          "border_bg_alpha_lt10_worst": 1.0,
+          "border_bg_alpha_lt10_mean": 1.0,
+          "interior_alpha_gt245_min": 0.99916,
+          "interior_alpha_gt245_mean": 0.99994,
+          "soft_alpha_fraction_mean": 0.00707,
+          "soft_alpha_fraction_max": 0.01164,
+          "max_green_residual_after_despill": 0.0
+        },
+        "action": "opens mouth smile, tail wag, big airborne jump around f48-84, settles",
+        "watch": [
+          "DEFECT (single take, not repeated in t2): whole dog goes airborne/high — alpha top y188 vs anchor y478 (+290 px), area +25%; VLM at f60 says whole dog airborne and ears stand upright (violates 'small hops with front paws on cushion' and 'ears never stand upright')"
+        ]
+      },
+      "note": "generated 2026-12-18; run=onb-hero; duration=5s; start=out/onb-hero/anchors/onb_sit_green_comp_sharp.png; end=out/onb-hero/anchors/onb_sit_green_comp_sharp.png; prompt=green_fast@1 + action + character lock; Replicate primary; fallback did not fire; no verdict yet",
+      "verdict": "брак",
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-18",
+      "verdict_source": "chat 18 Dec",
+      "verdict_comment": "high jump, ears upright, lands lying"
+    },
+    {
+      "v": 1,
+      "run": "out/onb-hero/raw",
+      "file": "out/onb-hero/raw/MK-O-03_t2.mp4",
+      "provider": "replicate",
+      "prediction_id": "mfg12b6yvdrmw0d2h3v9e4et0m",
+      "request_id": "mfg12b6yvdrmw0d2h3v9e4et0m",
+      "cost": 0.8999999999999999,
+      "start": "out/onb-hero/anchors/onb_sit_green_comp_sharp.png",
+      "end": "out/onb-hero/anchors/onb_sit_green_comp_sharp.png",
+      "suffix_ids": [
+        "green_fast@1"
+      ],
+      "anchor_file": "out/onb-hero/anchors/onb_sit_green_comp_sharp.png",
+      "anchor_role": "start_end",
+      "final": {
+        "stacked": "out/onb-hero/final/MK-O-03_t2_stacked.mp4",
+        "light": "out/onb-hero/final/MK-O-03_t2_light.mp4",
+        "dark": "out/onb-hero/final/MK-O-03_t2_dark.mp4",
+        "contact_sheet": "out/onb-hero/final/MK-O-03_t2_contact.png",
+        "edge_sheet": "out/onb-hero/final/MK-O-03_t2_edges.png"
+      },
+      "key_method": "soft chroma key #00B140 (q=G-max(R,B), 20..92) + unmix/despill",
+      "key_pass": true,
+      "flags": {
+        "identity": "ok (VLM contact hint; G1 anchor comp_sharp from approved source)",
+        "ears": "ok (final VLM ears hanging)",
+        "tag": "ok (blank; anchor + VLM contact hint)",
+        "cushion_still": "ok",
+        "cushion_visible_diff_mean_max": [
+          3.01,
+          5.96
+        ],
+        "green_flat": true,
+        "green_border_std_max": 1.37,
+        "green_median_rgb": [
+          0.71,
+          171.1,
+          62.0
+        ],
+        "seam": "ok (keyed frame0 vs last 0.0/p99 0.0; encoded decode floor 0.73/p99 11)",
+        "key_quality": "ok",
+        "key_method": "soft chroma key #00B140 (q=G-max(R,B), 20..92) + unmix/despill",
+        "key_metrics": {
+          "border_bg_alpha_lt10_worst": 1.0,
+          "border_bg_alpha_lt10_mean": 1.0,
+          "interior_alpha_gt245_min": 0.99959,
+          "interior_alpha_gt245_mean": 0.99995,
+          "soft_alpha_fraction_mean": 0.00701,
+          "soft_alpha_fraction_max": 0.00985,
+          "max_green_residual_after_despill": 0.0
+        },
+        "action": "opens mouth smile, tail wag, front-paw hops with vertical extension (top y376, +102 px vs anchor), settles; VLM ears hanging, not airborne at f60",
+        "watch": [
+          "hop amplitude larger than 'small': alpha top y376 vs anchor 478 (+102 px), area +18%"
+        ]
+      },
+      "note": "generated 2026-12-18; run=onb-hero; duration=5s; start=out/onb-hero/anchors/onb_sit_green_comp_sharp.png; end=out/onb-hero/anchors/onb_sit_green_comp_sharp.png; prompt=green_fast@1 + action + character lock; Replicate primary; fallback did not fire; no verdict yet",
+      "verdict": "годен",
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-18",
+      "verdict_source": "chat 18 Dec"
+    }
+  ]
+}

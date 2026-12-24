@@ -1,0 +1,157 @@
+{
+  "id": "MK-O-05",
+  "animal": "mikki",
+  "series": "MK-O",
+  "onboarding": true,
+  "pack": null,
+  "type": "reaction",
+  "anchor": "onb_sit_green",
+  "start": "out/onb-hero/anchors/onb_sit_green_comp_sharp.png",
+  "end": "out/onb-hero/anchors/onb_sit_green_comp_sharp.png",
+  "duration": 5,
+  "family": "tap_spin",
+  "status": "onboarding",
+  "registry": null,
+  "place": "cushion",
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-18",
+      "action": "Mikki happily steps in place with all four paws to turn around in one complete 360-degree circle on the striped cushion, settling before facing the viewer again. Keep the dog exactly the same dog as in the first image: a small long-bodied black-and-tan dachshund with a black spiked collar and a plain blank round silver tag. The tag stays completely blank, with no text, letters, numbers or logo. His long floppy ears stay soft and hang down, and his ears never stand upright. His tail stays thin and smooth and never looks fluffy. He wears no clothing, harness or other accessory.",
+      "suffix_ids": [
+        "green_loop@1"
+      ],
+      "full_prompt": "Mikki happily steps in place with all four paws to turn around in one complete 360-degree circle on the striped cushion, settling before facing the viewer again. Keep the dog exactly the same dog as in the first image: a small long-bodied black-and-tan dachshund with a black spiked collar and a plain blank round silver tag. The tag stays completely blank, with no text, letters, numbers or logo. His long floppy ears stay soft and hang down, and his ears never stand upright. His tail stays thin and smooth and never looks fluffy. He wears no clothing, harness or other accessory. Static tripod shot. The background is one flat, even chroma-key green from edge to edge and it stays exactly the same in every frame: no room, no floor line, no horizon, no wall, no shadows or reflections on the background, no gradient, no vignette, no light changes. The blue-and-white striped cushion remains completely frozen, rigid, and locked in position. Nothing new appears: no people, no hands, no extra objects. Smooth, natural, continuous motion, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Onboarding hero MK-O-05 (onboarding only, NOT part of wallpaper pack; reaction on tap): in-place 360-degree spin on cushion, settles at viewer; green_loop@1."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/onb-hero/raw",
+      "file": "out/onb-hero/raw/MK-O-05_t1.mp4",
+      "provider": "replicate",
+      "prediction_id": "ktck20k609rmt0d2h3z8xc0g8m",
+      "request_id": "ktck20k609rmt0d2h3z8xc0g8m",
+      "cost": 0.8999999999999999,
+      "start": "out/onb-hero/anchors/onb_sit_green_comp_sharp.png",
+      "end": "out/onb-hero/anchors/onb_sit_green_comp_sharp.png",
+      "suffix_ids": [
+        "green_loop@1"
+      ],
+      "anchor_file": "out/onb-hero/anchors/onb_sit_green_comp_sharp.png",
+      "anchor_role": "start_end",
+      "final": {
+        "stacked": "out/onb-hero/final/MK-O-05_t1_stacked.mp4",
+        "light": "out/onb-hero/final/MK-O-05_t1_light.mp4",
+        "dark": "out/onb-hero/final/MK-O-05_t1_dark.mp4",
+        "contact_sheet": "out/onb-hero/final/MK-O-05_t1_contact.png",
+        "edge_sheet": "out/onb-hero/final/MK-O-05_t1_edges.png"
+      },
+      "key_method": "soft chroma key #00B140 (q=G-max(R,B), 20..92) + unmix/despill",
+      "key_pass": true,
+      "flags": {
+        "identity": "ok (VLM contact hint; G1 anchor comp_sharp from approved source)",
+        "ears": "ok",
+        "tag": "ok (blank; anchor + VLM contact hint)",
+        "cushion_still": "watch",
+        "cushion_visible_diff_mean_max": [
+          8.13,
+          16.79
+        ],
+        "green_flat": true,
+        "green_border_std_max": 1.33,
+        "green_median_rgb": [
+          0.48,
+          171.48,
+          62.67
+        ],
+        "seam": "ok (keyed frame0 vs last 0.0/p99 0.0; encoded decode floor 0.73/p99 11)",
+        "key_quality": "ok",
+        "key_method": "soft chroma key #00B140 (q=G-max(R,B), 20..92) + unmix/despill",
+        "key_metrics": {
+          "border_bg_alpha_lt10_worst": 1.0,
+          "border_bg_alpha_lt10_mean": 1.0,
+          "interior_alpha_gt245_min": 0.99917,
+          "interior_alpha_gt245_mean": 0.99993,
+          "soft_alpha_fraction_mean": 0.00661,
+          "soft_alpha_fraction_max": 0.00757,
+          "max_green_residual_after_despill": 0.0
+        },
+        "action": "steps in place and turns 360 degrees on cushion, settles facing viewer; VLM ok",
+        "watch": [
+          "cushion visible-pixel diff mean 8.13 / max 16.79 (higher than other clips; watch cushion deformation/occlusion during spin)"
+        ]
+      },
+      "note": "generated 2026-12-18; run=onb-hero; duration=5s; start=out/onb-hero/anchors/onb_sit_green_comp_sharp.png; end=out/onb-hero/anchors/onb_sit_green_comp_sharp.png; prompt=green_loop@1 + action + character lock; Replicate primary; fallback did not fire; no verdict yet",
+      "verdict": "годен",
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-18",
+      "verdict_source": "chat 18 Dec"
+    },
+    {
+      "v": 1,
+      "run": "out/onb-hero/raw",
+      "file": "out/onb-hero/raw/MK-O-05_t2.mp4",
+      "provider": "replicate",
+      "prediction_id": "r5x8cy0fshrmt0d2h40sqax1p0",
+      "request_id": "r5x8cy0fshrmt0d2h40sqax1p0",
+      "cost": 0.8999999999999999,
+      "start": "out/onb-hero/anchors/onb_sit_green_comp_sharp.png",
+      "end": "out/onb-hero/anchors/onb_sit_green_comp_sharp.png",
+      "suffix_ids": [
+        "green_loop@1"
+      ],
+      "anchor_file": "out/onb-hero/anchors/onb_sit_green_comp_sharp.png",
+      "anchor_role": "start_end",
+      "final": {
+        "stacked": "out/onb-hero/final/MK-O-05_t2_stacked.mp4",
+        "light": "out/onb-hero/final/MK-O-05_t2_light.mp4",
+        "dark": "out/onb-hero/final/MK-O-05_t2_dark.mp4",
+        "contact_sheet": "out/onb-hero/final/MK-O-05_t2_contact.png",
+        "edge_sheet": "out/onb-hero/final/MK-O-05_t2_edges.png"
+      },
+      "key_method": "soft chroma key #00B140 (q=G-max(R,B), 20..92) + unmix/despill",
+      "key_pass": true,
+      "flags": {
+        "identity": "ok (VLM contact hint; G1 anchor comp_sharp from approved source)",
+        "ears": "ok",
+        "tag": "ok (blank; anchor + VLM contact hint)",
+        "cushion_still": "watch",
+        "cushion_visible_diff_mean_max": [
+          5.14,
+          6.91
+        ],
+        "green_flat": true,
+        "green_border_std_max": 1.45,
+        "green_median_rgb": [
+          0.95,
+          173.43,
+          62.67
+        ],
+        "seam": "ok (keyed frame0 vs last 0.0/p99 0.0; encoded decode floor 0.73/p99 11)",
+        "key_quality": "ok",
+        "key_method": "soft chroma key #00B140 (q=G-max(R,B), 20..92) + unmix/despill",
+        "key_metrics": {
+          "border_bg_alpha_lt10_worst": 1.0,
+          "border_bg_alpha_lt10_mean": 1.0,
+          "interior_alpha_gt245_min": 0.99937,
+          "interior_alpha_gt245_mean": 0.99994,
+          "soft_alpha_fraction_mean": 0.00651,
+          "soft_alpha_fraction_max": 0.00775,
+          "max_green_residual_after_despill": 0.0
+        },
+        "action": "steps in place and turns 360 degrees on cushion, settles facing viewer; VLM ok",
+        "watch": [
+          "cushion visible-pixel diff mean 5.14 / max 6.91 (watch cushion during spin)"
+        ]
+      },
+      "note": "generated 2026-12-18; run=onb-hero; duration=5s; start=out/onb-hero/anchors/onb_sit_green_comp_sharp.png; end=out/onb-hero/anchors/onb_sit_green_comp_sharp.png; prompt=green_loop@1 + action + character lock; Replicate primary; fallback did not fire; no verdict yet",
+      "verdict": "брак",
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-18",
+      "verdict_source": "chat 18 Dec",
+      "verdict_comment": "turns back and forth several times, jerky"
+    }
+  ]
+}

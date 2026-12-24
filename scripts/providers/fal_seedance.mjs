@@ -30,7 +30,14 @@ loadEnv({ path: path.join(ROOT, ".env") });
 const ENDPOINT = "bytedance/seedance-2.0/image-to-video";
 const dryRun = process.argv.slice(2).includes("--dry-run");
 const MOCK_DIR = path.join(ROOT, "build", "mock_fal");
-const RUN = path.join(ROOT, "out", "loops-20");
+const RUN_REL = (() => {
+  const argv = process.argv.slice(2);
+  const eq = argv.find((item) => item.startsWith("--run="));
+  if (eq) return eq.slice("--run=".length);
+  const idx = argv.indexOf("--run");
+  return idx >= 0 && argv[idx + 1] && !argv[idx + 1].startsWith("--") ? argv[idx + 1] : "out/loops-20";
+})();
+const RUN = path.resolve(ROOT, RUN_REL);
 const RAW = dryRun ? MOCK_DIR : path.join(RUN, "raw");
 const PENDING = path.join(RAW, "_fal_pending.json");
 const COSTS = dryRun ? path.join(MOCK_DIR, "costs.csv") : path.join(RUN, "costs.csv");
@@ -145,8 +152,9 @@ async function generateClip(job, { cap, tag }) {
     const prompt = job.prompt ?? (job.prompt_file ? await readFile(path.join(ROOT, job.prompt_file), "utf8") : "");
     await writeFile(dest, Buffer.from("dry-run mock fal video\n"));
     const rel = path.relative(ROOT, dest).replaceAll("\\", "/");
+    const endRel = (job.no_last_frame || args.includes("--no-last-frame")) ? null : (job.end ?? job.start);
     await writeFile(dest.replace(/\.mp4$/, ".prediction.json"), `${JSON.stringify({ id, endpoint: ENDPOINT, request_id: `mock-fal-${id}`, status: "DRY_RUN", received_at: now() }, null, 2)}\n`, "utf8");
-    await writeFile(dest.replace(/\.mp4$/, ".prompt.json"), `${JSON.stringify({ id, version, start: job.start, endpoint: ENDPOINT, full_prompt: prompt.trim(), why: job.why ?? null, request_id: `mock-fal-${id}`, file: rel, generated_at: now(), dry_run: true }, null, 2)}\n`, "utf8");
+    await writeFile(dest.replace(/\.mp4$/, ".prompt.json"), `${JSON.stringify({ id, version, start: job.start, end: endRel, endpoint: ENDPOINT, full_prompt: prompt.trim(), why: job.why ?? null, request_id: `mock-fal-${id}`, file: rel, generated_at: now(), dry_run: true }, null, 2)}\n`, "utf8");
     await appendCost({
       timestamp: now(), label, provider: "fal", model: ENDPOINT, estimate_usd: 0, actual_usd: "",
       job_id: `mock-fal-${id}`, status: "dry-run", output: rel,
@@ -175,6 +183,9 @@ async function generateClip(job, { cap, tag }) {
     const prompt = job.prompt ?? (job.prompt_file ? await readFile(path.join(ROOT, job.prompt_file), "utf8") : null);
     if (!prompt || !prompt.trim()) throw new Error(`[${id}] missing prompt`);
     const anchorUrl = await uploadAnchor(job.start);
+    const noLast = job.no_last_frame || args.includes("--no-last-frame");
+    const endPath = job.end ?? job.start;
+    const endUrl = noLast ? null : (endPath !== job.start ? await uploadAnchor(endPath) : anchorUrl);
     const input = {
       prompt: prompt.trim(),
       image_url: anchorUrl,
@@ -184,15 +195,16 @@ async function generateClip(job, { cap, tag }) {
       generate_audio: false,
       codec: "H264",
     };
-    if (!(job.no_last_frame || args.includes("--no-last-frame"))) input.end_image_url = anchorUrl;
+    if (!noLast) input.end_image_url = endUrl;
     const submitted = await fal.queue.submit(ENDPOINT, { input });
     entry = {
-      id, version, file, start: job.start,
+      id, version, file, start: job.start, end: endPath,
       request_id: submitted.request_id,
       endpoint: ENDPOINT,
       submitted_at: now(),
       status: "submitted",
       anchor_url: anchorUrl,
+      end_url: endUrl,
       prompt: prompt.trim(),
     };
     pendingList.push(entry);
@@ -220,7 +232,7 @@ async function generateClip(job, { cap, tag }) {
   if (!videoUrl) throw new Error(`[${id}] fal returned no video url`);
   await download(videoUrl, dest);
   await writeFile(dest.replace(/\.mp4$/, ".prediction.json"), `${JSON.stringify({ id, endpoint: ENDPOINT, request_id: entry.request_id, status: "COMPLETED", output: result.data, seed: result.data?.seed ?? null, received_at: now() }, null, 2)}\n`, "utf8");
-  await writeFile(dest.replace(/\.mp4$/, ".prompt.json"), `${JSON.stringify({ id, version, start: job.start, end: (job.no_last_frame || args.includes("--no-last-frame")) ? null : job.start, duration: DURATION, endpoint: ENDPOINT, action: job.action ?? null, full_prompt: (entry.prompt ?? job.prompt ?? "").trim() || null, suffix_ids: job.suffix_ids ?? null, why: job.why ?? null, request_id: entry.request_id, file: path.relative(ROOT, dest).replaceAll("\\", "/"), generated_at: now() }, null, 2)}\n`, "utf8");
+  await writeFile(dest.replace(/\.mp4$/, ".prompt.json"), `${JSON.stringify({ id, version, start: job.start, end: (job.no_last_frame || args.includes("--no-last-frame")) ? null : (job.end ?? job.start), duration: DURATION, endpoint: ENDPOINT, action: job.action ?? null, full_prompt: (entry.prompt ?? job.prompt ?? "").trim() || null, suffix_ids: job.suffix_ids ?? null, why: job.why ?? null, request_id: entry.request_id, file: path.relative(ROOT, dest).replaceAll("\\", "/"), generated_at: now() }, null, 2)}\n`, "utf8");
 
   entry.status = "downloaded";
   entry.downloaded_at = now();
@@ -249,6 +261,7 @@ async function main() {
       id: arg("id"),
       file: arg("file"),
       start: arg("start"),
+      end: arg("end") ?? null,
       version: Number(arg("version") ?? 1),
       prompt_file: arg("prompt-file"),
       why: arg("why"),

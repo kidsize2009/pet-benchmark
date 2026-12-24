@@ -37,7 +37,8 @@ const has = (name) => args.includes(`--${name}`);
 
 const DRY = has("dry-run");
 const SELF_CHECK = has("self-check");
-const RUN = path.join(ROOT, "out", "loops-20");
+const RUN_REL = arg("run") ?? "out/loops-20";
+const RUN = path.resolve(ROOT, RUN_REL);
 const RAW = path.join(RUN, "raw");
 const MOCK_DIR = path.join(ROOT, "build", "mock_replicate");
 const STORE = DRY ? MOCK_DIR : RAW;
@@ -108,18 +109,20 @@ async function readPending() { try { return JSON.parse(await readFile(PENDING, "
 async function writePending(list) { await mkdir(STORE, { recursive: true }); await writeFile(PENDING, `${JSON.stringify(list, null, 2)}\n`, "utf8"); }
 
 /* ---------- mock provider ---------- */
-const mock = { created: 0, polls: {}, canceled: {}, slow: null, fast: null, downloads: [], cancels: 0 };
+const mock = { created: 0, polls: {}, canceled: {}, slow: null, fast: null, downloads: [], cancels: 0, inputs: [], slowIds: new Set() };
 function mockCreate(input) {
   mock.created += 1;
+  mock.inputs.push(input);
   const id = `mock-pred-${mock.created}`;
   mock.polls[id] = 0;
   if (!mock.slow) mock.slow = id; else mock.fast = id;
+  if (String(input?.prompt ?? "").toLowerCase().includes("timeout")) mock.slowIds.add(id);
   return id;
 }
 function mockPoll(id) {
   mock.polls[id] = (mock.polls[id] || 0) + 1;
   const n = mock.polls[id];
-  if (id === mock.slow) {
+  if (id === mock.slow || mock.slowIds.has(id)) {
     if (n <= 2) return { id, status: "processing" };
     if (mock.canceled[id] && n >= 3) return { id, status: "succeeded", output: `mock://replicate/${id}.mp4`, metrics: {} };
     return { id, status: "processing" };
@@ -201,7 +204,9 @@ async function submitFal(job) {
     "--prompt-file", path.relative(ROOT, promptFile).replaceAll("\\", "/"),
     "--why", `${job.why ?? ""}; fallback after Replicate timeout`.trim(),
     "--tag", TAG,
+    "--run", RUN_REL,
   ];
+  if (job.end) childArgs.push("--end", job.end);
   if (CAP > 0) childArgs.push("--cap", String(CAP));
   if (job.no_last_frame) childArgs.push("--no-last-frame");
   if (DRY) childArgs.push("--dry-run");
@@ -243,7 +248,7 @@ async function runJob(job, pending) {
   const dest = path.join(STORE, file);
   let entry = pending.find((e) => e.id === job.id && e.file === file);
   if (!entry) {
-    entry = { id: job.id, file, start: job.start, prompt_file: job.prompt_file ?? null, why: job.why ?? null, status: "new", cancel_attempts: 0, created_at: now() };
+    entry = { id: job.id, file, start: job.start, end: job.end ?? null, prompt_file: job.prompt_file ?? null, why: job.why ?? null, status: "new", cancel_attempts: 0, created_at: now() };
     pending.push(entry);
     await writePending(pending);
   }
@@ -272,6 +277,7 @@ async function runJob(job, pending) {
     const prompt = job.prompt ?? (job.prompt_file ? await readFile(path.join(ROOT, job.prompt_file), "utf8") : "");
     if (!prompt || !prompt.trim()) throw new Error(`[${job.id}] missing prompt`);
     const anchorUrl = await uploadImage(job.start);
+    const endUrl = job.end && job.end !== job.start ? await uploadImage(job.end) : anchorUrl;
     const input = {
       image: anchorUrl,
       prompt: prompt.trim(),
@@ -280,12 +286,13 @@ async function runJob(job, pending) {
       aspect_ratio: "9:16",
       generate_audio: false,
     };
-    if (!job.no_last_frame) input.last_frame_image = anchorUrl;
+    if (!job.no_last_frame) input.last_frame_image = endUrl;
     predictionId = await createPrediction(input);
     entry.prediction_id = predictionId;
     entry.status = "submitted";
     entry.submitted_at = now();
     entry.anchor_url = anchorUrl;
+    entry.end_url = endUrl;
     await writePending(pending); // prediction id persisted BEFORE polling
     await log("replicate_submitted", { id: job.id, prediction_id: predictionId });
     console.log(`[${job.id}] submitted ${predictionId}`);
@@ -393,11 +400,13 @@ async function loadJobs() {
     return Array.isArray(data) ? data : data.jobs;
   }
   if (arg("id")) {
-    return [{ id: arg("id"), file: arg("file") ?? `${arg("id")}.mp4`, start: arg("start"), prompt_file: arg("prompt-file"), prompt: arg("prompt"), why: arg("why") ?? "" }];
+    return [{ id: arg("id"), file: arg("file") ?? `${arg("id")}.mp4`, start: arg("start"), end: arg("end") ?? null, prompt_file: arg("prompt-file"), prompt: arg("prompt"), why: arg("why") ?? "" }];
   }
   if (DRY && SELF_CHECK) {
     return [
       { id: "MOCK-TIMEOUT", file: "MOCK-TIMEOUT.mp4", start: "build/guide_64a.png", prompt: "mock prompt for the timeout job", why: "dry-run timeout job" },
+      { id: "MOCK-TIMEOUT-END", file: "MOCK-TIMEOUT-END.mp4", start: "out/onb-hero/anchors/onb_cushion_green.png", end: "out/onb-hero/anchors/onb_sit_green_comp_sharp.png", prompt: "mock prompt for the timeout end!=start job", why: "dry-run timeout end frame job" },
+      { id: "MOCK-END", file: "MOCK-END.mp4", start: "out/onb-hero/anchors/onb_cushion_green.png", end: "out/onb-hero/anchors/onb_sit_green_comp_sharp.png", prompt: "mock prompt for the end!=start job", why: "dry-run end frame job" },
       { id: "MOCK-OK", file: "MOCK-OK.mp4", start: "build/guide_64a.png", prompt: "mock prompt for the normal job", why: "dry-run normal job" },
     ];
   }
@@ -412,7 +421,18 @@ async function main() {
     const first = { created: mock.created, cancels: mock.cancels, downloads: mock.downloads.length };
     await runAll(jobs);
     const second = { created: mock.created, cancels: mock.cancels, downloads: mock.downloads.length };
-    console.log(JSON.stringify({ self_check: true, first, second, created_total: mock.created, ok: mock.created === jobs.length }, null, 2));
+    // verify both providers send the entry's own end frame; existing no-end jobs keep start=end behavior
+    const repEndOk = mock.inputs.some((inp) => String(inp.image).endsWith("onb_cushion_green.png") && String(inp.last_frame_image).endsWith("onb_sit_green_comp_sharp.png"));
+    const repDefaultOk = mock.inputs.some((inp) => String(inp.image).endsWith("guide_64a.png") && inp.last_frame_image === inp.image);
+    const mockPrompts = {};
+    for (const f of ["MOCK-TIMEOUT_fal.prompt.json", "MOCK-TIMEOUT-END_fal.prompt.json"]) {
+      try { mockPrompts[f] = JSON.parse(await readFile(path.join(FAL_STORE, f), "utf8")); } catch { mockPrompts[f] = null; }
+    }
+    const falEndOk = Boolean(mockPrompts["MOCK-TIMEOUT-END_fal.prompt.json"] && String(mockPrompts["MOCK-TIMEOUT-END_fal.prompt.json"].end).endsWith("onb_sit_green_comp_sharp.png"));
+    const falDefaultOk = Boolean(mockPrompts["MOCK-TIMEOUT_fal.prompt.json"] && mockPrompts["MOCK-TIMEOUT_fal.prompt.json"].end === "build/guide_64a.png");
+    const endCheck = { replicate_end_frame_ok: repEndOk, replicate_default_ok: repDefaultOk, fal_end_frame_ok: falEndOk, fal_default_ok: falDefaultOk };
+    const ok = mock.created === jobs.length && second.created === first.created && Object.values(endCheck).every(Boolean);
+    console.log(JSON.stringify({ self_check: true, first, second, created_total: mock.created, end_frame_check: endCheck, ok }, null, 2));
     return;
   }
   await runAll(jobs);

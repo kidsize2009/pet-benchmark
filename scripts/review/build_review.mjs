@@ -42,6 +42,7 @@ Options:
   --raw-all             Add every .mp4 in the raw dir as a raw entry
   --raw-dir <subfolder> Raw clips folder (default: raw)
   --dog-box x0,y0,x1,y1 Dog box for jerk detection (default: 30,660,450,1200)
+  --cushion-box x0,y0,x1,y1 Cushion band for stillness check (default: 80,1112,360,1162)
   --exclude <regex>     Skip clip basenames matching the regex
   --include <regex>     Keep only clip basenames matching the regex
   --help                Show this help
@@ -67,6 +68,7 @@ function parseArgs(argv) {
     rawAll: false,
     rawDir: "raw",
     dogBox: DOG_BOX,
+    cushionBox: CUSHION_BOX,
     exclude: null,
     include: null,
   };
@@ -95,6 +97,12 @@ function parseArgs(argv) {
         throw new Error("--dog-box expects x0,y0,x1,y1");
       }
       opts.dogBox = box;
+    } else if (arg === "--cushion-box") {
+      const box = String(argv[++i] || "").split(",").map((value) => Number(value.trim()));
+      if (box.length !== 4 || box.some((value) => !Number.isFinite(value))) {
+        throw new Error("--cushion-box expects x0,y0,x1,y1");
+      }
+      opts.cushionBox = box;
     } else if (arg === "--exclude") {
       opts.exclude = argv[++i];
     } else if (arg === "--include") {
@@ -1172,7 +1180,7 @@ async function buildClip(entry, opts, runDir, reviewDir, ctx) {
     metrics.jerk_count = jerks.length;
 
     // Cushion band: static-cushion check against frame 0.
-    const cushion = await cushionDiffs(entry.sourcePath);
+    const cushion = await cushionDiffs(entry.sourcePath, opts.cushionBox);
     metrics.cushion_max = cushion.max;
     metrics.cushion_max_frame = cushion.maxFrame;
     metrics.cushion_flag = cushion.flagged ? 1 : 0;
