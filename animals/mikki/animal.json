@@ -1,0 +1,445 @@
+{
+  "id": "mikki",
+  "identity": {
+    "name": "Mikki",
+    "promptNoun": "dog"
+  },
+  "species": "dog",
+  "breed": "miniature dachshund (black-and-tan, smooth-haired)",
+  "idPrefix": "MK",
+  "idPrefixStatus": "approved in use",
+  "pronoun": "his",
+  "subjectPronoun": "He",
+  "packId": "mikki_room_v2_2_3",
+  "status": "complete",
+  "reference": {
+    "closeup": "inputs/breeds/closeup/dachshund_mikki.jpg",
+    "app": "inputs/breeds/app/dachshund_mikki.jpg"
+  },
+  "character": "out/taksa2-base/character.md",
+  "wikiCard": null,
+  "frame": {
+    "width": 720,
+    "height": 1280,
+    "fps": 24
+  },
+  "safeZone": {
+    "x0": 80,
+    "x1": 640,
+    "topEmptyFraction": 0.33
+  },
+  "plates": {
+    "morning": "out/exp/e4b_raw_v2/mikki_room_v2/bg_morning.png",
+    "day": "out/exp/e4b_raw_v2/mikki_room_v2/bg_day.png",
+    "evening": "out/exp/e4b_raw_v2/mikki_room_v2/bg_evening.png",
+    "night": "out/exp/e4b_raw_v2/mikki_room_v2/bg_night.png",
+    "emptyDay": "out/base-pack/b7/bookend/canon/day_empty.png",
+    "emptyNight": null
+  },
+  "cushion": {
+    "center": [
+      219,
+      1099.5
+    ],
+    "ellipse": [
+      148,
+      62.5
+    ],
+    "detectedCenter": [
+      218,
+      1103.5
+    ],
+    "detectedEllipse": [
+      147,
+      62.5
+    ],
+    "heightFraction": 0.86,
+    "notes": "anchor kept at (219, 1099.5); detected cushion is 4 px lower (puffier bottom, top edge unchanged)"
+  },
+  "places": {
+    "cushion": {
+      "contactPoint": [
+        219,
+        1099.5
+      ],
+      "support": "cushion",
+      "notes": "main support"
+    },
+    "floor": {
+      "contactPoint": null,
+      "support": "floor or rug",
+      "notes": "unknown exact contact point"
+    },
+    "rug": {
+      "contactPoint": null,
+      "support": "floor or rug",
+      "notes": "unknown exact contact point"
+    },
+    "sun": {
+      "contactPoint": [
+        570,
+        1135
+      ],
+      "support": "floor or rug",
+      "notes": "sun patch; contact from anchor3d shadow_stage1"
+    },
+    "window": {
+      "contactPoint": null,
+      "support": "windowsill",
+      "notes": "front paws on sill; exact contact null"
+    },
+    "windowSill": {
+      "contactPoint": null,
+      "support": "windowsill",
+      "notes": "canon file out/base-pack/b6/bookend/canon/day_window_sill.png"
+    },
+    "door": {
+      "contactPoint": [
+        530,
+        1005
+      ],
+      "support": "floor",
+      "notes": "from MK-S-64a target contact"
+    },
+    "bowls": {
+      "contactPoint": null,
+      "support": "floor",
+      "notes": "unknown exact contact point"
+    },
+    "armchair": {
+      "contactPoint": null,
+      "support": "armchair",
+      "notes": "unknown exact contact point"
+    }
+  },
+  "roomNouns": {
+    "support": {
+      "cushion": "cushion",
+      "floor": "floor or rug",
+      "windowsill": "windowsill",
+      "window": "windowsill",
+      "door": "wooden door",
+      "bowls": "bowls",
+      "armchair": "armchair"
+    },
+    "supportSentences": {
+      "cushion": "All four paws stay on the cushion.",
+      "floor": "The paws stay on the floor or rug.",
+      "window": "The dog stays at the window with its front paws on the windowsill the whole time and does not walk anywhere.",
+      "place": "The dog stays in the same spot the whole time and does not walk anywhere.",
+      "free": "The dog stays on the cushion the whole time.",
+      "run": "The dog stays inside the frame the whole time. Nothing new appears in the room. No teleporting, no sudden snaps.",
+      "none": ""
+    },
+    "stillObjects": {
+      "base": "blue-and-white striped cushion, armchair, plaid blanket",
+      "withRugDoor": "blue-and-white striped cushion, armchair, plaid blanket, rug, door",
+      "withBowls": "blue-and-white striped cushion, armchair, plaid blanket, rug, door, bowls",
+      "full": "blue-and-white striped cushion, armchair, plaid blanket, wooden door, hanging leash, two bowls",
+      "cushionOnly": "blue-and-white striped cushion"
+    },
+    "window": "The window view stays exactly the same.",
+    "supportLook": {
+      "cushion": "blue-and-white striped cushion",
+      "floor": "floor or rug",
+      "rug": "floor or rug",
+      "sun": "floor or rug",
+      "windowsill": "windowsill",
+      "window": "windowsill",
+      "door": "wooden door",
+      "bowls": "bowls",
+      "armchair": "armchair"
+    },
+    "supportSurface": {
+      "cushion": "stripes",
+      "floor": "floor",
+      "windowsill": "sill",
+      "window": "sill",
+      "armchair": "armchair",
+      "door": "threshold",
+      "bowls": "bowls"
+    },
+    "supportStriped": {
+      "cushion": "striped cushion",
+      "floor": "floor or rug",
+      "windowsill": "windowsill",
+      "window": "windowsill",
+      "door": "wooden door",
+      "bowls": "bowls",
+      "armchair": "armchair"
+    },
+    "promptClauses": {
+      "windowLock": "The window, the sill, the wooden door, the hanging leash and the two bowls stay completely still and locked in place."
+    }
+  },
+  "sizeCanon": {
+    "file": "out/base-pack/b1/bookend/canon/day_standing.png",
+    "pose": "standing",
+    "heightPx": 230,
+    "frameHeightPct": 18,
+    "maskArea": 27178,
+    "notes": "S18 standing day; bbox 190x230; cushion ellipse 148 x 62.5 at (219, 1099.5)"
+  },
+  "headWidthCanon": {
+    "cushion": {
+      "px": 151,
+      "tolerancePct": 5
+    },
+    "door": {
+      "px": 101,
+      "tolerancePct": 5
+    },
+    "window": {
+      "px": 133,
+      "tolerancePct": 5
+    },
+    "armchair": {
+      "px": 108,
+      "tolerancePct": 5
+    },
+    "floor": {
+      "px": null,
+      "tolerancePct": 5,
+      "method": "perspective fit on contact Y"
+    }
+  },
+  "anchors": {
+    "day_standing": {
+      "file": "out/base-pack/b1/bookend/canon/day_standing.png",
+      "pose": "standing",
+      "phase": "day",
+      "place": "cushion",
+      "status": "approved"
+    },
+    "day_sitting": {
+      "file": "out/base-pack/b1/bookend/canon/day_sitting.png",
+      "pose": "sitting",
+      "phase": "day",
+      "place": "cushion",
+      "status": "approved"
+    },
+    "day_lying": {
+      "file": "out/base-pack/b1/bookend/canon/day_lying.png",
+      "pose": "lying",
+      "phase": "day",
+      "place": "cushion",
+      "status": "approved"
+    },
+    "day_sleeping": {
+      "file": "out/base-pack/b1/bookend/canon/day_sleeping.png",
+      "pose": "sleeping",
+      "phase": "day",
+      "place": "cushion",
+      "status": "approved"
+    },
+    "night_standing": {
+      "file": "out/base-pack/b1/bookend/canon/night_standing.png",
+      "pose": "standing",
+      "phase": "night",
+      "place": "cushion",
+      "status": "approved"
+    },
+    "night_lying": {
+      "file": "out/base-pack/b1/bookend/canon/night_lying.png",
+      "pose": "lying",
+      "phase": "night",
+      "place": "cushion",
+      "status": "approved"
+    },
+    "night_sleeping": {
+      "file": "out/base-pack/b1/bookend/canon/night_sleeping.png",
+      "pose": "sleeping",
+      "phase": "night",
+      "place": "cushion",
+      "status": "approved"
+    },
+    "day_rest": {
+      "file": "out/base-pack/b4/canon/day_rest.png",
+      "pose": "lying",
+      "phase": "day",
+      "place": "cushion",
+      "status": "approved"
+    },
+    "day_sleep_side": {
+      "file": "out/base-pack/b4/canon/day_sleep_side.png",
+      "pose": "side_sleep",
+      "phase": "day",
+      "place": "cushion",
+      "status": "approved"
+    },
+    "day_window": {
+      "file": "out/base-pack/b4/canon/day_window.png",
+      "pose": "sitting",
+      "phase": "day",
+      "place": "cushion",
+      "status": "approved"
+    },
+    "night_rest": {
+      "file": "out/base-pack/b4/canon/night_rest.png",
+      "pose": "lying",
+      "phase": "night",
+      "place": "cushion",
+      "status": "approved"
+    },
+    "night_sleep_side": {
+      "file": "out/base-pack/b4/canon/night_sleep_side.png",
+      "pose": "side_sleep",
+      "phase": "night",
+      "place": "cushion",
+      "status": "approved"
+    },
+    "day_window_sill": {
+      "file": "out/base-pack/b6/bookend/canon/day_window_sill.png",
+      "pose": "standing",
+      "phase": "day",
+      "place": "window",
+      "status": "approved"
+    },
+    "day_door": {
+      "file": "out/base-pack/b6/bookend/canon/day_door.png",
+      "pose": "sitting",
+      "phase": "day",
+      "place": "door",
+      "status": "approved"
+    },
+    "day_door_wait": {
+      "file": "out/base-pack/b6/bookend/canon/day_door_wait.png",
+      "pose": "sitting",
+      "phase": "day",
+      "place": "door",
+      "status": "approved"
+    },
+    "day_bowls": {
+      "file": "out/base-pack/b6/bookend/canon/day_bowls.png",
+      "pose": "sitting",
+      "phase": "day",
+      "place": "bowls",
+      "status": "approved"
+    },
+    "day_bowls_eat": {
+      "file": "out/base-pack/b6/bookend/canon/day_bowls_eat.png",
+      "pose": "standing",
+      "phase": "day",
+      "place": "bowls",
+      "status": "approved"
+    },
+    "day_belly_up": {
+      "file": "out/loops-20/anchors4e/MK-S-57_anchor.png",
+      "pose": "belly_up",
+      "phase": "day",
+      "place": "cushion",
+      "status": "approved"
+    },
+    "night_belly_up": {
+      "file": "out/loops-20/anchors4f/MK-S-58b_anchor.png",
+      "pose": "belly_up",
+      "phase": "night",
+      "place": "cushion",
+      "status": "approved"
+    },
+    "day_chin_on_paws": {
+      "file": "out/loops-20/anchors3/MK-S-50b_anchor.png",
+      "pose": "lying",
+      "phase": "day",
+      "place": "cushion",
+      "status": "approved"
+    },
+    "night_donut": {
+      "file": "out/loops-20/anchors3/MK-S-59b_anchor.png",
+      "pose": "curled",
+      "phase": "night",
+      "place": "cushion",
+      "status": "approved"
+    },
+    "day_frog_sploot": {
+      "file": "out/loops-20/anchors3/MK-S-60_anchor.png",
+      "pose": "frog_sploot",
+      "phase": "day",
+      "place": "floor",
+      "status": "approved"
+    },
+    "day_sun_spot": {
+      "file": "out/loops-20/anchors3d/MK-S-61_anchor.png",
+      "pose": "side_lying",
+      "phase": "day",
+      "place": "floor",
+      "status": "approved"
+    },
+    "day_guard_toy": {
+      "file": "out/loops-20/anchors3d/MK-S-62_anchor.png",
+      "pose": "lying",
+      "phase": "day",
+      "place": "cushion",
+      "status": "approved"
+    },
+    "day_chew_toy": {
+      "file": "out/loops-20/anchors3f/MK-S-63b_anchor.png",
+      "pose": "lying",
+      "phase": "day",
+      "place": "cushion",
+      "status": "approved"
+    },
+    "day_door_lying": {
+      "file": "out/loops-20/anchors3f/MK-S-64a_c1_anchor.png",
+      "pose": "lying",
+      "phase": "day",
+      "place": "door",
+      "status": "approved"
+    },
+    "day_armchair_sleep": {
+      "file": "out/room-v2/armchair-sleep/base_day_armchair_sleep_S18_son3.png",
+      "pose": "belly_up",
+      "phase": "day",
+      "place": "armchair",
+      "status": "approved"
+    },
+    "day_under_blanket": {
+      "file": "out/loops-20/anchors/day_under_blanket.png",
+      "pose": "lying",
+      "phase": "day",
+      "place": "cushion",
+      "status": "unapproved"
+    },
+    "night_under_blanket": {
+      "file": "out/loops-20/anchors/night_under_blanket.png",
+      "pose": "lying",
+      "phase": "night",
+      "place": "cushion",
+      "status": "unapproved"
+    }
+  },
+  "speciesRules": {
+    "forbiddenWords": [],
+    "forbiddenPhrases": [],
+    "forbiddenFeatureRules": [
+      {
+        "pattern": "\\bears?\\s+(?:perk\\s+)?up\\b",
+        "message": "latest version uses \"ears up\"/\"ears perk up\"; use the floppy-ear wording",
+        "historicalAcceptedWarning": "historical accepted prompt uses \"ears up\"/\"ears perk up\"; new prompts must use the floppy-ear wording"
+      }
+    ],
+    "featuresSeedanceBreaks": [
+      "ears up / ears perk up -> erect Doberman-like ears (rule 22): use long floppy ears wording",
+      "fast tail wag -> fluffy tail (rule 19): keep the tail thin and smooth",
+      "loose lips / breathing: rule 26 no visible breath, steam or mist"
+    ],
+    "rule25Enabled": true,
+    "rule26Breath": true,
+    "promptClauses": {
+      "keepIdentity": "Keep the dog exactly the same dog as in the first image: a small long-bodied black-and-tan dachshund with a black spiked collar and a plain blank round silver tag. The tag stays completely blank, with no text, letters, numbers or logo. His long floppy ears stay soft and hang down, and his ears never stand upright. His tail stays thin and smooth and never looks fluffy. He wears no clothing, harness or other accessory.",
+      "softFloppyEars": "The soft floppy ears stay long, soft and hanging.",
+      "earsStay": "The ears stay long, soft and hanging.",
+      "floppyEarsHang": "His long floppy ears stay soft and hang down, and his ears never stand upright.",
+      "earsNeverUpright": "His ears never stand upright.",
+      "earsLiftSwing": "his long floppy ears lift slightly at the base and swing forward, staying soft and hanging down, ",
+      "earsLiftFall": ", the soft floppy ears lift slightly at the base and fall back",
+      "earsModifier": "long floppy"
+    }
+  },
+  "budgetsUsd": {
+    "pilot": 10,
+    "batch": 16,
+    "batchUsd": null
+  },
+  "notes": "Filled from existing data only: scripts/pack_v2/config/mikki.json, the skill reference, prompts/library/mikki and anchor metadata. Null fields are unknown and listed in the stage 0 report."
+}

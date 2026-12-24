@@ -1,0 +1,27 @@
+{
+  "motion": "sleep_side_to_curl",
+  "type": "transition",
+  "duration": 6,
+  "action_template": "The {Animal} sleeping on {pronoun} side slowly draws {pronoun} legs in, rolls onto {pronoun} belly and curls up into a ball with {pronoun} nose near {pronoun} tail. {Pronoun} eyes stay closed the whole time.",
+  "start_pose": "side_sleep",
+  "end_pose": "sleeping",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-S-33"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-S-33 v1 (curl_up); wording of the accepted version."
+}

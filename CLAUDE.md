@@ -27,11 +27,11 @@ For any pack work load the skill **pawscreen-pack** (`.claude/skills/pawscreen-p
 - Report: `C:\MyProjects\_reports\pet-benchmark-<animal>-<stage>.md` (template in the skill). Russian summary first: what is ready, what to look at and where, decisions needed, money spent.
 
 ## Layout
-- `prompts/` - library (`library/<animal>/<ID>.json`), `rules.md`, `suffixes.json`, `STATS.md`.
-- `scripts/prompts/` - new, lint, generate (`--dry-run`, `--cap`), stats. `scripts/providers/` - `seedance_fallback.mjs` (Replicate -> fal after 15 min), `fal_seedance.mjs`. `scripts/review/` - build_review, server (http://127.0.0.1:5178), apply_verdicts. `scripts/qa/` - size sheet, scale anchor, drift. `scripts/pack/` - Mikki v1 pack tools (bookend, grade, export).
-- Pack v2 builder: `out/exp/_work/e4b_raw_v2/` (untracked; stage 0 of the skill moves it to `scripts/pack_v2/`). Spec: `out/exp/e4b_raw_v2/mikki_room_v2/APP_SPEC.md`.
-- Animals: `animals/<id>/animal.json` + `character.md` (from stage 1). References: `inputs/breeds/`, `inputs/cats/` (`closeup/` named tag, `app/` blank tag).
-- Mikki: wiki «20 Конвейер пака», «12 Пресет Mikki», «14 Решения»; loops-20 in `out/loops-20/`.
+- `prompts/` - library (`library/<animal>/<ID>.json`), `rules.md`, `suffixes.json` (Mikki texts byte-identical), `tail_templates.json` (tails rendered from the animal passport), `motions/<motion>.json` (reusable accepted motions; `_avoid.json` rejected-only list), `STATS.md`.
+- `scripts/prompts/` - `lib.mjs`, new (`--animal <id> --motion <motion>`), lint, generate (`--dry-run`, `--cap`; prepares start/end inputs on new runs), stats; all take `--animal <id>` or `PAWSCREEN_ANIMAL` (default `mikki`). `scripts/providers/` - `seedance_fallback.mjs` (Replicate -> fal after 15 min; prepares inputs on new runs), `fal_seedance.mjs`. `scripts/review/` - build_review, server (http://127.0.0.1:5178), apply_verdicts. `scripts/qa/` - size sheet, scale anchor (plates from the passport), drift. `scripts/anchors/` - animal-aware anchor tools: `prepare_input.py` (one zoom rule), `anchor3d.py`, `rematte.py`, `matte_fal.mjs` (paid matting behind `--cap`), `matte_color.py`, `anchor_tools.py` (matte/clean/scale/seat/composite/check/size-sheet/edges-sheet). `scripts/animals/validate_passport.py` validates passports. `scripts/pack/` - Mikki v1 pack tools (bookend, grade, export).
+- Pack v2 builder: `scripts/pack_v2/` (`build_pack.py --animal mikki --out build/pack_v2_repro`, config `config/mikki.json`, spec `data/APP_SPEC.md`, tests `python -m unittest discover -s scripts/pack_v2/tests`).
+- Animals: `animals/<id>/animal.json` (single source for every animal-specific value: identity, plates, cushion, places, roomNouns, head-width canon, anchors, species rules, budgets, packId) + `character.md` (from stage 1). References: `inputs/breeds/`, `inputs/cats/` (`closeup/` named tag, `app/` blank tag). Tail templates are rendered from the passport.
+- Mikki: wiki «20 Конвейер пака», «12 Пресет Mikki», «14 Решения»; loops-20 in `out/loops-20/`. Daisy: `animals/daisy/animal.json` (template + wiki card; prefix DS proposed; cushion ~70%).
 
 ## Tools on this machine
 Windows, PowerShell; Node (sharp, @fal-ai/client, dotenv), Python 3 (numpy, PIL, OpenCV), ffmpeg/ffprobe. Draw sheet labels with PIL and `C:\Windows\Fonts\arial.ttf` (sharp's SVG text rendered blank).

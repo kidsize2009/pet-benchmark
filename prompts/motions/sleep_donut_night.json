@@ -1,0 +1,30 @@
+{
+  "motion": "sleep_donut_night",
+  "type": "idle",
+  "duration": 5,
+  "action_template": "The {Animal} sleeps curled in a tight ring on the {support}, nose tucked under the tail, eyes closed. Slow, deep breathing: the ribcage rises and falls; one ear twitches once; the tip of the tail flicks once. The body stays curled in the same ring the whole time and the head stays tucked; the {Animal} does not stretch, uncurl or lift its head. The action unfolds slowly in the middle of the clip, and in the last second the {Animal} is back in exactly the starting pose.",
+  "start_pose": "curled",
+  "end_pose": "curled",
+  "place": "cushion",
+  "phases": [
+    "night"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "cat curled in a ring; keep the tail fluffy and the body curled (fluffy fur can look like a size change)",
+  "suffix_ids": [
+    "loop_night@1"
+  ],
+  "source_entries": [
+    "MK-S-59"
+  ],
+  "source_version": 3,
+  "takes": 2,
+  "accepted": 2,
+  "known_defects": [
+    {
+      "defect": "visible breath/steam/mist from the nose",
+      "rule": "add \"No visible breath, steam or mist in the air.\" (rule 26, 24 Dec)"
+    }
+  ],
+  "why": "Extracted from accepted MK-S-59 v3 (donut); wording of the accepted version."
+}

@@ -1,0 +1,27 @@
+{
+  "motion": "wink",
+  "type": "reaction",
+  "duration": 6,
+  "action_template": "The {Animal} looks at the viewer, gives a slow playful wink with one eye and a big smile, then relaxes.",
+  "start_pose": "sitting",
+  "end_pose": "sitting",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-V-01"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-V-01 v1 (wink); wording of the accepted version."
+}

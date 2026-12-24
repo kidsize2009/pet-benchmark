@@ -1,0 +1,13 @@
+{
+  "model": "Seedance 2.0 720x1280 input zoom (measured)",
+  "description": "Mean partial-affine transform of 45 rated loops-20 takes, frames 0 and 60 (90 measurements). After Seedance's zoom, frame = scale * input + shift.",
+  "scale": 1.0210138828828677,
+  "shift": [-7.122545351130815, -13.491050321426519],
+  "samples": 90,
+  "takes": 45,
+  "frames": ["f0", "f60"],
+  "date": "2026-12-24",
+  "source": "out/quality-q1/zoom_fact.json",
+  "source_note": "out/quality-q1/zoom_fact.json is a temporary quality-q1 measurement file; this tracked JSON is the authoritative model used by prepare_input.py and the tests.",
+  "method": "mean of f0 and f60 SIFT partial-affine measurements of all takes"
+}

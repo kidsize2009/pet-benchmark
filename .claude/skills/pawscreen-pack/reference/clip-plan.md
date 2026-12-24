@@ -1,11 +1,14 @@
 # Clip plan
 
-## What the app plays (visits engine, app 0.1.15+)
+## What the app plays (visits engine, app 0.1.15+, updated 24 Dec)
 Each screen-on is one short visit: the state where the animal was -> 0-2 clips -> a loop that plays until the screen goes off. Mix ~30% loop only / 45% one clip / 25% two clips; night ~80% sleep; a mini-scene after ~25 s of long viewing. Between visits the animal may change place while the screen is off (cut, no walking clip needed). So:
+- **24 Dec: the app plays each big habit rarely and shows loops most.** Plan **at least 1 loop for every 2 other clips**; every pose and every place needs loops (a pose or place without a loop cannot be held on screen).
 - **Loops are seen most** - every visit ends in one. They are the cheapest variety (5 s, ~$0.90).
 - Every pose needs loops; new poses and places need only a loop at the place plus `hiddenOnly` entry.
 - Transitions are needed only between poses that are shown with the screen on.
 - Viewer looks mostly right after screen-on; long viewing gets calm clips and naps.
+- **Pilot is always 5 clips** before any batch: sitting slow-blink loop, curled night sleep loop, lying -> sitting transition, paw grooming 8 s episode, windowsill loop.
+- **Resolution (Pavel's verdict, 24 Dec):** SeedVR2 1080p looked best, 720p with sharper resampling + sharpening in the app second, the current pack third. Decision: **720p stays**; rebuild with sharp resampling (Lanczos) and add sharpening in the app. SeedVR2 for the whole pack is decided later, after a 5-clip test inside the wallpaper.
 
 ## Mikki as the template (what a full pack contained)
 - Base pack 39 clips (batches 1-3, Nov 30): 8 loops, 9 transitions, exit + enter, 8 viewer reactions, 12 episodes of 12 s.

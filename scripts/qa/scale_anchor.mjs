@@ -27,6 +27,20 @@ const arg = (name) => {
   const hit = args.find((item) => item.startsWith(`--${name}=`));
   return hit ? hit.slice(name.length + 3) : null;
 };
+const argValue = (name) => {
+  const eq = args.find((item) => item.startsWith(`--${name}=`));
+  if (eq) return eq.slice(name.length + 3);
+  const idx = args.indexOf(`--${name}`);
+  return idx >= 0 && args[idx + 1] && !args[idx + 1].startsWith("--") ? args[idx + 1] : null;
+};
+const ANIMAL = argValue("animal") || process.env.PAWSCREEN_ANIMAL || "mikki";
+const passport = JSON.parse(await readFile(path.join(ROOT, "animals", ANIMAL, "animal.json"), "utf8"));
+// Plates and frame come from the animal passport (no hard-coded Mikki plate).
+const FRAME = passport.frame || { width: 720, height: 1280 };
+const PLATE = {};
+for (const phase of ["day", "night", "morning", "evening"]) {
+  if (passport.plates?.[phase]) PLATE[phase] = passport.plates[phase];
+}
 
 const JOBS = [
   {
@@ -80,10 +94,7 @@ const JOBS = [
   },
 ];
 
-const PLATE = {
-  day: "out/exp/e4b_raw_v2/mikki_room_v2/bg_day.png",
-  night: "out/exp/e4b_raw_v2/mikki_room_v2/bg_night.png",
-};
+// Plates come from the animal passport (PLATE above).
 
 // Stage 3b: Pavel's verdicts on the same-scale sheet. Explicit factors replace
 // the automatic cross-pose body/head estimate (which is only a hint).

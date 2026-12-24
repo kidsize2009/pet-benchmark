@@ -1,0 +1,27 @@
+{
+  "motion": "frog_sploot",
+  "type": "idle",
+  "duration": 5,
+  "action_template": "The {Animal} lies on {pronoun} belly on the rug, both hind legs stretched straight back, chin up, looking at the viewer. {SubjectPronoun} tilts {pronoun} head slightly to one side and back, the tail sweeps once across the rug, one slow blink. The chin stays up, the hind legs stay stretched back, and {subjectPronoun} does not stand up or lower {pronoun} head to the floor. The action unfolds slowly in the middle of the clip, and in the last second the {Animal} is back in exactly the starting pose.",
+  "start_pose": "frog_sploot",
+  "end_pose": "frog_sploot",
+  "place": "floor",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "dog",
+  "species_note": "dog sploot; cats rarely hold it",
+  "suffix_ids": [
+    "loop_floor_viewer@1"
+  ],
+  "source_entries": [
+    "MK-S-60"
+  ],
+  "source_version": 3,
+  "takes": 3,
+  "accepted": 2,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-S-60 v3 (frog_sploot); wording of the accepted version."
+}

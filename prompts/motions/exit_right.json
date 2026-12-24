@@ -1,0 +1,27 @@
+{
+  "motion": "exit_right",
+  "type": "exit",
+  "duration": 5,
+  "action_template": "The {Animal} steps off the {support} and walks out past the right edge of the frame.",
+  "start_pose": "standing",
+  "end_pose": "empty",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "exit@1"
+  ],
+  "source_entries": [
+    "MK-S-16"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-S-16 v1 (exit); wording of the accepted version."
+}

@@ -1,0 +1,30 @@
+{
+  "motion": "sleep_snore_night",
+  "type": "idle",
+  "duration": 5,
+  "action_template": "The {Animal} sleeps on the {support} with eyes closed and snores softly: its side rises and falls in a slow deep rhythm, the loose lip puffs out with each breath, one ear twitches once. The eyes stay closed the whole time. {species_softFloppyEars} The action unfolds slowly in the middle of the clip, and in the last second the {Animal} is back in exactly the starting pose.",
+  "start_pose": "sleeping",
+  "end_pose": "sleeping",
+  "place": "cushion",
+  "phases": [
+    "night"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "loop_night@1"
+  ],
+  "source_entries": [
+    "MK-S-53__night"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [
+    {
+      "defect": "visible breath/steam/mist from the nose",
+      "rule": "add \"No visible breath, steam or mist in the air.\" (rule 26, 24 Dec)"
+    }
+  ],
+  "why": "Extracted from accepted MK-S-53__night v1 (snore); wording of the accepted version."
+}

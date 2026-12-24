@@ -1,0 +1,27 @@
+{
+  "motion": "sitting_to_lying",
+  "type": "transition",
+  "duration": 5,
+  "action_template": "The sitting {Animal} stretches {pronoun} front legs forward and lowers {reflexive} onto {pronoun} belly, ending lying with {pronoun} head up, looking at the viewer.",
+  "start_pose": "sitting",
+  "end_pose": "lying",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-S-40"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-S-40 v1 (sit_to_lying); wording of the accepted version."
+}

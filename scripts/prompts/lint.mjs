@@ -1,33 +1,48 @@
 #!/usr/bin/env node
 import path from "node:path";
 import {
-  ROOT,
+  BREATH_SENTENCE,
+  DEFAULT_ANIMAL,
   TYPE_DEFAULTS,
+  animalFromArgs,
   exists,
   latestVersion,
+  loadAnimal,
   loadEntries,
   loadSuffixes,
+  needsBreathRule,
   readEntryFile,
   resolveRepoPath,
 } from "./lib.mjs";
 
-const HELP = `Usage: node scripts/prompts/lint.mjs [entry.json ...] [--all]
+const HELP = `Usage: node scripts/prompts/lint.mjs [--animal <id>] [entry.json ...] [--all]
 
 Checks the latest prompt version of each entry: required shared tail, idle@1 only
-on idle, forbidden people/body-part words, duration range, start/end files, and
-start == end for idle/episode/night. Exits non-zero on errors.
+on idle, forbidden people/body-part words, animal-specific forbidden words and
+features from animals/<id>/animal.json, duration range, start/end files, and
+start == end for idle/episode/night. Lint warns for NEW entries (date 2026-12-24+)
+whose sniff/breath/pant/yawn action misses the rule 26 sentence. Exits non-zero
+on errors.
 `;
 
-const args = process.argv.slice(2);
-if (args.includes("--help") || args.includes("-h")) {
+const rawArgs = process.argv.slice(2);
+if (rawArgs.includes("--help") || rawArgs.includes("-h")) {
   process.stdout.write(HELP);
   process.exit(0);
 }
+const allowMissingFiles = rawArgs.includes("--allow-missing-files");
+const positional = rawArgs.filter((arg, index) => {
+  if (arg.startsWith("--")) return false;
+  const prev = rawArgs[index - 1];
+  if (prev === "--animal") return false;
+  return true;
+});
+const animalArg = animalFromArgs(rawArgs) || DEFAULT_ANIMAL;
 
 const suffixes = await loadSuffixes();
-const files = args.includes("--all") || args.length === 0
-  ? (await loadEntries()).map(({ file }) => file)
-  : args.filter((arg) => !arg.startsWith("--")).map((arg) => path.resolve(arg));
+const files = rawArgs.includes("--all") || positional.length === 0
+  ? (await loadEntries(animalArg)).map(({ file }) => file)
+  : positional.filter((arg) => !arg.startsWith("--")).map((arg) => path.resolve(arg));
 
 if (files.length === 0) {
   console.error("No entries selected.");
@@ -36,6 +51,12 @@ if (files.length === 0) {
 
 const errors = [];
 const warnings = [];
+const passports = new Map();
+async function passportFor(entry) {
+  const id = entry.animal || animalArg;
+  if (!passports.has(id)) passports.set(id, await loadAnimal(id));
+  return passports.get(id);
+}
 
 function err(entry, message) {
   errors.push(`${entry.id || path.basename(entry.__file)}: ${message}`);
@@ -43,10 +64,6 @@ function err(entry, message) {
 
 function warn(entry, message) {
   warnings.push(`${entry.id || path.basename(entry.__file)}: ${message}`);
-}
-
-function forbiddenEars(text) {
-  return /\bears?\s+(?:perk\s+)?up\b/i.test(text);
 }
 
 function forbiddenLeg(text) {
@@ -59,6 +76,10 @@ function forbiddenLeg(text) {
   return false;
 }
 
+function escapeRegex(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 for (const file of files) {
   let entry;
   try {
@@ -68,6 +89,9 @@ for (const file of files) {
     continue;
   }
   entry.__file = file;
+  const passport = await passportFor(entry);
+  const rules = passport.speciesRules || {};
+  const animalName = passport.identity?.name || entry.animal || "animal";
   const type = String(entry.type || "");
   const template = TYPE_DEFAULTS[type];
   if (!template) {
@@ -160,7 +184,9 @@ for (const file of files) {
   if (type === "idle") {
     if (!hasLoopTail && !/subtle, natural motion:/i.test(prompt)) err(entry, "idle prompt is missing the idle motion text");
     if (hasIdle && !/keeps looking at the viewer/i.test(prompt)) err(entry, "idle prompt is missing the idle@1 viewer text");
-    if ((hasIdleNoViewer || hasIdleNoViewer2) && /keeps looking at the viewer/i.test(prompt)) err(entry, "no-viewer idle prompt must not say the dog keeps looking at the viewer");
+    if ((hasIdleNoViewer || hasIdleNoViewer2) && /keeps looking at the viewer/i.test(prompt)) {
+      err(entry, `no-viewer idle prompt must not say the ${passport.identity?.promptNoun || "animal"} keeps looking at the viewer`);
+    }
     const sleepingCanon = [entry.start, entry.end].some((value) => /sleep/i.test(path.basename(String(value || ""), path.extname(String(value || "")))));
     const blinkText = prompt.replace(/no blink/gi, "");
     if (hasSleep && !sleepingCanon) err(entry, "sleep@1 requires a sleeping start or end canon");
@@ -185,15 +211,31 @@ for (const file of files) {
   const negativeOnly = prompt
     .replace(/\bno (?:people|persons|humans)\b/gi, "")
     .replace(/\bno (?:hands|shoulders)\b/gi, "");
-  if (forbidden.test(negativeOnly)) err(entry, `latest version contains a forbidden people/body-part word`);
-  if (forbiddenEars(prompt)) {
-    const acceptedTake = (entry.takes || []).some((take) => take.verdict === "РіРѕРґРµРЅ" || take.verdict === "СЃ РѕРіРѕРІРѕСЂРєРѕР№");
-    if (acceptedTake) {
-      warn(entry, "historical accepted prompt uses \"ears up\"/\"ears perk up\"; new prompts must use the floppy-ear wording");
+  if (forbidden.test(negativeOnly)) err(entry, "latest version contains a forbidden people/body-part word");
+
+  for (const rule of rules.forbiddenFeatureRules || []) {
+    if (!rule.pattern) continue;
+    const rx = new RegExp(rule.pattern, "i");
+    if (!rx.test(prompt)) continue;
+    if (rule.historicalAcceptedWarning) {
+      const acceptedTake = (entry.takes || []).some((take) => take.verdict === "РіРѕРґРµРЅ" || take.verdict === "СЃ РѕРіРѕРІРѕСЂРєРѕР№");
+      if (acceptedTake) warn(entry, rule.historicalAcceptedWarning);
+      else err(entry, rule.message || `latest version matches a forbidden feature rule`);
     } else {
-      err(entry, "latest version uses \"ears up\"/\"ears perk up\"; use the floppy-ear wording");
+      err(entry, rule.message || "latest version matches a forbidden feature rule");
     }
   }
+
+  for (const word of rules.forbiddenWords || []) {
+    const rx = new RegExp(`\\b${escapeRegex(word)}\\b`, "i");
+    if (rx.test(prompt)) err(entry, `latest version contains the forbidden word "${word}" for ${animalName}`);
+  }
+  for (const phrase of rules.forbiddenPhrases || []) {
+    if (new RegExp(escapeRegex(phrase), "i").test(prompt)) {
+      err(entry, `latest version contains the forbidden phrase "${phrase}" for ${animalName}`);
+    }
+  }
+
   if (forbiddenLeg(prompt)) err(entry, "latest version contains an unexplained \"leg/legs\"");
   if (/from\s+off[\s-]?screen/i.test(prompt)) err(entry, "latest version uses \"from off-screen\"");
 
@@ -215,7 +257,7 @@ for (const file of files) {
       err(entry, `missing ${key}`);
       continue;
     }
-    if (!(await exists(resolveRepoPath(value)))) err(entry, `${key} file not found: ${value}`);
+    if (!allowMissingFiles && !(await exists(resolveRepoPath(value)))) err(entry, `${key} file not found: ${value}`);
   }
 
   const baseOf = (value) => path.basename(String(value || ""), path.extname(String(value || ""))).toLowerCase();
@@ -227,7 +269,7 @@ for (const file of files) {
     } else {
       if (!entry.round_trip_source) {
         err(entry, "round_trip_cut is set but round_trip_source is missing");
-      } else if (!(await exists(resolveRepoPath(entry.round_trip_source)))) {
+      } else if (!allowMissingFiles && !(await exists(resolveRepoPath(entry.round_trip_source)))) {
         err(entry, `round_trip_source file not found: ${entry.round_trip_source}`);
       }
       if (!Array.isArray(entry.round_trip_cut_frames) || entry.round_trip_cut_frames.length !== 2
@@ -243,8 +285,24 @@ for (const file of files) {
     || /\bopen(?:s|ing)?\s+(?:(?:his|her|its|the|one|an)\s+)?eyes?\b/i.test(action)
     || /\beyes?\s+open(?:s|ing)?\b/i.test(action)
     || /\blook(?:s|ing)?\s+(?:at|toward|towards|into)\s+(?:the\s+)?viewer\b/i.test(action);
-  if (noAwakeFace(entry.start) && noAwakeFace(entry.end) && wantsAwakeFace) {
-    warn(entry, "start and end have no awake face (sleeping/empty) but the action wakes, opens eyes or looks at the viewer; add an awake-face keyframe or change the start/end pose (rule 25)");
+  if (rules.rule25Enabled !== false && noAwakeFace(entry.start) && noAwakeFace(entry.end) && wantsAwakeFace) {
+    const who = (entry.animal || animalArg) === "mikki" ? "an awake-face keyframe" : `an awake-face keyframe of ${animalName}`;
+    warn(entry, `start and end have no awake face (sleeping/empty) but the action wakes, opens eyes or looks at the viewer; add ${who} or change the start/end pose (rule 25)`);
+  }
+
+  // Rule 26 (24 Dec): sniffing/breathing/panting/yawning actions add the no-breath sentence.
+  // Warns for NEW entries only (latest version date 2026-12-24 or later).
+  if (rules.rule26Breath !== false && String(latest.date || "") >= "2026-12-24" && needsBreathRule(action)) {
+    if (!prompt.toLowerCase().includes(BREATH_SENTENCE.toLowerCase())) {
+      warn(entry, `sniffing/breathing/panting/yawning action is missing "${BREATH_SENTENCE}" (rule 26)`);
+    }
+  }
+
+  // A6 (24 Dec): a paw action (lift/raise/offer/lick/scratch) conflicts with a tail that says
+  // "All four paws stay on the cushion". Error for NEW entries only.
+  const pawAction = /\b(lifts?|raises?|offers?|licks?|scratches?)\b(?:(?!\b(?:head|chin|nose|eyes?|ears?|tail|body)\b)[^.;]){0,70}\bpaws?\b/i.test(action);
+  if (String(latest.date || "") >= "2026-12-24" && pawAction && /all four paws stay/i.test(prompt)) {
+    err(entry, "action lifts/raises/offers/licks/scratches with a paw while the tail says all four paws stay on the cushion; use paws_free@1 or change the tail/action");
   }
 
   if (entry.registry_new && !entry.registry) warn(entry, "registry_new is set but registry is null");

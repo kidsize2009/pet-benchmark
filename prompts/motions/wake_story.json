@@ -1,0 +1,31 @@
+{
+  "motion": "wake_story",
+  "type": "story",
+  "duration": 12,
+  "action_template": "The {Animal} sleeping curled up lifts {pronoun} head as if {subjectPronoun} hears something, gives a big wide yawn, stretches {pronoun} front legs forward, then stands up on the {support} and looks at the viewer. No objects appear. Only the {Animal} moves.",
+  "start_pose": "sleeping",
+  "end_pose": "standing",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-E-01"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [
+    {
+      "defect": "visible breath/steam/mist from the nose",
+      "rule": "add \"No visible breath, steam or mist in the air.\" (rule 26, 24 Dec)"
+    }
+  ],
+  "why": "Extracted from accepted MK-E-01 v1 (sleep_to_stand); wording of the accepted version."
+}

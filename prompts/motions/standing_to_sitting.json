@@ -1,0 +1,27 @@
+{
+  "motion": "standing_to_sitting",
+  "type": "transition",
+  "duration": 5,
+  "action_template": "The {Animal} lowers smoothly from standing into a sitting position on the {support}.",
+  "start_pose": "standing",
+  "end_pose": "sitting",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-S-10"
+  ],
+  "source_version": 4,
+  "takes": 4,
+  "accepted": 3,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-S-10 v4 (sit_stand); wording of the accepted version."
+}

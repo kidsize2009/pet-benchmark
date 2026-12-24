@@ -1,0 +1,34 @@
+{
+  "motion": "curled_night_sleep",
+  "type": "idle",
+  "duration": 5,
+  "action_template": "The {Animal} sleeps curled in a tight ring on the {support}, nose tucked under the tail, eyes closed. Slow, deep breathing: the ribcage rises and falls; one ear twitches once; the tip of the tail flicks once. The body stays curled in the same ring the whole time and the head stays tucked; the {Animal} does not stretch, uncurl or lift its head. The action unfolds slowly in the middle of the clip, and in the last second the {Animal} is back in exactly the starting pose.",
+  "start_pose": "curled",
+  "end_pose": "curled",
+  "place": "cushion",
+  "phases": [
+    "night"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "same wording as accepted MK-S-59 (night donut); keep the tail fluffy; rule 26 sentence is added by new.mjs",
+  "suffix_ids": [
+    "loop_night@1"
+  ],
+  "known_defects": [
+    {
+      "defect": "the body uncurls during the loop",
+      "rule": "name the small motion and forbid uncurling (lessons 14 Dec)"
+    },
+    {
+      "defect": "visible breath/steam from the nose",
+      "rule": "add \"No visible breath, steam or mist in the air.\" (rule 26, 24 Dec)"
+    }
+  ],
+  "source_entries": [
+    "MK-S-59"
+  ],
+  "takes": 2,
+  "accepted": 2,
+  "why": "Extracted from accepted MK-S-59; wording of the accepted version (new.mjs adds the rule 26 breath sentence for new entries).",
+  "source_version": 3
+}

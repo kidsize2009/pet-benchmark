@@ -1,11 +1,11 @@
 # QA - what to check, how to look, how Pavel reviews
 
 ## How you look at a clip (every take, before the review page)
-Write helper scripts in `scripts/qa/` (or `build/` for one-offs), output into the batch folder.
+Write helper scripts in `scripts/qa/` (or `build/` for one-offs), output into the batch folder. If the agent cannot view images, say so in the report and list the exact files (strips, crops, pairs) for a human or Claude in chat; never claim a visual check that was not done.
 1. **Animal crop strip:** frames 0, 30, 48, 60, 72, 90, last (121 frames at 24 fps for 5 s) cropped around the animal at 1:1, one row per take. Open it with Read. For two providers or two versions: one row each, same crop.
 2. **Seam frames:** frame 0 and the last frame at 2x around the animal outline (halo or edge defects show here and blink at every loop restart).
 3. **Motion curve:** count of pixels that changed > 18 vs frame 0 (after removing the frame's median shift), every 8 frames. Expect: near 0 at the start, the action in the middle, near 0 at the end. Action only in the last 8 frames, or a jump between two samples of > 2x, means a snap.
-4. **Drift gate:** visible-area of the animal vs frame 0, every 6th frame, hard hint at +/-7%; for anchor/clip size per place measure the head box (GroundedSAM `head`, max side) against that place's canon, tolerance +/-5% per place (after 15 Dec). If it fails, look at the strip: growth vs a pose change (uncurling, standing up) - report which; area/body length are hints only.
+4. **Drift gate:** visible-area of the animal vs frame 0, every 6th frame, hard hint at +/-7%; for anchor/clip size per place measure the head box (GroundedSAM `head`, max side) against that place's canon, tolerance +/-5% per place (after 15 Dec). **All size measurements are in pack-plate coordinates.** If it fails, look at the strip: growth vs a pose change (uncurling, standing up) - report which; area/body length are hints only.
 5. **Exposure curve:** mean luma of the frame vs frame 0. Seedance's first/last block is brighter; the pack builder handles it. Report only if one provider or take differs from the others.
 6. Write one line per take: what happens, where, anything wrong (in words).
 
@@ -26,7 +26,9 @@ ffprobe -v error -show_streams -of json raw/<clip>.mp4               # size, fps
 - Seam: frame 0 / last frame differ from the anchor (halo, edge, pose).
 - People, hands, objects from off-screen.
 - Ends not in the start pose (loops/episodes) or not in pose B (transitions).
-- Rule 25: awake face must be visible in at least one keyframe (sleep/closed-eye or empty start+end that wakes/looks/walks in needs an awake-face keyframe) - 21 Dec, MK-V-14.
+- Rule 25: awake face must be visible in at least one keyframe (sleep/closed-eye or empty start+end that wakes/looks/walks in needs an awake-face keyframe) - 21 Dec, MK-V-14; wording uses the passport name.
+- Rule 26 (24 Dec): sniffing/breathing/panting/yawning actions say `No visible breath, steam or mist in the air.` (new prompts only; lint warns for entries dated 2026-12-24+).
+- Resolution (Pavel's verdict, 24 Dec): SeedVR2 1080p looked best, 720p with sharper resampling + sharpening in the app second, the current pack third. Decision: 720p stays; rebuild with sharp resampling and add sharpening in the app; SeedVR2 for the whole pack is decided later, after a 5-clip test inside the wallpaper.
 
 ## Defect checklist (anchors) - see `anchors.md` section 5.
 

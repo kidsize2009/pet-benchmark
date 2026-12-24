@@ -1,0 +1,27 @@
+{
+  "motion": "rest_to_viewer",
+  "type": "transition",
+  "duration": 5,
+  "action_template": "The resting {Animal} twitches an ear, opens {pronoun} eyes and turns {pronoun} head from the window to look at the viewer.",
+  "start_pose": "lying",
+  "end_pose": "lying",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-S-27"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-S-27 v1 (rest_to_lying); wording of the accepted version."
+}

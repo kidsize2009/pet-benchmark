@@ -1,0 +1,27 @@
+{
+  "motion": "tail_chase",
+  "type": "episode",
+  "duration": 10,
+  "action_template": "The {Animal} steps off the {support} onto the rug right in front of it and chases {pronoun} own tail, spinning quickly in two tight circles, then stops, gives a happy shake of the head, walks back onto the {support} and sits down facing the viewer in exactly the starting pose. Quick and lively at a natural real-time pace, not slow motion. {SubjectPronoun} always has exactly four legs and one tail. The collar tag stays plain and blank.",
+  "start_pose": "sitting",
+  "end_pose": "sitting",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "cats chase their tail too; keep the support static",
+  "suffix_ids": [
+    "run@1"
+  ],
+  "source_entries": [
+    "MK-E-05"
+  ],
+  "source_version": 1,
+  "takes": 2,
+  "accepted": 2,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-E-05 v1 (rug_sniff); wording of the accepted version."
+}

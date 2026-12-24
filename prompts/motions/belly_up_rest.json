@@ -1,0 +1,32 @@
+{
+  "motion": "belly_up_rest",
+  "type": "idle",
+  "duration": 5,
+  "action_template": "The {Animal} lies on {pronoun} back on the {support} with {pronoun} head upside down at the edge, looking at the viewer with a playful upside-down gaze. Slow belly breathing, one slow blink, a small wiggle of one hind paw. {SubjectPronoun} stays on {pronoun} back the whole time; {pronoun} head stays where it is and the hanging ear stays long and soft.",
+  "start_pose": "belly_up",
+  "end_pose": "belly_up",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "cat on its back: keep the belly-up pose limited to relaxed cats; check fur volume",
+  "suffix_ids": [
+    "loop_viewer@1"
+  ],
+  "source_entries": [
+    "MK-S-57"
+  ],
+  "source_version": 3,
+  "takes": 4,
+  "accepted": 3,
+  "known_defects": [
+    {
+      "defect": "visible breath/steam/mist from the nose",
+      "rule": "add \"No visible breath, steam or mist in the air.\" (rule 26, 24 Dec)"
+    }
+  ],
+  "why": "Extracted from accepted MK-S-57 v3 (belly_up); wording of the accepted version."
+}

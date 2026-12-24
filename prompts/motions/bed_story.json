@@ -1,0 +1,26 @@
+{
+  "motion": "bed_story",
+  "type": "story",
+  "duration": 12,
+  "action_template": "The standing {Animal} turns around on the {support} one and a half times, lies down, curls up into a ball and slowly closes {pronoun} eyes. Only the {Animal} moves.",
+  "start_pose": "standing",
+  "end_pose": "sleeping",
+  "place": "cushion",
+  "phases": [
+    "evening",
+    "night"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-E-02"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-E-02 v1 (stand_to_sleep); wording of the accepted version."
+}

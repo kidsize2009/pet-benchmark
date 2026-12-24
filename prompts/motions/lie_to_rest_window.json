@@ -1,0 +1,27 @@
+{
+  "motion": "lie_to_rest_window",
+  "type": "transition",
+  "duration": 5,
+  "action_template": "The {Animal} lies on the {support} looking at the viewer, then calmly turns {pronoun} head toward the window and {pronoun} eyes become half-closed as {subjectPronoun} settles into a relaxed rest.",
+  "start_pose": "lying",
+  "end_pose": "lying",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-S-26"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-S-26 v1 (lying_to_rest); wording of the accepted version."
+}

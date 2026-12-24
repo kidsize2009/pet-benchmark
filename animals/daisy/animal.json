@@ -1,0 +1,225 @@
+{
+  "id": "daisy",
+  "identity": {
+    "name": "Daisy",
+    "promptNoun": "cat"
+  },
+  "species": "cat",
+  "breed": "house cat (long-haired)",
+  "idPrefix": "DS",
+  "idPrefixStatus": "proposal - Pavel confirms at stage 4",
+  "pronoun": "its",
+  "subjectPronoun": "It",
+  "packId": "daisy_room_v1",
+  "status": "stage-1",
+  "reference": {
+    "closeup": "inputs/cats/closeup/house_cat_daisy.jpg",
+    "app": null
+  },
+  "character": null,
+  "wikiCard": "C:/MyProjects/PetAnimation-Wiki/Животные/Кошка Daisy.md",
+  "frame": {
+    "width": 720,
+    "height": 1280,
+    "fps": 24
+  },
+  "safeZone": {
+    "x0": 80,
+    "x1": 640,
+    "topEmptyFraction": 0.33
+  },
+  "plates": {
+    "morning": null,
+    "day": null,
+    "evening": null,
+    "night": null,
+    "emptyDay": null,
+    "emptyNight": null
+  },
+  "cushion": {
+    "center": null,
+    "ellipse": null,
+    "heightFraction": 0.7
+  },
+  "places": {
+    "cushion": {
+      "contactPoint": null,
+      "support": "cushion",
+      "notes": "height about 70% of the frame (Pavel, 15 Dec)"
+    },
+    "windowsill": {
+      "contactPoint": null,
+      "support": "windowsill",
+      "notes": "wide windowsill, required by the card"
+    },
+    "shelf": {
+      "contactPoint": null,
+      "support": "shelf",
+      "notes": "shelf for a cat, required by the card"
+    },
+    "door": {
+      "contactPoint": null,
+      "support": "floor",
+      "notes": null
+    },
+    "bowls": {
+      "contactPoint": null,
+      "support": "floor",
+      "notes": null
+    },
+    "armchair": {
+      "contactPoint": null,
+      "support": "armchair",
+      "notes": null
+    },
+    "floor": {
+      "contactPoint": null,
+      "support": "floor or rug",
+      "notes": null
+    }
+  },
+  "roomNouns": {
+    "support": {
+      "cushion": "cushion",
+      "windowsill": "windowsill",
+      "shelf": "shelf",
+      "floor": "floor or rug",
+      "armchair": "armchair",
+      "door": "door",
+      "bowls": "bowls",
+      "window": "windowsill"
+    },
+    "supportSentences": {
+      "cushion": "All four paws stay on the cushion.",
+      "floor": "The paws stay on the floor or rug.",
+      "window": "The cat stays on the wide windowsill with its whole body the whole time and does not walk anywhere.",
+      "place": "The {Animal} stays in the same spot the whole time and does not walk anywhere.",
+      "free": "The {Animal} stays on the cushion the whole time.",
+      "run": "The {Animal} stays inside the frame the whole time. Nothing new appears in the room. No teleporting, no sudden snaps.",
+      "none": "",
+      "windowsill": "The cat stays on the wide windowsill with its whole body the whole time and does not walk anywhere."
+    },
+    "stillObjects": {
+      "base": "cushion, windowsill, shelf",
+      "withRugDoor": "cushion, windowsill, shelf, rug, door",
+      "withBowls": "cushion, windowsill, shelf, rug, door, bowls",
+      "full": "cushion, windowsill, shelf, door, leash, bowls",
+      "cushionOnly": "cushion"
+    },
+    "window": "The window view stays exactly the same.",
+    "status": "provisional room nouns from the wiki card; final look names come at stage 2 with the room plates",
+    "supportLook": {
+      "cushion": "cushion",
+      "floor": "floor or rug",
+      "windowsill": "wide windowsill",
+      "window": "wide windowsill",
+      "shelf": "shelf",
+      "door": "door",
+      "bowls": "bowls",
+      "armchair": "armchair"
+    },
+    "supportSurface": {
+      "cushion": "cushion",
+      "windowsill": "sill",
+      "shelf": "shelf",
+      "floor": "floor",
+      "door": "threshold",
+      "bowls": "bowls",
+      "armchair": "armchair"
+    },
+    "supportStriped": {
+      "cushion": "cushion",
+      "windowsill": "windowsill",
+      "shelf": "shelf",
+      "floor": "floor or rug",
+      "door": "door",
+      "bowls": "bowls",
+      "armchair": "armchair"
+    },
+    "promptClauses": {
+      "windowLock": "The window, the sill, and the room stay completely still and locked in place."
+    }
+  },
+  "sizeCanon": {
+    "file": null,
+    "pose": null,
+    "heightPx": null,
+    "maskArea": null
+  },
+  "headWidthCanon": {
+    "cushion": {
+      "px": null,
+      "tolerancePct": 5
+    },
+    "windowsill": {
+      "px": null,
+      "tolerancePct": 5
+    },
+    "shelf": {
+      "px": null,
+      "tolerancePct": 5
+    },
+    "door": {
+      "px": null,
+      "tolerancePct": 5
+    },
+    "bowls": {
+      "px": null,
+      "tolerancePct": 5
+    },
+    "armchair": {
+      "px": null,
+      "tolerancePct": 5
+    },
+    "floor": {
+      "px": null,
+      "tolerancePct": 5,
+      "method": "perspective fit on contact Y"
+    }
+  },
+  "anchors": {},
+  "speciesRules": {
+    "forbiddenWords": [
+      "dog",
+      "dogs",
+      "dachshund",
+      "puppy",
+      "Mikki"
+    ],
+    "forbiddenPhrases": [
+      "blue-and-white",
+      "striped cushion",
+      "plaid blanket",
+      "black spiked collar",
+      "floppy ears",
+      "hanging leash"
+    ],
+    "forbiddenFeatureRules": [
+      {
+        "pattern": "\\blike\\s+a\\s+dog\\b",
+        "message": "never compare a cat to a dog (rule 8)"
+      }
+    ],
+    "featuresSeedanceBreaks": [
+      "long fluffy fur: matte edge is harder and Seedance can change fur volume (looks like a size change; check the frame strip, not only area)",
+      "dark-chocolate coat on the night plate: check night readability at stage 3",
+      "fluffy plumed tail must stay fluffy as in the reference",
+      "yellow-green eyes must not glow",
+      "no 'like a dog' wording",
+      "no text on the silver tag, no clothing"
+    ],
+    "rule25Enabled": true,
+    "rule26Breath": true,
+    "promptClauses": {
+      "earsModifier": ""
+    }
+  },
+  "budgetsUsd": {
+    "stage1": 1,
+    "stage2": 5,
+    "stage3": 3,
+    "pilot": 10,
+    "batch": null
+  },
+  "notes": "From the template and the wiki card (read only). No images yet; plates, cushion geometry, places, canon and anchors are filled at stages 2-3. Prefix DS is a proposal until Pavel confirms at stage 4."
+}

@@ -1,14 +1,19 @@
 #!/usr/bin/env node
 import { writeFile } from "node:fs/promises";
+import path from "node:path";
 import {
+  PROMPTS_DIR,
   STATS_FILE,
+  animalFromArgs,
   entryDuration,
   isAccepted,
   loadEntries,
   today,
 } from "./lib.mjs";
 
-const entries = (await loadEntries()).map(({ entry }) => entry);
+const animal = animalFromArgs(process.argv.slice(2));
+const outFile = animal === "mikki" ? STATS_FILE : path.join(PROMPTS_DIR, `STATS_${animal}.md`);
+const entries = (await loadEntries(animal)).map(({ entry }) => entry);
 
 function emptyGroup() {
   return { entries: 0, takes: 0, accepted: 0, acceptedCost: 0, acceptedSeconds: 0, defects: new Map() };
@@ -94,9 +99,9 @@ lines.push("| takes | accepted | acceptance | accepted cost | accepted seconds |
 lines.push("|---:|---:|---:|---:|---:|---:|");
 lines.push(`| ${overall.takes} | ${overall.accepted} | ${pct(overall.accepted, overall.takes)} | ${money(overall.acceptedCost)} | ${overall.acceptedSeconds.toFixed(1)} | ${costPerSecond(overall) == null ? "—" : `$${costPerSecond(overall).toFixed(3)}`} |`);
 lines.push("");
-lines.push("_Regenerate with `node scripts/prompts/stats.mjs`._");
+lines.push("_Regenerate with `node scripts/prompts/stats.mjs --animal " + animal + "`._");
 lines.push("");
 
-await writeFile(STATS_FILE, lines.join("\n"), "utf8");
-console.log(`Wrote ${STATS_FILE}`);
+await writeFile(outFile, lines.join("\n"), "utf8");
+console.log(`Wrote ${outFile}`);
 console.log(`Entries ${overall.entries}, takes ${overall.takes}, accepted ${overall.accepted}`);

@@ -1,0 +1,31 @@
+{
+  "motion": "sleep_shift_night",
+  "type": "episode",
+  "duration": 8,
+  "action_template": "The sleeping {Animal} shifts in {pronoun} sleep: {subjectPronoun} stretches {pronoun} back legs, sighs, turns {pronoun} head to the other side, then curls up again exactly as at the start. {Pronoun} eyes stay closed.",
+  "start_pose": "sleeping",
+  "end_pose": "sleeping",
+  "place": "cushion",
+  "phases": [
+    "night"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "night@1",
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-S-34"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [
+    {
+      "defect": "visible breath/steam/mist from the nose",
+      "rule": "add \"No visible breath, steam or mist in the air.\" (rule 26, 24 Dec)"
+    }
+  ],
+  "why": "Extracted from accepted MK-S-34 v1 (shift_in_sleep); wording of the accepted version."
+}

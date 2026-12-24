@@ -1,0 +1,137 @@
+{
+  "legacy_loop@1": {
+    "template": "Subtle idle motion only: slow breathing, one blink, a small ear twitch, a slight head tilt. The {Animal} keeps looking at the viewer as in the image. Static camera, the room and lighting do not change. The clip ends in exactly the original pose.",
+    "supportPlace": "cushion",
+    "note": "historical loop-test tail, kept for old suffix ids; no room lock"
+  },
+  "shared@1": {
+    "template": "The {Animal} stays on the {support} the whole time. Static camera. The room, the armchair and the plaid do not move or change. The cushion stays completely still and does not rotate. The {Animal} starts in exactly the first image pose and ends in exactly the last image pose.",
+    "supportPlace": "cushion",
+    "note": "historical episode-test tail; names the room loosely"
+  },
+  "shared@2": {
+    "template": "Static camera. The room, the armchair and the plaid do not move or change. The cushion stays completely still and does not rotate. {supportSentence} Movements are slow and smooth, no sudden snaps. The {Animal} starts in exactly the first image pose and ends in exactly the last image pose.",
+    "supportPlace": "cushion",
+    "note": "historical action-safe tail"
+  },
+  "idle@1": {
+    "template": "Subtle, natural motion: slow breathing, one blink, a small ear twitch. The {Animal} keeps looking at the viewer as in the image.",
+    "supportPlace": "cushion"
+  },
+  "idle_noviewer@1": {
+    "template": "Subtle, natural motion: slow breathing, one blink, a small ear twitch.",
+    "supportPlace": "cushion"
+  },
+  "idle_noviewer@2": {
+    "template": "The {Animal} remains relaxed in the same pose.",
+    "supportPlace": "cushion"
+  },
+  "sleep@1": {
+    "template": "Slow breathing, a small paw or ear twitch, eyes stay closed, no blink.",
+    "supportPlace": "cushion"
+  },
+  "shared@3": {
+    "template": "Static tripod shot. The {stillObjects}, and room remain completely frozen, rigid, and locked in position. {supportSentence} Movements are slow and smooth, no sudden snaps. The {Animal} starts in exactly the first image pose and ends in exactly the last image pose.",
+    "stillObjectsVariant": "base",
+    "supportPlace": "cushion"
+  },
+  "transition_noend@1": {
+    "template": "Static tripod shot. The {stillObjects}, and room remain completely frozen, rigid, and locked in position. {supportSentence} Movements are slow and smooth, no sudden snaps. The {Animal} starts in exactly the first image pose. Static camera. The room and the furniture stay fixed and unchanged.",
+    "stillObjectsVariant": "base",
+    "supportPlace": "cushion"
+  },
+  "night@1": {
+    "template": "The room stays dark with the same night lighting; nothing gets brighter.",
+    "supportPlace": "cushion"
+  },
+  "place@1": {
+    "template": "Static tripod shot. The {stillObjects}, and room remain completely frozen, rigid, and locked in position. {supportSentence} Movements are slow and smooth, no sudden snaps. The {Animal} starts in exactly the first image pose and ends in exactly the last image pose.",
+    "stillObjectsVariant": "base",
+    "supportPlace": "place"
+  },
+  "exit@1": {
+    "template": "Static tripod shot. The {stillObjects}, and room remain completely frozen, rigid, and locked in position. Smooth, natural, continuous walking motion, no sudden snaps. The {Animal} begins in the exact pose of the first frame and the room is empty in the final frame.",
+    "stillObjectsVariant": "base",
+    "supportPlace": "none"
+  },
+  "enter@1": {
+    "template": "Static tripod shot. The {stillObjects}, and room remain completely frozen, rigid, and locked in position. Smooth, natural, continuous walking motion, no sudden snaps. The room is empty in the first frame and the {Animal} settles smoothly into the exact pose of the final frame.",
+    "stillObjectsVariant": "base",
+    "supportPlace": "none"
+  },
+  "paws_free@1": {
+    "template": "Static tripod shot. The {stillObjects}, and room remain completely frozen, rigid, and locked in position. {supportSentence} Movements are slow and smooth, no sudden snaps. The {Animal} starts in exactly the first image pose and ends in exactly the last image pose.",
+    "stillObjectsVariant": "base",
+    "supportPlace": "free"
+  },
+  "empty@1": {
+    "template": "Static tripod shot. The {stillObjects}, and room remain completely frozen, rigid, and locked in position. Smooth, natural, continuous motion, no sudden snaps. The room is empty in both the first frame and the final frame, and nothing stays in the room at the end.",
+    "stillObjectsVariant": "base",
+    "supportPlace": "none"
+  },
+  "roundtrip@1": {
+    "template": "Static tripod shot. The {stillObjects} and room remain completely frozen, rigid, and locked in position. Smooth, natural, continuous motion at a natural real-time pace, not slow motion, no sudden snaps. The {Animal} begins in the exact pose of the first frame, leaves the room only past the right edge of the frame, and comes back in only past the right edge. {SubjectPronoun} ends in exactly the last image pose, standing on the {support}. Only the {Animal} moves; nothing else enters or changes.",
+    "stillObjectsVariant": "full",
+    "supportPlace": "cushion"
+  },
+  "fast@1": {
+    "template": "Static tripod shot. The {stillObjects}, and room remain completely frozen, rigid, and locked in position. {supportSentence} The action is quick and lively at a natural real-time pace, not slow motion, with no teleporting and no sudden snaps. The {Animal} starts in exactly the first image pose and ends in exactly the last image pose.",
+    "stillObjectsVariant": "base",
+    "supportPlace": "free"
+  },
+  "loop_viewer@1": {
+    "template": "Static tripod shot. The {stillObjects} and room remain completely frozen, rigid, and locked in position. {window} {supportSentence} The {Animal} keeps looking at the viewer as in the image. Movements are slow, smooth and natural, no sudden snaps. The {Animal} begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+    "stillObjectsVariant": "withRugDoor",
+    "supportPlace": "cushion"
+  },
+  "loop_calm@1": {
+    "template": "Static tripod shot. The {stillObjects} and room remain completely frozen, rigid, and locked in position. {window} {supportSentence} Movements are slow, smooth and natural, no sudden snaps. The {Animal} begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+    "stillObjectsVariant": "withRugDoor",
+    "supportPlace": "cushion"
+  },
+  "loop_floor@1": {
+    "template": "Static tripod shot. The {stillObjects} and room remain completely frozen, rigid, and locked in position. {window} {supportSentence} Movements are slow, smooth and natural, no sudden snaps. The {Animal} begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+    "stillObjectsVariant": "withRugDoor",
+    "supportPlace": "floor"
+  },
+  "loop_floor_viewer@1": {
+    "template": "Static tripod shot. The {stillObjects} and room remain completely frozen, rigid, and locked in position. {window} {supportSentence} The {Animal} keeps looking at the viewer as in the image. Movements are slow, smooth and natural, no sudden snaps. The {Animal} begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+    "stillObjectsVariant": "withRugDoor",
+    "supportPlace": "floor"
+  },
+  "loop_night@1": {
+    "template": "The room stays dark with the same night lighting; nothing gets brighter. Static tripod shot. The {stillObjects} and room remain completely frozen, rigid, and locked in position. {window} {supportSentence} Movements are slow, smooth and natural, no sudden snaps. The {Animal} begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+    "stillObjectsVariant": "withRugDoor",
+    "supportPlace": "cushion"
+  },
+  "loop_window@1": {
+    "template": "Static tripod shot. The {stillObjects} and room remain completely frozen, rigid, and locked in position. {window} {supportSentence} Movements are slow, smooth and natural, no sudden snaps. The {Animal} begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+    "stillObjectsVariant": "withRugDoor",
+    "supportPlace": "auto"
+  },
+  "run@1": {
+    "template": "Static tripod shot. The {stillObjects} and room remain completely frozen, rigid, and locked in position. {window} {supportSentence} The {Animal} begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+    "stillObjectsVariant": "withBowls",
+    "supportPlace": "run"
+  },
+  "green_lock@1": {
+    "template": "Static tripod shot. The background is one flat, even chroma-key green from edge to edge and it stays exactly the same in every frame: no room, no floor line, no horizon, no wall, no shadows or reflections on the background, no gradient, no vignette, no light changes. The {stillObjects} remains completely frozen, rigid, and locked in position. Nothing new appears: no people, no hands, no extra objects.",
+    "stillObjectsVariant": "cushionOnly",
+    "supportPlace": "none"
+  },
+  "green_loop@1": {
+    "template": "Static tripod shot. The background is one flat, even chroma-key green from edge to edge and it stays exactly the same in every frame: no room, no floor line, no horizon, no wall, no shadows or reflections on the background, no gradient, no vignette, no light changes. The {stillObjects} remains completely frozen, rigid, and locked in position. Nothing new appears: no people, no hands, no extra objects. Smooth, natural, continuous motion, no sudden snaps. The {Animal} begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+    "stillObjectsVariant": "cushionOnly",
+    "supportPlace": "none"
+  },
+  "green_enter@1": {
+    "template": "Static tripod shot. The background is one flat, even chroma-key green from edge to edge and it stays exactly the same in every frame: no room, no floor line, no horizon, no wall, no shadows or reflections on the background, no gradient, no vignette, no light changes. The {stillObjects} remains completely frozen, rigid, and locked in position. Nothing new appears: no people, no hands, no extra objects. Smooth, natural, continuous running motion, no sudden snaps. The first frame shows only the cushion on the green background, and the {Animal} ends in the exact pose of the final frame.",
+    "stillObjectsVariant": "cushionOnly",
+    "supportPlace": "none"
+  },
+  "green_fast@1": {
+    "template": "Static tripod shot. The background is one flat, even chroma-key green from edge to edge and it stays exactly the same in every frame: no room, no floor line, no horizon, no wall, no shadows or reflections on the background, no gradient, no vignette, no light changes. The {stillObjects} remains completely frozen, rigid, and locked in position. Nothing new appears: no people, no hands, no extra objects. The {Animal} stays on the cushion the whole time. The {Animal} begins in the exact pose of the first frame and returns to the exact pose of the final frame.",
+    "stillObjectsVariant": "cushionOnly",
+    "supportPlace": "none"
+  }
+}

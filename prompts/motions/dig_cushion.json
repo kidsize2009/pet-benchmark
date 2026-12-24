@@ -1,0 +1,32 @@
+{
+  "motion": "dig_cushion",
+  "type": "transition",
+  "duration": 8,
+  "action_template": "The {Animal} scratches at the top of the {support} with both front paws for about two seconds at natural real-time pace, not slow motion, turns around once in place, then lies down on {pronoun} belly with {pronoun} head up, looking at the viewer. The {support} itself does not move or change shape.",
+  "start_pose": "standing",
+  "end_pose": "lying",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "dog",
+  "species_note": "dog digging; cats knead instead",
+  "suffix_ids": [
+    "paws_free@1"
+  ],
+  "source_entries": [
+    "MK-H-02"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [
+    {
+      "defect": "tail said all four paws stay on the cushion while the action moves a paw",
+      "rule": "use paws_free@1 or say the other paws stay planted (A6)"
+    }
+  ],
+  "why": "Extracted from accepted MK-H-02 v1 (dig_cushion); wording of the accepted version."
+}

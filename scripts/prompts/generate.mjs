@@ -1,22 +1,29 @@
 #!/usr/bin/env node
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import {
+  DEFAULT_ANIMAL,
   ROOT,
   SEEDANCE_MODEL,
   SEEDANCE_RATE_USD_S,
+  animalFromArgs,
+  assertPaidRunAllowed,
   exists,
   latestVersion,
+  loadAnimal,
   loadEntries,
   resolveRepoPath,
   toRepoPath,
   writeEntryFile,
 } from "./lib.mjs";
+import { runPrepareInput } from "../anchors/prepare_input_lib.mjs";
 
-const HELP = `Usage: node scripts/prompts/generate.mjs [--ids ID,ID] [--all] [options]
+const HELP = `Usage: node scripts/prompts/generate.mjs [--animal <id>] [--ids ID,ID] [--all] [options]
 
 Options:
   --dry-run           Print prompt and cost only. No network, no env, no spend.
   --cap <usd>         Hard budget cap. Required for a real run.
+  --animal <id>       Animal passport id (default PAWSCREEN_ANIMAL or mikki).
   --version <n>       Prompt version to use (default: latest).
   --out <dir>         Output root (default: out/prompt-runs).
   --run <tag>         Run tag stored in the take note and costs.csv.
@@ -24,14 +31,19 @@ Options:
   --help              Show this help.
 
 Real runs use Replicate ${SEEDANCE_MODEL} at $${SEEDANCE_RATE_USD_S}/s and write
-each take back into prompts/library/mikki/<ID>.json.
+each take back into prompts/library/<animal>/<ID>.json.
+Real runs prepare the start and end frames under <run>/inputs/ with
+scripts/anchors/prepare_input.py (one zoom rule) and upload the prepared
+images; the library entry keeps the original anchor paths and the take logs
+both original and prepared paths.
 `;
 
 function parseArgs(argv) {
-  const opts = { ids: [], all: false, dryRun: false, cap: null, version: null, out: path.join(ROOT, "out", "prompt-runs"), run: null, costs: null };
+  const opts = { ids: [], all: false, dryRun: false, cap: null, version: null, out: path.join(ROOT, "out", "prompt-runs"), run: null, costs: null, animal: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--help" || arg === "-h") opts.help = true;
+    else if (arg === "--animal") opts.animal = String(argv[++i] || "").trim() || null;
     else if (arg === "--ids") opts.ids.push(...String(argv[++i] || "").split(",").map((value) => value.trim()).filter(Boolean));
     else if (arg === "--all") opts.all = true;
     else if (arg === "--dry-run") opts.dryRun = true;
@@ -46,16 +58,18 @@ function parseArgs(argv) {
   return opts;
 }
 
-const opts = parseArgs(process.argv.slice(2));
+const rawArgv = process.argv.slice(2);
+const opts = parseArgs(rawArgv);
 if (opts.help) {
   process.stdout.write(HELP);
   process.exit(0);
 }
+const animal = opts.animal || animalFromArgs(rawArgv) || DEFAULT_ANIMAL;
 
-const all = await loadEntries();
+const all = await loadEntries(animal);
 const selected = opts.all ? all : all.filter(({ entry }) => opts.ids.includes(entry.id));
 if (selected.length === 0) {
-  console.error("No entries selected. Use --ids or --all.");
+  console.error(`No entries selected for animal ${animal}. Use --ids or --all.`);
   process.exit(2);
 }
 
@@ -103,12 +117,15 @@ if (total > opts.cap) {
 }
 for (const job of jobs) {
   for (const value of [job.entry.start, job.entry.end]) {
-    if (!(await exists(resolveRepoPath(value)))) {
+    if (value && !(await exists(resolveRepoPath(value)))) {
       console.error(`${job.entry.id}: file not found: ${value}`);
       process.exit(2);
     }
   }
 }
+
+const passport = await loadAnimal(animal);
+assertPaidRunAllowed(passport, animal, jobs.map((job) => job.entry));
 
 const { config: loadEnv } = await import("dotenv");
 const { fal } = await import("@fal-ai/client");
@@ -234,15 +251,44 @@ async function appendCost(row) {
   await appendFile(opts.costs, `${header.map((key) => csvCell(row[key])).join(",")}\n`, "utf8");
 }
 
+function phaseOf(entry) {
+  if (entry.phase) return entry.phase;
+  const probe = `${entry.start || ""} ${entry.anchor || ""} ${entry.id || ""}`.toLowerCase();
+  if (probe.includes("night")) return "night";
+  if (probe.includes("morning")) return "morning";
+  if (probe.includes("evening")) return "evening";
+  return "day";
+}
+
+function prepareFrame(originalRel, phase, runDir, entryId, role) {
+  const prep = runPrepareInput({ anchor: originalRel, animal, phase, outRoot: runDir, jobId: entryId, role });
+  return {
+    prepared: prep.file,
+    json: prep.json,
+    case: prep.case,
+    measured_scale: prep.measured?.scale ?? null,
+    measured_shift: prep.measured?.shift ?? null,
+  };
+}
+
 for (const job of jobs) {
   if (spent + job.estimate > opts.cap) {
     console.error(`Stopping before ${job.entry.id}: cap would be exceeded.`);
     break;
   }
+  const phase = phaseOf(job.entry);
+  const startPrep = prepareFrame(job.entry.start, phase, runDir, job.entry.id, "start");
+  const endPrep = job.entry.start === job.entry.end
+    ? startPrep
+    : prepareFrame(job.entry.end, phase, runDir, job.entry.id, "end");
   console.log("");
-  console.log(`[${job.entry.id}] uploading start/end frames`);
-  const startBuffer = await (await import("node:fs/promises")).readFile(resolveRepoPath(job.entry.start));
-  const endBuffer = await (await import("node:fs/promises")).readFile(resolveRepoPath(job.entry.end));
+  console.log(`[${job.entry.id}] uploading prepared start/end frames (animal ${animal}, phase ${phase})`);
+  console.log(`[${job.entry.id}] start: original ${job.entry.start} -> prepared ${startPrep.prepared} (case ${startPrep.case}, measured scale ${startPrep.measured_scale ?? "n/a"})`);
+  console.log(`[${job.entry.id}] end:   original ${job.entry.end} -> prepared ${endPrep.prepared} (case ${endPrep.case}, measured scale ${endPrep.measured_scale ?? "n/a"})`);
+  const startBuffer = await (await import("node:fs/promises")).readFile(resolveRepoPath(startPrep.prepared));
+  const endBuffer = job.entry.start === job.entry.end
+    ? startBuffer
+    : await (await import("node:fs/promises")).readFile(resolveRepoPath(endPrep.prepared));
   const imageUrl = await fal.storage.upload(new Blob([startBuffer], { type: "image/png" }));
   const lastUrl = job.entry.start === job.entry.end
     ? imageUrl
@@ -321,7 +367,12 @@ for (const job of jobs) {
     cost: final.cost,
     verdict: null,
     defects: [],
-    note: `generated ${new Date().toISOString()}; run=${runTag}; attempt=${final.attempt}; ${final.actual == null ? "provider did not report cost; estimate used" : "provider-reported cost"}`,
+    start_input: startPrep.prepared,
+    end_input: endPrep.prepared,
+    start_input_original: job.entry.start,
+    end_input_original: job.entry.end,
+    input_prepare_json: [startPrep.json, endPrep.json].filter((value, index, list) => list.indexOf(value) === index),
+    note: `generated ${new Date().toISOString()}; run=${runTag}; attempt=${final.attempt}; ${final.actual == null ? "provider did not report cost; estimate used" : "provider-reported cost"}; inputs prepared: start ${job.entry.start} -> ${startPrep.prepared} (${startPrep.case}), end ${job.entry.end} -> ${endPrep.prepared} (${endPrep.case})`,
     flags: { jerks: null, ramp: null, cushion: null, return_to_anchor: null },
   });
   await writeEntryFile(job.file, job.entry);

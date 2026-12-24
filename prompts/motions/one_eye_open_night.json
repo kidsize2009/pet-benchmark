@@ -1,0 +1,26 @@
+{
+  "motion": "one_eye_open_night",
+  "type": "reaction",
+  "duration": 6,
+  "action_template": "The sleeping {Animal} slowly opens one eye, looks at the viewer for a moment, closes it again and falls back asleep.",
+  "start_pose": "sleeping",
+  "end_pose": "sleeping",
+  "place": "cushion",
+  "phases": [
+    "night"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "night@1",
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-V-07"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-V-07 v1 (one_eye_open); wording of the accepted version."
+}

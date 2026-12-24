@@ -1,0 +1,32 @@
+{
+  "motion": "shake_off",
+  "type": "episode",
+  "duration": 6,
+  "action_template": "The {Animal} shakes {pronoun} whole body from head to tail like after a bath, ears flapping, for about one second at natural real-time pace, not slow motion, then stands still and looks at the viewer again. {Pronoun} tail stays thin and smooth exactly as in the image and never looks fluffy.",
+  "start_pose": "standing",
+  "end_pose": "standing",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "dog",
+  "species_note": "fluffy dogs/cats may drift in fur volume; check the strip",
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-G-04"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [
+    {
+      "defect": "ears become erect or change shape (floppy-eared animal)",
+      "rule": "use the passport species feature wording and never stand the ears up (rule 22 for Mikki; passport features for a new animal)"
+    }
+  ],
+  "why": "Extracted from accepted MK-G-04 v1 (shake_off); wording of the accepted version."
+}

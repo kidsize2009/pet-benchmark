@@ -1,0 +1,27 @@
+{
+  "motion": "belly_up_roll",
+  "type": "transition",
+  "duration": 5,
+  "action_template": "The {Animal} slowly rolls from lying on {pronoun} belly onto {pronoun} back on the {support}: belly up, front paws folded on {pronoun} chest, hind legs relaxed, head resting back on the {support}, ears flopped to the sides. {SubjectPronoun} ends lying still on {pronoun} back.",
+  "start_pose": "lying",
+  "end_pose": "belly_up",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "transition_noend@1"
+  ],
+  "source_entries": [
+    "MK-S-65"
+  ],
+  "source_version": 1,
+  "takes": 2,
+  "accepted": 2,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-S-65 v1 (roll_belly_up); wording of the accepted version."
+}

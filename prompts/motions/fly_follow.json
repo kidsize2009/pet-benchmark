@@ -1,0 +1,27 @@
+{
+  "motion": "fly_follow",
+  "type": "episode",
+  "duration": 8,
+  "action_template": "The resting {Animal}'s eyes and eyebrows follow an invisible fly moving around, {pronoun} ear twitches, then {subjectPronoun} sighs and looks back toward the window. No fly or insect is visible. Only the {Animal} moves.",
+  "start_pose": "lying",
+  "end_pose": "lying",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "works very well for a cat watching an invisible fly",
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-G-09"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-G-09 v1 (fly_follow); wording of the accepted version."
+}

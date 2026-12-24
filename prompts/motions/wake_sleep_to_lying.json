@@ -1,0 +1,26 @@
+{
+  "motion": "wake_sleep_to_lying",
+  "type": "transition",
+  "duration": 5,
+  "action_template": "The sleeping {Animal} slowly opens its eyes, lifts its head, uncurls and settles into the lying pose, looking at the viewer.",
+  "start_pose": "sleeping",
+  "end_pose": "lying",
+  "place": "cushion",
+  "phases": [
+    "night"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "night@1",
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-S-15"
+  ],
+  "source_version": 3,
+  "takes": 2,
+  "accepted": 2,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-S-15 v3 (wake_up); wording of the accepted version."
+}

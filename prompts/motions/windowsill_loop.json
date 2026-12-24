@@ -1,0 +1,30 @@
+{
+  "motion": "windowsill_loop",
+  "type": "idle",
+  "duration": 5,
+  "action_template": "The {Animal} sits on the wide {support} with its whole body, tail curled around its paws, looking out through the glass. The head slowly follows something outside from left to right and back, the tail tip flicks once, and one ear turns toward the room. Nothing appears in the window. The action unfolds slowly in the middle of the clip, and in the last second the {Animal} is back in exactly the starting pose.",
+  "start_pose": "sitting",
+  "end_pose": "sitting",
+  "place": "windowsill",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "new motion based on accepted MK-S-54 (window watch); the cat sits on the wide windowsill with its whole body (Daisy passport supportSentences.windowsill)",
+  "suffix_ids": [
+    "loop_window@1"
+  ],
+  "known_defects": [
+    {
+      "defect": "the animal turns away from the window or leaves the sill",
+      "rule": "lock the place with loop_window@1 and name the small head motion (lessons 14 Dec)"
+    }
+  ],
+  "source_entries": [],
+  "takes": 0,
+  "accepted": 0,
+  "why": "New motion based on accepted MK-S-54: sitting on the wide windowsill with the whole body; Mikki window tail untouched.",
+  "new_motion": true
+}

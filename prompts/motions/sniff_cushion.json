@@ -1,0 +1,32 @@
+{
+  "motion": "sniff_cushion",
+  "type": "idle",
+  "duration": 5,
+  "action_template": "The {Animal} lowers its nose to the edge of the {supportStriped} and sniffs along the {supportSurface}, moving the nose a little left and right, then lifts its head back up. The action unfolds slowly in the middle of the clip, and in the last second the {Animal} is back in exactly the starting pose.",
+  "start_pose": "standing",
+  "end_pose": "standing",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "works for a cat; sniffing along the support edge reads well",
+  "suffix_ids": [
+    "loop_calm@1"
+  ],
+  "source_entries": [
+    "MK-S-49"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [
+    {
+      "defect": "visible breath/steam/mist from the nose",
+      "rule": "add \"No visible breath, steam or mist in the air.\" (rule 26, 24 Dec)"
+    }
+  ],
+  "why": "Extracted from accepted MK-S-49 v1 (sniff_cushion); wording of the accepted version."
+}

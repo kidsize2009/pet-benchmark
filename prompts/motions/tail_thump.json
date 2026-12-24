@@ -1,0 +1,27 @@
+{
+  "motion": "tail_thump",
+  "type": "idle",
+  "duration": 5,
+  "action_template": "The {Animal} sits looking at the viewer with a soft happy face and thumps its tail on the {support} in a slow steady rhythm; one slow blink. The action unfolds slowly in the middle of the clip, and in the last second the {Animal} is back in exactly the starting pose.",
+  "start_pose": "sitting",
+  "end_pose": "sitting",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "cat: the tail tip taps the support instead of a whole-tail thump",
+  "suffix_ids": [
+    "loop_viewer@1"
+  ],
+  "source_entries": [
+    "MK-S-47"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-S-47 v1 (tail_thump); wording of the accepted version."
+}

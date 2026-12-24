@@ -1,0 +1,27 @@
+{
+  "motion": "sun_spot_doze",
+  "type": "idle",
+  "duration": 5,
+  "action_template": "The {Animal} lies stretched out on {pronoun} side in the sun patch on the rug, eyes half closed. {SubjectPronoun} slowly lifts {pronoun} head a little, blinks once and lowers it back; the tip of {pronoun} tail flicks once. {Pronoun} body stays lying on {pronoun} side in the same spot the whole time; {subjectPronoun} does not roll over, stand up or turn.",
+  "start_pose": "side_sleep",
+  "end_pose": "side_sleep",
+  "place": "floor",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "cat in the sun patch; keep the coat readable",
+  "suffix_ids": [
+    "loop_floor@1"
+  ],
+  "source_entries": [
+    "MK-S-61"
+  ],
+  "source_version": 4,
+  "takes": 4,
+  "accepted": 3,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-S-61 v4 (sun_spot); wording of the accepted version."
+}

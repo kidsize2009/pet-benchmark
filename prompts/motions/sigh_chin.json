@@ -1,0 +1,32 @@
+{
+  "motion": "sigh_chin",
+  "type": "episode",
+  "duration": 12,
+  "action_template": "The {Animal} sighs, lowers its chin onto its front paws, rests for a moment, then lifts its head again and looks at the viewer.",
+  "start_pose": "lying",
+  "end_pose": "lying",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-G-06"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [
+    {
+      "defect": "visible breath/steam/mist from the nose",
+      "rule": "add \"No visible breath, steam or mist in the air.\" (rule 26, 24 Dec)"
+    }
+  ],
+  "why": "Extracted from accepted MK-G-06 v1 (sigh); wording of the accepted version."
+}

@@ -1,0 +1,26 @@
+{
+  "motion": "standing_to_lying",
+  "type": "transition",
+  "duration": 5,
+  "action_template": "The standing {Animal} slowly steps in place on the {support} and lies down, front paws forward, head up, looking at the viewer.",
+  "start_pose": "standing",
+  "end_pose": "lying",
+  "place": "cushion",
+  "phases": [
+    "night"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "night@1",
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-S-12"
+  ],
+  "source_version": 2,
+  "takes": 2,
+  "accepted": 2,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-S-12 v2 (stand_lying); wording of the accepted version."
+}

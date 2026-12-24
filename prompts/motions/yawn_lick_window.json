@@ -1,0 +1,32 @@
+{
+  "motion": "yawn_lick_window",
+  "type": "episode",
+  "duration": 12,
+  "action_template": "The {Animal} stays sitting on the {support}. It yawns widely, licks its nose, blinks slowly, looks at the window, then back at the viewer.",
+  "start_pose": "sitting",
+  "end_pose": "sitting",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-G-01"
+  ],
+  "source_version": 3,
+  "takes": 2,
+  "accepted": 2,
+  "known_defects": [
+    {
+      "defect": "visible breath/steam/mist from the nose",
+      "rule": "add \"No visible breath, steam or mist in the air.\" (rule 26, 24 Dec)"
+    }
+  ],
+  "why": "Extracted from accepted MK-G-01 v3 (yawn); wording of the accepted version."
+}

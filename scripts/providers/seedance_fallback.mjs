@@ -15,12 +15,13 @@
  *        --tag loops20-stage3e --cap 13
  *   node scripts/providers/seedance_fallback.mjs --dry-run --self-check
  */
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { access, appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { config as loadEnv } from "dotenv";
 import { fal } from "@fal-ai/client";
+import { preparedStem, runPrepareInput, verifyPrepared } from "../anchors/prepare_input_lib.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 loadEnv({ path: path.join(ROOT, ".env") });
@@ -41,11 +42,17 @@ const RUN_REL = arg("run") ?? "out/loops-20";
 const RUN = path.resolve(ROOT, RUN_REL);
 const RAW = path.join(RUN, "raw");
 const MOCK_DIR = path.join(ROOT, "build", "mock_replicate");
-const STORE = DRY ? MOCK_DIR : RAW;
-const FAL_STORE = DRY ? path.join(ROOT, "build", "mock_fal") : RAW;
-const PENDING = path.join(STORE, "_replicate_pending.json");
-const COSTS = DRY ? path.join(MOCK_DIR, "costs.csv") : path.join(RUN, "costs.csv");
-const FALLBACK_LOG = path.join(STORE, "fallback_log.jsonl");
+// Self-check runs in an isolated folder so repeated runs never see stale pending state.
+const SELF_CHECK_DIR = path.join(ROOT, "build", "seedance_selfcheck", `run-${Date.now()}`);
+let STORE = DRY ? (SELF_CHECK ? path.join(SELF_CHECK_DIR, "replicate") : MOCK_DIR) : RAW;
+let FAL_STORE = DRY ? path.join(ROOT, "build", "mock_fal") : RAW;
+let PENDING = path.join(STORE, "_replicate_pending.json");
+let COSTS = DRY ? (SELF_CHECK ? path.join(SELF_CHECK_DIR, "costs.csv") : path.join(MOCK_DIR, "costs.csv")) : path.join(RUN, "costs.csv");
+let FALLBACK_LOG = path.join(STORE, "fallback_log.jsonl");
+const ANIMAL = arg("animal") ?? process.env.PAWSCREEN_ANIMAL ?? "mikki";
+const PHASE_ARG = arg("phase");
+const DO_PREPARE = !DRY || SELF_CHECK;
+const INPUT_ROOT = DRY && SELF_CHECK ? path.join(SELF_CHECK_DIR, "inputs_root") : RUN;
 const MODEL = "bytedance/seedance-2.0";
 const API = "https://api.replicate.com/v1";
 const DURATION = 5;
@@ -132,6 +139,61 @@ function mockPoll(id) {
 function mockCancel(id) { mock.cancels += 1; mock.canceled[id] = true; return { ok: true, status: 202, text: "canceled (mock)" }; }
 
 /* ---------- provider calls ---------- */
+function phaseOfJob(job) {
+  if (job.phase) return job.phase;
+  if (PHASE_ARG) return PHASE_ARG;
+  const probe = `${job.start || ""} ${job.id || ""}`.toLowerCase();
+  if (probe.includes("night")) return "night";
+  if (probe.includes("morning")) return "morning";
+  if (probe.includes("evening")) return "evening";
+  return "day";
+}
+
+async function ensurePrepared(job, entry, pending) {
+  const endOriginal = job.end && job.end !== job.start ? job.end : null;
+  if (!DO_PREPARE) {
+    return { start: { file: job.start }, end: { file: endOriginal ?? job.start }, reused: false, prepared: false };
+  }
+  const animal = job.animal || ANIMAL;
+  const phase = phaseOfJob(job);
+  const norm = (v) => String(v ?? "").replaceAll("\\", "/");
+  const stored = entry.inputs_prepared;
+  if (stored && stored.animal === animal && stored.phase === phase
+    && norm(stored.start_original) === norm(job.start)
+    && norm(stored.end_original) === norm(endOriginal)) {
+    try {
+      const start = verifyPrepared(stored.start_prepared);
+      const end = stored.end_prepared ? verifyPrepared(stored.end_prepared) : start;
+      await log("inputs_reused", {
+        id: job.id, animal, phase,
+        start_original: job.start, start_prepared: start.file,
+        end_original: endOriginal, end_prepared: endOriginal ? end.file : null,
+      });
+      console.log(`[${job.id}] inputs reused from pending (${animal}, ${phase}): start ${job.start} -> ${start.file}; end ${endOriginal ?? job.start} -> ${endOriginal ? end.file : start.file}`);
+      return { start, end, reused: true, prepared: true };
+    } catch (error) {
+      await log("inputs_prepared_invalid_reprepare", { id: job.id, error: String(error.message || error).slice(0, 300) });
+    }
+  }
+  const start = runPrepareInput({ anchor: job.start, animal, phase, outRoot: INPUT_ROOT, jobId: job.id, role: "start" });
+  const end = endOriginal
+    ? runPrepareInput({ anchor: endOriginal, animal, phase, outRoot: INPUT_ROOT, jobId: job.id, role: "end" })
+    : start;
+  const prepared = {
+    animal, phase,
+    start_original: job.start, start_prepared: start.file, start_json: start.json, start_case: start.case,
+    end_original: endOriginal,
+    end_prepared: endOriginal ? end.file : null,
+    end_json: endOriginal ? end.json : null,
+    end_case: endOriginal ? end.case : null,
+  };
+  entry.inputs_prepared = prepared;
+  await writePending(pending);
+  await log("inputs_prepared", { id: job.id, reused: false, ...prepared });
+  console.log(`[${job.id}] inputs prepared (${animal}, ${phase}): start ${job.start} -> ${start.file} (${start.case}); end ${endOriginal ?? job.start} -> ${endOriginal ? end.file : start.file} (${endOriginal ? end.case : start.case})`);
+  return { start, end, reused: false, prepared: true };
+}
+
 async function uploadImage(file) {
   if (DRY) return `mock://image/${path.basename(file)}`;
   const buf = await readFile(path.join(ROOT, file));
@@ -188,7 +250,7 @@ async function download(url, dest) {
 }
 
 /* ---------- fal fallback ---------- */
-async function submitFal(job) {
+async function submitFal(job, prepared) {
   const promptDir = path.join(ROOT, "build", "seedance_prompts");
   await mkdir(promptDir, { recursive: true });
   const promptFile = path.join(promptDir, `${job.id}.txt`);
@@ -196,17 +258,23 @@ async function submitFal(job) {
   if (!prompt || !prompt.trim()) throw new Error(`[${job.id}] missing prompt for fal fallback`);
   await writeFile(promptFile, prompt.trim(), "utf8");
   const falFile = job.file.replace(/\.mp4$/, "_fal.mp4");
+  const startFile = prepared?.start?.file ?? job.start;
+  const endFile = prepared?.end?.file ?? job.end;
   const childArgs = [
     path.join(ROOT, "scripts", "providers", "fal_seedance.mjs"),
     "--id", job.id,
     "--file", falFile,
-    "--start", job.start,
+    "--start", startFile,
+    "--original-start", job.start,
+    "--animal", job.animal || ANIMAL,
+    "--phase", phaseOfJob(job),
     "--prompt-file", path.relative(ROOT, promptFile).replaceAll("\\", "/"),
     "--why", `${job.why ?? ""}; fallback after Replicate timeout`.trim(),
     "--tag", TAG,
     "--run", RUN_REL,
   ];
-  if (job.end) childArgs.push("--end", job.end);
+  if (endFile) childArgs.push("--end", endFile);
+  if (job.end) childArgs.push("--original-end", job.end);
   if (CAP > 0) childArgs.push("--cap", String(CAP));
   if (job.no_last_frame) childArgs.push("--no-last-frame");
   if (DRY) childArgs.push("--dry-run");
@@ -268,6 +336,7 @@ async function runJob(job, pending) {
     return;
   }
 
+  const prepared = await ensurePrepared(job, entry, pending);
   let predictionId = entry.prediction_id;
   if (!predictionId) {
     if (CAP > 0) {
@@ -276,8 +345,10 @@ async function runJob(job, pending) {
     }
     const prompt = job.prompt ?? (job.prompt_file ? await readFile(path.join(ROOT, job.prompt_file), "utf8") : "");
     if (!prompt || !prompt.trim()) throw new Error(`[${job.id}] missing prompt`);
-    const anchorUrl = await uploadImage(job.start);
-    const endUrl = job.end && job.end !== job.start ? await uploadImage(job.end) : anchorUrl;
+    const startPrepared = prepared.start.file;
+    const endPrepared = prepared.end?.file ?? startPrepared;
+    const anchorUrl = await uploadImage(startPrepared);
+    const endUrl = job.end && job.end !== job.start && endPrepared ? await uploadImage(endPrepared) : anchorUrl;
     const input = {
       image: anchorUrl,
       prompt: prompt.trim(),
@@ -367,7 +438,7 @@ async function runJob(job, pending) {
   }
 
   try {
-    const falFile = await submitFal(job);
+    const falFile = await submitFal(job, prepared);
     entry.fal_fallback = true;
     entry.fal_output = path.relative(ROOT, path.join(FAL_STORE, falFile)).replaceAll("\\", "/");
     entry.fal_at = now();
@@ -400,17 +471,35 @@ async function loadJobs() {
     return Array.isArray(data) ? data : data.jobs;
   }
   if (arg("id")) {
-    return [{ id: arg("id"), file: arg("file") ?? `${arg("id")}.mp4`, start: arg("start"), end: arg("end") ?? null, prompt_file: arg("prompt-file"), prompt: arg("prompt"), why: arg("why") ?? "" }];
+    return [{ id: arg("id"), file: arg("file") ?? `${arg("id")}.mp4`, start: arg("start"), end: arg("end") ?? null, prompt_file: arg("prompt-file"), prompt: arg("prompt"), why: arg("why") ?? "", animal: arg("animal") ?? null, phase: arg("phase") ?? null }];
   }
   if (DRY && SELF_CHECK) {
+    // Real anchors of both kinds: send_as_is (room-v2 bases) and preshrink (anchors on the pack plate).
     return [
-      { id: "MOCK-TIMEOUT", file: "MOCK-TIMEOUT.mp4", start: "build/guide_64a.png", prompt: "mock prompt for the timeout job", why: "dry-run timeout job" },
-      { id: "MOCK-TIMEOUT-END", file: "MOCK-TIMEOUT-END.mp4", start: "out/onb-hero/anchors/onb_cushion_green.png", end: "out/onb-hero/anchors/onb_sit_green_comp_sharp.png", prompt: "mock prompt for the timeout end!=start job", why: "dry-run timeout end frame job" },
-      { id: "MOCK-END", file: "MOCK-END.mp4", start: "out/onb-hero/anchors/onb_cushion_green.png", end: "out/onb-hero/anchors/onb_sit_green_comp_sharp.png", prompt: "mock prompt for the end!=start job", why: "dry-run end frame job" },
-      { id: "MOCK-OK", file: "MOCK-OK.mp4", start: "build/guide_64a.png", prompt: "mock prompt for the normal job", why: "dry-run normal job" },
+      { id: "MOCK-TIMEOUT", file: "MOCK-TIMEOUT.mp4", start: "out/room-v2/bases/base_day_sitting_S18_c2.png", prompt: "mock prompt for the timeout job", why: "dry-run timeout job", animal: "mikki", phase: "day" },
+      { id: "MOCK-TIMEOUT-END", file: "MOCK-TIMEOUT-END.mp4", start: "out/room-v2/bases/base_day_sitting_S18_c2.png", end: "out/room-v2/bases/base_day_standing_S18.png", prompt: "mock prompt for the timeout end!=start job", why: "dry-run timeout end frame job", animal: "mikki", phase: "day" },
+      { id: "MOCK-END", file: "MOCK-END.mp4", start: "out/loops-20/anchors3d/MK-S-57_anchor.png", end: "out/loops-20/anchors3/MK-S-50a_anchor.png", prompt: "mock prompt for the end!=start job", why: "dry-run end frame job", animal: "mikki", phase: "day" },
+      { id: "MOCK-OK", file: "MOCK-OK.mp4", start: "out/loops-20/anchors3/MK-S-59b_anchor.png", prompt: "mock prompt for the normal job", why: "dry-run normal job", animal: "mikki", phase: "night" },
     ];
   }
   return [];
+}
+
+async function readPrepareLogCount() {
+  try {
+    const text = await readFile(FALLBACK_LOG, "utf8");
+    return text.split("\n").filter((line) => line.includes('"action":"inputs_prepared"')).length;
+  } catch {
+    return 0;
+  }
+}
+
+async function readFalPrompt(id) {
+  try {
+    return JSON.parse(await readFile(path.join(FAL_STORE, `${id}_fal.prompt.json`), "utf8"));
+  } catch {
+    return null;
+  }
 }
 
 async function main() {
@@ -419,19 +508,100 @@ async function main() {
   if (DRY && SELF_CHECK) {
     await runAll(jobs);
     const first = { created: mock.created, cancels: mock.cancels, downloads: mock.downloads.length };
+    const prepareCountFirst = await readPrepareLogCount();
+    const pendingAfterFirst = await readPending();
+    const preparedNamesOk = [];
+    const pendingPrepared = {};
+    for (const job of jobs) {
+      const entry = pendingAfterFirst.find((e) => e.id === job.id);
+      const ip = entry?.inputs_prepared;
+      const endAnchor = job.end && job.end !== job.start ? job.end : job.start;
+      const expStart = `${preparedStem(job.start, job.phase)}.png`;
+      const expEnd = `${preparedStem(endAnchor, job.phase)}.png`;
+      let ok = Boolean(ip && ip.animal === (job.animal || ANIMAL) && ip.phase === job.phase
+        && String(ip.start_prepared).endsWith(`/${expStart}`)
+        && path.basename(String(ip.start_prepared)) === expStart
+        && (job.end && job.end !== job.start ? String(ip.end_prepared || "").endsWith(`/${expEnd}`) : true));
+      if (ok) {
+        try {
+          verifyPrepared(ip.start_prepared);
+          if (job.end && job.end !== job.start) verifyPrepared(ip.end_prepared);
+        } catch { ok = false; }
+      }
+      preparedNamesOk.push(ok);
+      pendingPrepared[job.id] = { start: ip?.start_prepared, end: ip?.end_prepared, expectedStart: expStart, expectedEnd: expEnd };
+    }
+    // Replicate mock received prepared start and end for every job.
+    const replicatePreparedOk = mock.inputs.length === jobs.length && jobs.every((job) => {
+      const expStart = `${preparedStem(job.start, job.phase)}.png`;
+      const endAnchor = job.end && job.end !== job.start ? job.end : job.start;
+      const expEnd = `${preparedStem(endAnchor, job.phase)}.png`;
+      return mock.inputs.some((inp) => String(inp.image).endsWith(`/${expStart}`)
+        && String(inp.last_frame_image).endsWith(`/${expEnd}`));
+    });
+    // fal mock received prepared start and end for the jobs that fell back to fal.
+    const falJobs = ["MOCK-TIMEOUT", "MOCK-TIMEOUT-END"];
+    const falPreparedOk = [];
+    for (const id of falJobs) {
+      const p = await readFalPrompt(id);
+      const job = jobs.find((j) => j.id === id);
+      const expStart = `${preparedStem(job.start, job.phase)}.png`;
+      const endAnchor = job.end && job.end !== job.start ? job.end : job.start;
+      const expEnd = `${preparedStem(endAnchor, job.phase)}.png`;
+      const startOk = Boolean(p && (String(p.start_prepared || p.start).endsWith(`/${expStart}`)
+        || String(p.start_prepared || p.start) === pendingPrepared[id].start));
+      const endOk = Boolean(p && (String(p.end_prepared || p.end).endsWith(`/${expEnd}`)
+        || String(p.end_prepared || p.end) === pendingPrepared[id].end));
+      const originalsOk = Boolean(p && String(p.start_original || "") === job.start
+        && (job.end ? String(p.end_original || "") === job.end : true));
+      falPreparedOk.push(startOk && endOk && originalsOk);
+    }
+    // Second run: completed/fallback jobs are skipped, nothing prepared twice.
     await runAll(jobs);
     const second = { created: mock.created, cancels: mock.cancels, downloads: mock.downloads.length };
-    // verify both providers send the entry's own end frame; existing no-end jobs keep start=end behavior
-    const repEndOk = mock.inputs.some((inp) => String(inp.image).endsWith("onb_cushion_green.png") && String(inp.last_frame_image).endsWith("onb_sit_green_comp_sharp.png"));
-    const repDefaultOk = mock.inputs.some((inp) => String(inp.image).endsWith("guide_64a.png") && inp.last_frame_image === inp.image);
-    const mockPrompts = {};
-    for (const f of ["MOCK-TIMEOUT_fal.prompt.json", "MOCK-TIMEOUT-END_fal.prompt.json"]) {
-      try { mockPrompts[f] = JSON.parse(await readFile(path.join(FAL_STORE, f), "utf8")); } catch { mockPrompts[f] = null; }
-    }
-    const falEndOk = Boolean(mockPrompts["MOCK-TIMEOUT-END_fal.prompt.json"] && String(mockPrompts["MOCK-TIMEOUT-END_fal.prompt.json"].end).endsWith("onb_sit_green_comp_sharp.png"));
-    const falDefaultOk = Boolean(mockPrompts["MOCK-TIMEOUT_fal.prompt.json"] && mockPrompts["MOCK-TIMEOUT_fal.prompt.json"].end === "build/guide_64a.png");
-    const endCheck = { replicate_end_frame_ok: repEndOk, replicate_default_ok: repDefaultOk, fal_end_frame_ok: falEndOk, fal_default_ok: falDefaultOk };
-    const ok = mock.created === jobs.length && second.created === first.created && Object.values(endCheck).every(Boolean);
+    const prepareCountSecond = await readPrepareLogCount();
+    const reuseOk = prepareCountSecond === prepareCountFirst;
+
+    // Resume path: a pending job with status timed_out and entry.inputs_prepared must reuse it
+    // (no new prepare_input call) and pass the reused prepared frames to fal.
+    const resumeJob = {
+      id: "MOCK-RESUME", file: "MOCK-RESUME.mp4",
+      start: "out/loops-20/anchors3/MK-S-59b_anchor.png", end: null,
+      prompt: "mock prompt for the resume path job", why: "resume from pending", animal: "mikki", phase: "night",
+    };
+    const resumeSource = pendingAfterFirst.find((e) => e.id === "MOCK-OK").inputs_prepared;
+    const pendingForResume = await readPending();
+    pendingForResume.push({
+      id: resumeJob.id, file: resumeJob.file, start: resumeJob.start, end: null,
+      prompt_file: null, why: resumeJob.why, status: "timed_out", cancel_attempts: 0,
+      created_at: now(), prediction_id: "mock-resume-slow",
+      inputs_prepared: resumeSource,
+    });
+    await writePending(pendingForResume);
+    mock.polls["mock-resume-slow"] = 0;
+    mock.slowIds.add("mock-resume-slow");
+    const prepareCountBeforeResume = await readPrepareLogCount();
+    await runAll([resumeJob]);
+    const prepareCountAfterResume = await readPrepareLogCount();
+    const resumePrompt = await readFalPrompt("MOCK-RESUME");
+    const resumeReuseOk = prepareCountAfterResume === prepareCountBeforeResume
+      && Boolean(resumePrompt)
+      && String(resumePrompt.start_prepared || resumePrompt.start) === resumeSource.start_prepared
+      && String(resumePrompt.start_original || "") === resumeJob.start;
+
+    const endCheck = {
+      prepared_names_ok: preparedNamesOk.every(Boolean),
+      prepared_names_detail: preparedNamesOk,
+      replicate_prepared_ok: replicatePreparedOk,
+      fal_prepared_ok: falPreparedOk.every(Boolean),
+      fal_prepared_detail: falPreparedOk,
+      prepare_not_repeated: reuseOk,
+      resume_reuses_inputs_prepared: resumeReuseOk,
+      prepare_counts: { first: prepareCountFirst, second: prepareCountSecond, before_resume: prepareCountBeforeResume, after_resume: prepareCountAfterResume },
+      pending_prepared: Object.fromEntries(Object.entries(pendingPrepared).map(([k, v]) => [k, { start: v.start, end: v.end }])),
+    };
+    const ok = mock.created === jobs.length && second.created === first.created
+      && Object.values(endCheck).filter((v) => typeof v === "boolean").every(Boolean);
     console.log(JSON.stringify({ self_check: true, first, second, created_total: mock.created, end_frame_check: endCheck, ok }, null, 2));
     return;
   }

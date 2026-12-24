@@ -1,0 +1,33 @@
+{
+  "motion": "idle_breathing_lying",
+  "type": "idle",
+  "duration": 5,
+  "action_template": "The {Animal} lies on the {support} with its head up, breathing slowly; one slow blink and a small ear twitch.",
+  "start_pose": "lying",
+  "end_pose": "lying",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "idle@1",
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-S-20"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [
+    {
+      "defect": "visible breath/steam/mist from the nose",
+      "rule": "add \"No visible breath, steam or mist in the air.\" (rule 26, 24 Dec)"
+    }
+  ],
+  "why": "Extracted from accepted MK-S-20 v1 (idle_lying); wording of the accepted version."
+}

@@ -1,0 +1,27 @@
+{
+  "motion": "sleep_curl_to_side",
+  "type": "transition",
+  "duration": 6,
+  "action_template": "The {Animal} sleeping curled up slowly stretches in {pronoun} sleep, extends {pronoun} legs and rolls onto {pronoun} side, then lies on {pronoun} side with {pronoun} legs stretched out, eyes closed, and sighs.",
+  "start_pose": "sleeping",
+  "end_pose": "side_sleep",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-S-32"
+  ],
+  "source_version": 2,
+  "takes": 3,
+  "accepted": 1,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-S-32 v2 (sleep_to_side_sleep); wording of the accepted version."
+}

@@ -1,0 +1,27 @@
+{
+  "motion": "sitting_to_standing",
+  "type": "transition",
+  "duration": 5,
+  "action_template": "The {Animal} rises smoothly from sitting into a standing position on the {support}.",
+  "start_pose": "sitting",
+  "end_pose": "standing",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-S-11"
+  ],
+  "source_version": 4,
+  "takes": 4,
+  "accepted": 2,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-S-11 v4 (sit_stand); wording of the accepted version."
+}

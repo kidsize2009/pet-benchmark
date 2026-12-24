@@ -1,0 +1,30 @@
+{
+  "motion": "lying_to_sitting",
+  "type": "transition",
+  "duration": 5,
+  "action_template": "The {Animal} lying on the {support} shifts its weight back onto its hind legs, pushes its chest up and brings both front paws off the {support} for a moment, then lowers them and settles smoothly into a sitting position looking at the viewer, in one continuous natural movement.",
+  "start_pose": "lying",
+  "end_pose": "sitting",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "new motion: no accepted Mikki entry goes lying -> sitting (MK-S-40 is sitting -> lying, MK-S-13 is lying -> standing)",
+  "suffix_ids": [
+    "paws_free@1"
+  ],
+  "known_defects": [
+    {
+      "defect": "the transition snaps or the paws slide",
+      "rule": "describe body mechanics and real-time pace (rule 6, rule 18)"
+    }
+  ],
+  "new_motion": true,
+  "source_entries": [],
+  "takes": 0,
+  "accepted": 0,
+  "why": "New motion: no accepted Mikki entry goes lying -> sitting; uses paws_free@1 because the front paws lift."
+}

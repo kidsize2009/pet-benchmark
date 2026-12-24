@@ -1,0 +1,36 @@
+{
+  "motion": "happy_hop",
+  "type": "reaction",
+  "duration": 5,
+  "action_template": "The action starts immediately, in the first second. The {Animal} stands on the {supportLook} looking at the viewer. {SubjectPronoun} does two quick happy hops on {pronoun} front paws with {pronoun} hind paws staying on the {support}, gives a big happy tail wag with {pronoun} thin smooth tail, then settles back into the exact starting pose looking at the viewer. {Pronoun} whole body stays on the {support}. {species_keepIdentity}",
+  "start_pose": "standing",
+  "end_pose": "standing",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "dog",
+  "species_note": "dog reaction with full character block; adapt wording for a cat",
+  "suffix_ids": [
+    "fast@1"
+  ],
+  "source_entries": [
+    "MK-V-10"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [
+    {
+      "defect": "ears become erect or change shape (floppy-eared animal)",
+      "rule": "use the passport species feature wording and never stand the ears up (rule 22 for Mikki; passport features for a new animal)"
+    },
+    {
+      "defect": "fast tail wag makes the tail fluffy",
+      "rule": "keep the tail thin and smooth (rule 19) / keep the cat tail fluffy as in the reference"
+    }
+  ],
+  "why": "Extracted from accepted MK-V-10 v1 (happy_hop); wording of the accepted version."
+}

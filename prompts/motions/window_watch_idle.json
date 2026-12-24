@@ -1,0 +1,37 @@
+{
+  "motion": "window_watch_idle",
+  "type": "idle",
+  "duration": 5,
+  "action_template": "The {Animal} stands at the window with {pronoun} front paws on the {support}, looking out through the glass. {SubjectPronoun} stays in the same spot and only breathes slowly, with one small ear twitch and a slow sweep of {pronoun} thin, smooth tail. {species_floppyEarsHang} The collar tag stays plain and blank. {room_windowLock}",
+  "start_pose": "standing",
+  "end_pose": "standing",
+  "place": "window",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "cat: replace the floppy-ear/collar wording with the cat character block; the place lock stays",
+  "suffix_ids": [
+    "idle_noviewer@1",
+    "place@1"
+  ],
+  "source_entries": [
+    "MK-S-41"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [
+    {
+      "defect": "visible breath/steam/mist from the nose",
+      "rule": "add \"No visible breath, steam or mist in the air.\" (rule 26, 24 Dec)"
+    },
+    {
+      "defect": "ears become erect or change shape (floppy-eared animal)",
+      "rule": "use the passport species feature wording and never stand the ears up (rule 22 for Mikki; passport features for a new animal)"
+    }
+  ],
+  "why": "Extracted from accepted MK-S-41 v1 (window_watch); wording of the accepted version."
+}

@@ -1,0 +1,27 @@
+{
+  "motion": "doze_off",
+  "type": "episode",
+  "duration": 8,
+  "action_template": "The resting {Animal}'s eyes slowly close and {subjectPronoun} dozes off, {pronoun} head dips slightly and {pronoun} ear twitches, then {subjectPronoun} slowly opens {pronoun} eyes again and gazes toward the window. Only the {Animal} moves.",
+  "start_pose": "lying",
+  "end_pose": "lying",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-G-10"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-G-10 v1 (doze); wording of the accepted version."
+}

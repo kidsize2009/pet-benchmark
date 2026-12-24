@@ -1,0 +1,27 @@
+{
+  "motion": "stretch_play_bow",
+  "type": "episode",
+  "duration": 12,
+  "action_template": "The {Animal} stretches into a long play bow with its front paws forward on the {support}, then stretches its hind legs and stands up again, looking at the viewer.",
+  "start_pose": "standing",
+  "end_pose": "standing",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-G-03"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-G-03 v1 (stretch); wording of the accepted version."
+}

@@ -1,0 +1,27 @@
+{
+  "motion": "zoomies",
+  "type": "episode",
+  "duration": 10,
+  "action_template": "The {Animal} suddenly jumps off the {support} and does a burst of happy zoomies: {subjectPronoun} runs fast in one big circle around the round rug, ears flying, then dashes back, hops onto the {support} and sits down facing the viewer in exactly the starting pose. Fast and playful at a natural real-time pace, not slow motion. {Pronoun} body length and size stay the same as in the first image while {subjectPronoun} runs, and {subjectPronoun} always has exactly four legs. The collar tag stays plain and blank.",
+  "start_pose": "sitting",
+  "end_pose": "sitting",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "evening",
+    "night"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "cat night zoomies; check the room and four-leg count",
+  "suffix_ids": [
+    "run@1"
+  ],
+  "source_entries": [
+    "MK-E-04"
+  ],
+  "source_version": 1,
+  "takes": 2,
+  "accepted": 1,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-E-04 v1 (zoomies); wording of the accepted version."
+}

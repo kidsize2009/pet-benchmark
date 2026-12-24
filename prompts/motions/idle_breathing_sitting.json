@@ -1,0 +1,28 @@
+{
+  "motion": "idle_breathing_sitting",
+  "type": "idle",
+  "duration": 5,
+  "action_template": "The {Animal} stays sitting on the {support}, breathing slowly with tiny natural weight shifts.",
+  "start_pose": "sitting",
+  "end_pose": "sitting",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "idle@1",
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-S-03"
+  ],
+  "source_version": 4,
+  "takes": 3,
+  "accepted": 2,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-S-03 v4 (idle_sitting); wording of the accepted version."
+}

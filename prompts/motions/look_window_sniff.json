@@ -1,0 +1,32 @@
+{
+  "motion": "look_window_sniff",
+  "type": "episode",
+  "duration": 12,
+  "action_template": "The {Animal} stays standing on the {support}. It looks toward the window, sniffs the air, wags its tail, then turns its head back to the viewer.",
+  "start_pose": "standing",
+  "end_pose": "standing",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "cat: replace the tail wag with a slow tail-tip flick",
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-G-07"
+  ],
+  "source_version": 3,
+  "takes": 2,
+  "accepted": 2,
+  "known_defects": [
+    {
+      "defect": "visible breath/steam/mist from the nose",
+      "rule": "add \"No visible breath, steam or mist in the air.\" (rule 26, 24 Dec)"
+    }
+  ],
+  "why": "Extracted from accepted MK-G-07 v3 (look_window_sniff); wording of the accepted version."
+}

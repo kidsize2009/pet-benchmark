@@ -1,0 +1,33 @@
+{
+  "motion": "sleep_side_day",
+  "type": "idle",
+  "duration": 5,
+  "action_template": "The {Animal} sleeps on {pronoun} side on the {support} with {pronoun} legs stretched out, eyes closed. Subtle, natural motion: {pronoun} side rises and falls with slow breathing, one paw twitches slightly in {pronoun} sleep.",
+  "start_pose": "side_sleep",
+  "end_pose": "side_sleep",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "sleep@1",
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-S-31"
+  ],
+  "source_version": 2,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [
+    {
+      "defect": "visible breath/steam/mist from the nose",
+      "rule": "add \"No visible breath, steam or mist in the air.\" (rule 26, 24 Dec)"
+    }
+  ],
+  "why": "Extracted from accepted MK-S-31 v2 (side_sleep_idle); wording of the accepted version."
+}

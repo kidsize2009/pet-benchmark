@@ -1,0 +1,106 @@
+{
+  "note": "Entries with only rejected takes: do not reuse their wording. MK-O (green screen) entries are skipped on purpose.",
+  "skipped_green_screen": [
+    "MK-O-01",
+    "MK-O-02",
+    "MK-O-03",
+    "MK-O-04",
+    "MK-O-05"
+  ],
+  "avoid": [
+    {
+      "entry": "E3",
+      "type": "episode",
+      "family": "circle_on_cushion",
+      "takes": 4,
+      "accepted": 0,
+      "verdicts": [
+        "брак",
+        "не смотрел",
+        "не смотрел",
+        "ожидает"
+      ],
+      "reason": "rejected / pending: the cushion rotated; state stillness positively and name objects by look (rule 5, E3d)."
+    },
+    {
+      "entry": "MK-R-05",
+      "type": "episode",
+      "family": "empty_ball",
+      "takes": 1,
+      "accepted": 0,
+      "verdicts": [
+        "брак"
+      ],
+      "reason": "rejected: empty -> empty generation, Seedance invented a real animal; rule 24."
+    },
+    {
+      "entry": "MK-R-06",
+      "type": "episode",
+      "family": "empty_peek",
+      "takes": 2,
+      "accepted": 0,
+      "verdicts": [
+        "брак",
+        "брак"
+      ],
+      "reason": "rejected: empty -> empty; real dog invented; rule 24 round trip required."
+    },
+    {
+      "entry": "MK-R-09",
+      "type": "episode",
+      "family": "empty_lap",
+      "takes": 2,
+      "accepted": 0,
+      "verdicts": [
+        "брак",
+        "брак"
+      ],
+      "reason": "rejected: empty -> empty; real dog invented; rule 24 round trip required."
+    },
+    {
+      "entry": "MK-R-10",
+      "type": "episode",
+      "family": "empty_slipper",
+      "takes": 2,
+      "accepted": 0,
+      "verdicts": [
+        "брак",
+        "брак"
+      ],
+      "reason": "rejected: empty -> empty; real dog invented; rule 24 round trip required."
+    },
+    {
+      "entry": "MK-S-02",
+      "type": "idle",
+      "family": "idle_standing",
+      "takes": 1,
+      "accepted": 0,
+      "verdicts": [
+        "брак"
+      ],
+      "reason": "rejected: idle with tail wag; the pose drifted / did not read as idle; loop motion must be named and small (lessons 14 Dec)."
+    },
+    {
+      "entry": "MK-S-04",
+      "type": "idle",
+      "family": "idle_sitting",
+      "takes": 1,
+      "accepted": 0,
+      "verdicts": [
+        "брак"
+      ],
+      "reason": "rejected: idle with tail wag; same as MK-S-02."
+    },
+    {
+      "entry": "MK-V-14",
+      "type": "reaction",
+      "family": "wake_tail_thump",
+      "takes": 1,
+      "accepted": 0,
+      "verdicts": [
+        "брак"
+      ],
+      "reason": "rejected: sleeping start/end with an awake action; rule 25 - awake face in a keyframe. Do not reuse the sleeping-wake wording."
+    }
+  ]
+}

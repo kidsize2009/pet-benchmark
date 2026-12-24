@@ -1,0 +1,32 @@
+{
+  "motion": "sniff_air",
+  "type": "idle",
+  "duration": 5,
+  "action_template": "The {Animal} sits on the {support} and sniffs the air: its nose twitches and the nostrils flare, the muzzle lifts slightly and turns a little to one side, then comes back to the viewer. The action unfolds slowly in the middle of the clip, and in the last second the {Animal} is back in exactly the starting pose.",
+  "start_pose": "sitting",
+  "end_pose": "sitting",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "works for a cat; keep the nose twitch small",
+  "suffix_ids": [
+    "loop_viewer@1"
+  ],
+  "source_entries": [
+    "MK-S-45"
+  ],
+  "source_version": 1,
+  "takes": 2,
+  "accepted": 2,
+  "known_defects": [
+    {
+      "defect": "visible breath/steam/mist from the nose",
+      "rule": "add \"No visible breath, steam or mist in the air.\" (rule 26, 24 Dec)"
+    }
+  ],
+  "why": "Extracted from accepted MK-S-45 v1 (sniff_air); wording of the accepted version."
+}

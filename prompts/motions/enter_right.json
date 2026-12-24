@@ -1,0 +1,27 @@
+{
+  "motion": "enter_right",
+  "type": "enter",
+  "duration": 8,
+  "action_template": "The {Animal} walks in from the right edge of the frame, steps onto the {support} and settles in exactly the pose of the final frame.",
+  "start_pose": "empty",
+  "end_pose": "standing",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "enter@1"
+  ],
+  "source_entries": [
+    "MK-S-17"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-S-17 v1 (enter); wording of the accepted version."
+}

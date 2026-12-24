@@ -1,0 +1,32 @@
+{
+  "motion": "hear_sound",
+  "type": "episode",
+  "duration": 8,
+  "action_template": "The lying {Animal} hears a sound: {subjectPronoun} lifts {pronoun} head a little, {species_earsLiftSwing}{subjectPronoun} looks toward the door on the right, then relaxes and looks back at the viewer. {species_earsNeverUpright}",
+  "start_pose": "lying",
+  "end_pose": "lying",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "cat: ears swivel instead of floppy ears lifting",
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-G-13"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [
+    {
+      "defect": "ears become erect or change shape (floppy-eared animal)",
+      "rule": "use the passport species feature wording and never stand the ears up (rule 22 for Mikki; passport features for a new animal)"
+    }
+  ],
+  "why": "Extracted from accepted MK-G-13 v1 (hear_sound_lying); wording of the accepted version."
+}

@@ -1,0 +1,31 @@
+{
+  "motion": "sleep_curled_night",
+  "type": "night",
+  "duration": 5,
+  "action_template": "The {Animal} sleeps curled up on the {support} with its eyes closed: slow, deep breathing, the belly rising and falling, one small ear twitch.",
+  "start_pose": "sleeping",
+  "end_pose": "sleeping",
+  "place": "cushion",
+  "phases": [
+    "night"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "night@1",
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-S-08"
+  ],
+  "source_version": 3,
+  "takes": 2,
+  "accepted": 2,
+  "known_defects": [
+    {
+      "defect": "visible breath/steam/mist from the nose",
+      "rule": "add \"No visible breath, steam or mist in the air.\" (rule 26, 24 Dec)"
+    }
+  ],
+  "why": "Extracted from accepted MK-S-08 v3 (night_sleep); wording of the accepted version."
+}

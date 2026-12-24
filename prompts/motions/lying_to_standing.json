@@ -1,0 +1,27 @@
+{
+  "motion": "lying_to_standing",
+  "type": "transition",
+  "duration": 5,
+  "action_template": "The lying {Animal} gets up smoothly onto all four paws on the {support} and stands, looking at the viewer.",
+  "start_pose": "lying",
+  "end_pose": "standing",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-S-13"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-S-13 v1 (lying_stand); wording of the accepted version."
+}

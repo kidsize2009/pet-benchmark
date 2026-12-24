@@ -1,0 +1,36 @@
+{
+  "motion": "head_shake",
+  "type": "reaction",
+  "duration": 5,
+  "action_template": "The action starts immediately, in the first second. The {Animal} sits on the {supportLook} looking at the viewer. {SubjectPronoun} gives a quick head shake so {pronoun} {species_earsModifier} ears flap softly and stay hanging down, licks {pronoun} nose once, then looks back at the viewer and settles into the exact starting sitting pose. {species_earsNeverUpright} {SubjectPronoun} stays on the {support} the whole time. {species_keepIdentity}",
+  "start_pose": "sitting",
+  "end_pose": "sitting",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "cat head shake; keep the ears/whiskers from smearing",
+  "suffix_ids": [
+    "fast@1"
+  ],
+  "source_entries": [
+    "MK-V-15"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [
+    {
+      "defect": "ears become erect or change shape (floppy-eared animal)",
+      "rule": "use the passport species feature wording and never stand the ears up (rule 22 for Mikki; passport features for a new animal)"
+    },
+    {
+      "defect": "fast tail wag makes the tail fluffy",
+      "rule": "keep the tail thin and smooth (rule 19) / keep the cat tail fluffy as in the reference"
+    }
+  ],
+  "why": "Extracted from accepted MK-V-15 v1 (head_shake); wording of the accepted version."
+}

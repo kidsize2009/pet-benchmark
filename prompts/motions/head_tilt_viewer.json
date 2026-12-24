@@ -1,0 +1,27 @@
+{
+  "motion": "head_tilt_viewer",
+  "type": "episode",
+  "duration": 12,
+  "action_template": "The {Animal} stays standing on the {support}. It notices the viewer, tilts its head to one side and then to the other side, wags its tail happily, then settles.",
+  "start_pose": "standing",
+  "end_pose": "standing",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "cat: keep the tail motion small",
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-V-09"
+  ],
+  "source_version": 3,
+  "takes": 2,
+  "accepted": 2,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-V-09 v3 (head_tilt_viewer); wording of the accepted version."
+}

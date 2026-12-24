@@ -1,0 +1,34 @@
+{
+  "motion": "paw_groom",
+  "type": "episode",
+  "duration": 8,
+  "action_template": "The {Animal} sits on the {support}, keeps its hind paws and the other front paw planted, raises one front paw, licks the paw twice at natural real-time pace, not slow motion, wipes it once over the ear and face, then lowers the paw and looks at the viewer exactly as in the starting pose. Only the {Animal} moves.",
+  "start_pose": "sitting",
+  "end_pose": "sitting",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "new motion: no accepted Mikki paw-grooming entry; MK-G-02 is ear scratch, MK-V-06 is a nose lick",
+  "suffix_ids": [
+    "paws_free@1"
+  ],
+  "known_defects": [
+    {
+      "defect": "the paw smears or gets extra toes; long fur clumps",
+      "rule": "keep the action short, 8 s episode, check the frame strip (rule 18; Daisy card fur risk)"
+    },
+    {
+      "defect": "slow-motion hold",
+      "rule": "say natural real-time pace, not slow motion (rule 18)"
+    }
+  ],
+  "new_motion": true,
+  "source_entries": [],
+  "takes": 0,
+  "accepted": 0,
+  "why": "New motion: no accepted Mikki paw-grooming entry; uses paws_free@1 because one paw lifts and the body mechanics are described."
+}

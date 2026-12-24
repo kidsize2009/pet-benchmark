@@ -1,0 +1,32 @@
+{
+  "motion": "beg",
+  "type": "episode",
+  "duration": 8,
+  "action_template": "At a lively, natural real-time pace, not slow motion, the {Animal} quickly sits up on its hind legs in a begging pose with its front paws raised, holds it for about one second, then drops back to sitting and looks at the viewer.",
+  "start_pose": "sitting",
+  "end_pose": "sitting",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "dog",
+  "species_note": "dog begging pose; keep the hold short (rule 18)",
+  "suffix_ids": [
+    "paws_free@1"
+  ],
+  "source_entries": [
+    "MK-H-09"
+  ],
+  "source_version": 2,
+  "takes": 3,
+  "accepted": 1,
+  "known_defects": [
+    {
+      "defect": "a held pose becomes slow motion",
+      "rule": "keep the hold about one second and ask for natural real-time pace (rule 18)"
+    }
+  ],
+  "why": "Extracted from accepted MK-H-09 v2 (beg); wording of the accepted version."
+}

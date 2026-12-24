@@ -1,0 +1,32 @@
+{
+  "motion": "ear_scratch",
+  "type": "episode",
+  "duration": 12,
+  "action_template": "The {Animal} sits on the {support} and scratches behind its ear with a hind leg, shakes its head so the ears flap, then sits still looking at the viewer.",
+  "start_pose": "sitting",
+  "end_pose": "sitting",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "cat: paw grooming / scratching behind the ear; fluffy fur can smear at the paw",
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-G-02"
+  ],
+  "source_version": 3,
+  "takes": 2,
+  "accepted": 2,
+  "known_defects": [
+    {
+      "defect": "ears become erect or change shape (floppy-eared animal)",
+      "rule": "use the passport species feature wording and never stand the ears up (rule 22 for Mikki; passport features for a new animal)"
+    }
+  ],
+  "why": "Extracted from accepted MK-G-02 v3 (ear_scratch); wording of the accepted version."
+}

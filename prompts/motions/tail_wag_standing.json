@@ -1,0 +1,32 @@
+{
+  "motion": "tail_wag_standing",
+  "type": "idle",
+  "duration": 5,
+  "action_template": "The {Animal} stands facing the viewer and wags its tail quickly and widely, so its long body sways side to side behind the chest; mouth open in a happy smile; front paws stay planted; the wag slows down at the end. The tail stays thin and smooth exactly as in the image and never looks fluffy. The action unfolds slowly in the middle of the clip, and in the last second the {Animal} is back in exactly the starting pose.",
+  "start_pose": "standing",
+  "end_pose": "standing",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "dog",
+  "species_note": "dog tail; cats use tail-tip flick",
+  "suffix_ids": [
+    "loop_viewer@1"
+  ],
+  "source_entries": [
+    "MK-S-48"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [
+    {
+      "defect": "fast tail wag makes the tail fluffy",
+      "rule": "keep the tail thin and smooth (rule 19) / keep the cat tail fluffy as in the reference"
+    }
+  ],
+  "why": "Extracted from accepted MK-S-48 v1 (propeller_wag); wording of the accepted version."
+}

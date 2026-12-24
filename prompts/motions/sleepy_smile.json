@@ -1,0 +1,27 @@
+{
+  "motion": "sleepy_smile",
+  "type": "reaction",
+  "duration": 6,
+  "action_template": "The lying {Animal} smiles sleepily at the viewer and blinks slowly.",
+  "start_pose": "lying",
+  "end_pose": "lying",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-V-08"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-V-08 v1 (sleepy_smile); wording of the accepted version."
+}

@@ -1,0 +1,27 @@
+{
+  "motion": "nose_lick",
+  "type": "reaction",
+  "duration": 6,
+  "action_template": "The {Animal} licks its nose and smiles at the viewer.",
+  "start_pose": "sitting",
+  "end_pose": "sitting",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-V-06"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [],
+  "why": "Extracted from accepted MK-V-06 v1 (nose_lick); wording of the accepted version."
+}

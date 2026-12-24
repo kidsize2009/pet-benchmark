@@ -1,0 +1,32 @@
+{
+  "motion": "window_watch_loop",
+  "type": "idle",
+  "duration": 5,
+  "action_template": "The {Animal} at the window watches something outside: its head slowly follows a movement from left to right and back, the tail is held still and tense{species_earsLiftFall}. Nothing appears in the window. {species_earsStay} The action unfolds slowly in the middle of the clip, and in the last second the {Animal} is back in exactly the starting pose.",
+  "start_pose": "standing",
+  "end_pose": "standing",
+  "place": "window",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "cat: replace the floppy-ear sentence with ear swivel; keep the tail still or flick the tip",
+  "suffix_ids": [
+    "loop_window@1"
+  ],
+  "source_entries": [
+    "MK-S-54"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [
+    {
+      "defect": "ears become erect or change shape (floppy-eared animal)",
+      "rule": "use the passport species feature wording and never stand the ears up (rule 22 for Mikki; passport features for a new animal)"
+    }
+  ],
+  "why": "Extracted from accepted MK-S-54 v1 (watch_bird); wording of the accepted version."
+}

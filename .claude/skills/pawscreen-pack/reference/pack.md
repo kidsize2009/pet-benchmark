@@ -1,6 +1,10 @@
 # Pack v2 (E4b from raw)
 
-Reference build: `out/exp/e4b_raw_v2/mikki_room_v2/` (`manifest.json`, `APP_SPEC.md`, `QA.json`, `clips/`, `bg_*.png`). Builder: `out/exp/_work/e4b_raw_v2/*.py` until stage 0 moves it to `scripts/pack_v2/`. Read `APP_SPEC.md` before changing anything - the app implements it exactly.
+Reference build: `out/exp/e4b_raw_v2/mikki_room_v2/` (`manifest.json`, `APP_SPEC.md`, `QA.json`, `clips/`, `bg_*.png`). Builder: `scripts/pack_v2/` (`python scripts/pack_v2/build_pack.py --animal mikki --out build/pack_v2_repro`; config `scripts/pack_v2/config/mikki.json`, spec `scripts/pack_v2/data/APP_SPEC.md`, tests `python -m unittest discover -s scripts/pack_v2/tests`). Read `APP_SPEC.md` before changing anything - the app implements it exactly.
+
+Zoom note: the one zoom rule is in the skill (after Seedance's 1.021 zoom the room must match the target pack plate; `scripts/anchors/prepare_input.py` prepares new inputs). The pack builder's calibrated per-take de-zoom + registration (0.979 + (7, 13) for Mikki) **stays as the final safety net** for raw takes and does not replace input preparation.
+
+Resampling (24 Dec, v2.2.4): `scripts/pack_v2/resample.py` is the shared output resampler: Lanczos 8 taps (Lanczos-4), same pixel convention, separable, clipped 0..255. `config/mikki.json -> "resample": "lanczos"` selects it; `"bilinear"` (or env `PACK_V2_RESAMPLE=bilinear`) reproduces v2.2.3. Registration, masks, gates that measure and rect/mask detection keep the old bilinear path (setup, h16 measurement, edge_lib raw sampling), so transforms/masks/rectangles stay identical. Build v2.2.4: `python scripts/pack_v2/build_pack.py --animal mikki --out build/pack_v2_2_4 --split-out build/pack_v2_2_4_split` (checks in `<out>/checks/`). Identity clips are byte-identical to v2.2.3; rebuild only resampled clips.
 
 ## Format
 - 720x1280, 24 fps, H.264 yuv420p, CRF 20, BT.709 limited range (tags must match the data).

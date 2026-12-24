@@ -1,0 +1,36 @@
+{
+  "motion": "spin_in_place",
+  "type": "reaction",
+  "duration": 5,
+  "action_template": "The action starts immediately, in the first second. The {Animal} stands on the {supportLook} looking at the viewer. {SubjectPronoun} does one quick spin in place on the {support}, stepping around with all four paws, and stops facing the viewer in the exact starting pose. {Pronoun} whole body stays on the {support}, and the {support} does not rotate or move. {species_keepIdentity}",
+  "start_pose": "standing",
+  "end_pose": "standing",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "cat-adaptable",
+  "species_note": "cat can spin in place; keep the support locked",
+  "suffix_ids": [
+    "fast@1"
+  ],
+  "source_entries": [
+    "MK-V-12"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [
+    {
+      "defect": "ears become erect or change shape (floppy-eared animal)",
+      "rule": "use the passport species feature wording and never stand the ears up (rule 22 for Mikki; passport features for a new animal)"
+    },
+    {
+      "defect": "fast tail wag makes the tail fluffy",
+      "rule": "keep the tail thin and smooth (rule 19) / keep the cat tail fluffy as in the reference"
+    }
+  ],
+  "why": "Extracted from accepted MK-V-12 v1 (spin_in_place); wording of the accepted version."
+}

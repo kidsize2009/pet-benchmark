@@ -1,0 +1,32 @@
+{
+  "motion": "sleep_curled_day",
+  "type": "sleep",
+  "duration": 5,
+  "action_template": "The {Animal} sleeps curled up on the {support} in the daylight, eyes closed: slow, deep breathing, the belly rising and falling, one small ear twitch.",
+  "start_pose": "sleeping",
+  "end_pose": "sleeping",
+  "place": "cushion",
+  "phases": [
+    "day",
+    "morning",
+    "evening"
+  ],
+  "species": "any",
+  "species_note": null,
+  "suffix_ids": [
+    "shared@3"
+  ],
+  "source_entries": [
+    "MK-S-21"
+  ],
+  "source_version": 1,
+  "takes": 1,
+  "accepted": 1,
+  "known_defects": [
+    {
+      "defect": "visible breath/steam/mist from the nose",
+      "rule": "add \"No visible breath, steam or mist in the air.\" (rule 26, 24 Dec)"
+    }
+  ],
+  "why": "Extracted from accepted MK-S-21 v1 (day_sleep); wording of the accepted version."
+}
