@@ -34,6 +34,7 @@ Numbers (write them in the report):
 - mask pixels in the first/last frame column or row (frame-edge cut);
 - light-fringe count (1 px ring lighter than the plate) and lighter-than-plate pixels inside alpha (haze);
 - source-support leak: pixels of the support's colours inside alpha that differ from the plate (e.g. cushion stripes: B > R+25, B > 90, alpha > 40, |anchor - plate| > 25 -> target 0).
+- size measured on the head: GroundedSAM `head` box width (max bbox side) vs that place's canon, tolerance +/-5% per place (cushion median 151 px, door 101, window 133, armchair 108; floor via perspective fit on contact Y). Body length/area are hints only; report unreliable head boxes as n/a, not fail (after 15 Dec).
 
 Sheets (open both and look):
 - `size_sheet_<stage>.jpg`: per row the anchor and the size canon for the same place, identical crop window, 1:1, no rescaling, labels drawn with PIL + `C:\Windows\Fonts\arial.ttf` (ID, place, phase, factor, "ANCHOR | PRESET").

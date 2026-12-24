@@ -13,6 +13,7 @@ Every line here cost money or a review round on Mikki (Nov-Dec 2026). Format: **
 - **A failed prompt is shown to Pavel before it is dropped:** prompt, take, what broke with numbers, 1-2 rewrites. Pavel often rewrites prompts himself and his wording becomes a rule (E3d turn, 29 Nov).
 - **Pavel's decisions in later messages override earlier prompt text.** In loops-20 the agent ran the first version of a prompt instead of the corrected one (3c); always work from the latest decision and restate it at the top of the report.
 - **Build gates must read Pavel's verdicts.** R-06 had been rejected but entered the pack because the build ignored verdicts. `verdict_gate.py` is now part of every build - 13 Dec.
+- **Verdict gate is an ALLOWLIST, not a denylist** (after 15 Dec, pack v2.2.1). Every enabled clip must have an accepted library take verdict (`годен` / `с оговоркой`, or an explicitly legacy-approved one); any `брак` / `не берём` / rejected or missing verdict fails the build. Keep pack `verdicts.json` in sync with the verdict store; do not add a clip just because no reject row exists.
 - **Never delete files; move them to `_to_delete/`** and tell Pavel.
 
 ## Character and IP
@@ -36,9 +37,11 @@ Every line here cost money or a review round on Mikki (Nov-Dec 2026). Format: **
 - **Night prompts say the room stays dark;** bright night takes are rejected (rule 11, `night@1`).
 - **Props appear visibly** (from behind the cushion), never "appear in the mouth"; no prop in the first/last frame unless the anchor has it (rule 10).
 - **Exit/enter/empty tails name the empty frame** (`exit@1`, `enter@1`, `empty@1`, `roundtrip@1`) (rule 16).
+- **Rule 25 - Mikki's awake face must be visible in at least one keyframe** (21 Dec, MK-V-14 rejected as a realistic dachshund). If start/end are closed-eye sleep or an empty room and the clip wakes him, opens his eyes, looks at the viewer or walks in, add an awake-face Mikki keyframe or change the start/end pose. Lint warns on sleep/empty start+end with an awake action.
 
 ## Pose anchors and size
 - **Same size everywhere.** The animal is the same size in every anchor and every clip, and does not grow or shrink inside a clip (Pavel, 14 Dec). Across poses judge with a same-scale sheet: anchor next to the size canon, identical crop windows, 1:1, no rescaling, cushion/door as the ruler. Cross-pose area numbers are hints only.
+- **Measure size on the HEAD: +/-5% per place** (after 15 Dec). Use the GroundedSAM `head` box (head width = max bbox side) against that place's own canon: cushion median 151 px, door 101 px, window 133 px, armchair 108 px; floor places use the perspective fit on contact Y. Body length and dog-mask area are pose-dependent hints only (loops-20 showed -44%..+31% area on valid poses) - never a cross-pose verdict. Head boxes must be checked for sanity on tilted/tucked poses (belly-up, donut, lowered head -> n/a, not a fail).
 - **In-clip drift gate: <= +/-7% visible-area change** vs frame 0 (every 6th frame). It is a hint: a pose change (uncurling) also moves the area; look at the strip before calling it a size problem.
 - **Anchors approved by Pavel before any clip.** Nothing is generated from an unapproved anchor.
 - **Never feed a Seedance frame back as a start frame** - the scale accumulates (~2% per hop) (Konveier step 3).
@@ -58,7 +61,8 @@ Every line here cost money or a review round on Mikki (Nov-Dec 2026). Format: **
 - **Write the prediction/request id to a pending file before polling,** so a crash can resume without paying twice.
 - **fal Seedance defaults to audio on:** always `generate_audio: false` (14 Dec).
 - **fal and Replicate takes are equivalent** for our use (same 720x1280, 24 fps, 121 frames, same alignment; fal bitrate ~15-25% lower). Pavel rated both providers' takes good in 4 of 4 pairs - 14 Dec.
-- **Seedance renders the first and last frame block brighter** and zooms first+last-frame clips by ~1.021 (since 4 Dec). The pack builder handles both (exposure ramp, calibrated affine); do not "fix" them per clip by hand.
+- **Seedance's first/last frame block exposure is handled by the pack builder** (16-frame ramp; the loops-20 "ends darker" reading was a metric bug - verify luma on decoded frames).
+- **The ~1.021 zoom is ALWAYS there, not a "since 4 Dec" quirk.** Seedance 2.0 enlarges every 720x1280 input by 1.021 around the centre (shift about -7.2, -13.4 px), on both Replicate and fal, frame 0 and every later frame: measured anchor -> raw on all 45 loops-20 takes, frames 0 and 60, scale 1.0206..1.0214, shift -6.8..-7.4 / -13.3..-14.0 px. Therefore anchors are always composited on the ORIGINAL room plate, never on a pack plate or a Seedance frame; an anchor built on an already zoomed plate is zoomed twice when fed to Seedance (room-v2 base -> `anchors*` / b6 canon is already +1.021, then raw adds another 1.021). Input fix (quality Q1, 24 Dec): pre-shrink the anchor by 1/1.0210 around the centre with mirrored-edge fill to 720x1280 (**A2 wins**: scale 1.00004 vs A1 1.0207, residual shift ~+0.4..+0.5 px x, ~+0.1 px y; A1 feeding a 1080x1920 Lanczos upscale is still zoomed 1.0207). The pack builder still applies its calibrated de-zoom (0.9794 + (7,13)) to raw; do not hand-fix per clip.
 - **One take per entry by default;** a provider rejection gets one retry.
 
 ## Processing, colour and the pack
@@ -70,6 +74,7 @@ Every line here cost money or a review round on Mikki (Nov-Dec 2026). Format: **
 - **Every clip needs a way on and a way back.** `avoidNext` flags created dead ends and an island (H-09, S-16b/17b). The graph gate (no dead ends, no islands, path back to the main idle) runs in every build (13 Dec).
 - **BT.709 tags must match the data.** BT.601 data under BT.709 tags gave a warm cast (8 Dec). The Android emulator decodes BT.601; judge colour on a real phone.
 - **Look at the loop seam on the phone.** A halo in the anchor shows on frames 0 and last and disappears mid-clip, so it blinks at every loop restart (60 v2, 14 Dec).
+- **Edge fill after de-zoom uses the per-frame dog mask** (pack v2.2.3, 6c/6d, 18-19 Dec). Aligning raw (~1.021 zoom) to the plate leaves a no-source border band; filling that band (+8 px feather) with plate alone caused block shifts/ghosts on 22 clips. Build a per-frame raw dog mask (temporal deviation from raw background median >35 or stationary residual >150; dilate 4 px; temporal max +/-1 frame; Gaussian sigma=3), fill the band with plate, then blend raw dog last (`out = plate*feather + f*(1-feather)`, then `out = out*(1-dog) + f*dog`). 22 affected clips rebuilt clean in v2.2.3; edge replicate fill can stay.
 
 ## Animal-specific (fill per animal after the pilot)
 - Dachshund (Mikki): no "ears up" (rule 22); thin smooth tail (rule 19).

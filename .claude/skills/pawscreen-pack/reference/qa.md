@@ -5,7 +5,7 @@ Write helper scripts in `scripts/qa/` (or `build/` for one-offs), output into th
 1. **Animal crop strip:** frames 0, 30, 48, 60, 72, 90, last (121 frames at 24 fps for 5 s) cropped around the animal at 1:1, one row per take. Open it with Read. For two providers or two versions: one row each, same crop.
 2. **Seam frames:** frame 0 and the last frame at 2x around the animal outline (halo or edge defects show here and blink at every loop restart).
 3. **Motion curve:** count of pixels that changed > 18 vs frame 0 (after removing the frame's median shift), every 8 frames. Expect: near 0 at the start, the action in the middle, near 0 at the end. Action only in the last 8 frames, or a jump between two samples of > 2x, means a snap.
-4. **Drift gate:** visible-area of the animal vs frame 0, every 6th frame, hard hint at +/-7%. If it fails, look at the strip: growth vs a pose change (uncurling, standing up) - report which.
+4. **Drift gate:** visible-area of the animal vs frame 0, every 6th frame, hard hint at +/-7%; for anchor/clip size per place measure the head box (GroundedSAM `head`, max side) against that place's canon, tolerance +/-5% per place (after 15 Dec). If it fails, look at the strip: growth vs a pose change (uncurling, standing up) - report which; area/body length are hints only.
 5. **Exposure curve:** mean luma of the frame vs frame 0. Seedance's first/last block is brighter; the pack builder handles it. Report only if one provider or take differs from the others.
 6. Write one line per take: what happens, where, anything wrong (in words).
 
@@ -26,6 +26,7 @@ ffprobe -v error -show_streams -of json raw/<clip>.mp4               # size, fps
 - Seam: frame 0 / last frame differ from the anchor (halo, edge, pose).
 - People, hands, objects from off-screen.
 - Ends not in the start pose (loops/episodes) or not in pose B (transitions).
+- Rule 25: awake face must be visible in at least one keyframe (sleep/closed-eye or empty start+end that wakes/looks/walks in needs an awake-face keyframe) - 21 Dec, MK-V-14.
 
 ## Defect checklist (anchors) - see `anchors.md` section 5.
 

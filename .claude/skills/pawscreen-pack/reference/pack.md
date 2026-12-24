@@ -14,11 +14,12 @@ Reference build: `out/exp/e4b_raw_v2/mikki_room_v2/` (`manifest.json`, `APP_SPEC
 ## Build rules
 1. Inputs are the raw Seedance takes only (plus the plates). One step, no intermediate processed clips. Morning/evening versions come from the raw day takes in the same step.
 2. One colour correction per frame, global (whole frame or whole patch, including the animal). No local or spatial fields.
-3. **Verdict gate:** only takes with `годен` / `с оговоркой` in Pavel's verdicts; everything else is excluded and listed. Cross-check csv in the build folder.
+3. **Verdict gate is an ALLOWLIST:** only takes with an accepted library verdict (`годен` / `с оговоркой`, or explicitly legacy-approved) may be enabled; any `брак` / `не берём` / rejected or missing verdict fails the build. Everything else is excluded and listed; keep pack `verdicts.json` in sync; cross-check csv in the build folder.
 4. **Graph gate:** every enabled clip has a continuation and a path back to the main idle; no dead ends, no islands. Disabling a clip re-runs the gate.
 5. Metrics over all frames, measured against raw too: seam level step, room level drift, residual vs plate, patch edge, ramp hump. Report the worst 10 with clip ids.
 6. Never trim actions to fix a seam; disable the clip and put it on the regenerate list instead.
 7. `validate_pack.py` (file sizes vs rects, plates 720x1280, every file exists) must pass.
+8. **Edge fill after de-zoom uses the per-frame dog mask** (pack v2.2.3 / 6c-6d): fill the no-source border band (+8 px feather) with plate, but blend the raw dog last with a per-frame mask (temporal background-median deviation >35 or stationary residual >150, dilate 4, temporal max +/-1, Gaussian sigma=3). Plate-only fill caused block shifts; dog-mask fill fixed 22 clips (18-19 Dec).
 
 ## Blind phone check before the app
 Sequences per phase (day, morning, evening, night, day with a surprise) and single loops, raw vs built, key outside the folder (see `qa.md`). Pavel's "practically perfect" is the bar.
