@@ -149,7 +149,7 @@ class ManifestBuildTests(unittest.TestCase):
                                          "frames": 289}}
         man = manifest.assemble_manifest(base_recs, loops_recs, a1_recs,
                                          h16_recs, {})
-        self.assertEqual(man["id"], "mikki_room_v2_2_3")
+        self.assertEqual(man["id"], "mikki_room_v2_2_4")
         self.assertEqual(len(man["clips"]), 418)
         enabled = [e for e in man["clips"] if not e.get("disabled")]
         self.assertEqual(len(enabled), 408)
@@ -191,6 +191,50 @@ class ManifestBuildTests(unittest.TestCase):
         manifest.apply_rec(e, {"mode": "fullframe", "hardJoin": False, "frames": 121})
         self.assertEqual(e["mode"], "fullframe")
         self.assertNotIn("patch", e)
+
+
+class ResampleTests(unittest.TestCase):
+    def test_lanczos_identity_and_bilinear_legacy(self):
+        import numpy as np
+        import resample as R
+        import cf4_common as C
+        rng = np.random.default_rng(7)
+        frame = rng.integers(0, 256, size=(C.H, C.W, 3), dtype=np.uint8)
+        coords = C.warp_coords([1.0, 0.0, 0.0, 0.0, 1.0, 0.0])
+        lz, valid = R.warp_lanczos(frame, coords)
+        bl, valid2 = R.warp_bilinear_legacy(frame, coords)
+        self.assertTrue(valid[4:-4, 4:-4].all())
+        self.assertLessEqual(float(np.abs(lz[4:-4, 4:-4] - frame[4:-4, 4:-4].astype(np.float32)).max()), 1e-3)
+        self.assertEqual(np.abs(bl[4:-4, 4:-4] - frame[4:-4, 4:-4].astype(np.float64)).max(), 0.0)
+        self.assertEqual(lz.dtype, np.float32)
+
+    def test_lanczos_scale_shift_clips_0_255(self):
+        import numpy as np
+        import resample as R
+        import cf4_common as C
+        frame = np.zeros((C.H, C.W, 3), np.uint8)
+        frame[:, C.W // 2:, :] = 255
+        coords = C.warp_coords([1.021, 0.0, -7.12, 0.0, 1.021, -13.49])
+        lz, _ = R.warp_lanczos(frame, coords)
+        self.assertGreaterEqual(float(lz.min()), 0.0)
+        self.assertLessEqual(float(lz.max()), 255.0)
+        # ringing: overshoot clipped, not shrunk; a transition has values outside 0/255 only if clipped
+        self.assertLessEqual(float(np.abs(lz).max()), 255.0)
+
+    def test_config_selects_lanczos_and_env_can_switch(self):
+        import os
+        import resample as R
+        old = os.environ.get("PACK_V2_RESAMPLE")
+        try:
+            os.environ.pop("PACK_V2_RESAMPLE", None)
+            self.assertEqual(R.current_mode(), "lanczos")
+            os.environ["PACK_V2_RESAMPLE"] = "bilinear"
+            self.assertEqual(R.current_mode(), "bilinear")
+        finally:
+            if old is None:
+                os.environ.pop("PACK_V2_RESAMPLE", None)
+            else:
+                os.environ["PACK_V2_RESAMPLE"] = old
 
 
 if __name__ == "__main__":

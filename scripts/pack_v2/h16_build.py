@@ -108,7 +108,7 @@ def room_mae(frames, plate_l, room, p=None):
     for f in frames:
         if p is not None:
             coords = C.warp_coords([p[0], 0.0, p[1], 0.0, p[0], p[2]])
-            fw, valid = C.warp_frame(f, coords)
+            fw, valid = C.warp_frame(f, coords, mode="bilinear")
         else:
             fw, valid = f, None
         d = np.abs((fw.astype(np.float32) @ WL) - plate_l)
@@ -159,7 +159,7 @@ def compute_swept_mask(n, p):
     al = []
     for f in samples:
         if coords is not None:
-            fw, _v = C.warp_frame(f.astype(np.uint8), coords)
+            fw, _v = C.warp_frame(f.astype(np.uint8), coords, mode="bilinear")
             fw = fw.astype(np.float32)
         else:
             fw = f
@@ -169,7 +169,7 @@ def compute_swept_mask(n, p):
     cnt = 0
     for f in C.decode_rgb(RAW, "smpte170m"):
         if coords is not None:
-            fw, _v = C.warp_frame(f, coords)
+            fw, _v = C.warp_frame(f, coords, mode="bilinear")
             fw = fw.astype(np.float32)
         else:
             fw = f.astype(np.float32)

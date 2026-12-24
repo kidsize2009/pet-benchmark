@@ -24,6 +24,7 @@ if HERE not in sys.path:
 import paths as P
 import s5_common as W
 import s5_spec as S
+import resample as RS
 
 C = W.C
 R = W.R
@@ -100,6 +101,13 @@ def raw_crop_frames_b(stem, rect, phase=None, path=None, p=None):
     pl_c = pl[y0:y1, x0:x1]
     if p is not None:
         coords = R.crop_coords(p, rect)
+        if RS.current_mode() == "lanczos":
+            for frame in _rev_frames(path):
+                f, valid = RS.warp_lanczos(frame, coords)
+                if ratio_c is not None:
+                    f = f * ratio_c
+                yield f, valid
+            return
         ix, iy, tx, ty, valid = coords
     for frame in _rev_frames(path):
         if p is None:

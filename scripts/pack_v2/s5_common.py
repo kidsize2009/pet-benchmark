@@ -23,6 +23,7 @@ import rebuild_global as G
 import e4b2_common as E
 import canon as B
 import s5_spec as S
+import resample as RS
 
 C = E.C
 _CFG = P.cfg()
@@ -216,6 +217,14 @@ def raw_crop_frames(stem, rect, phase=None, path=None, p=None):
     ratio_c = ratio[y0:y1, x0:x1] if ratio is not None else None
     coords = R.crop_coords(S.ALIGN, rect)
     pl = C.load_plate(ph)
+    if RS.current_mode() == "lanczos":
+        for frame in _rev_frames(S.raw_path(RAW_STEM[stem])):
+            f, valid = RS.warp_lanczos(frame, coords)
+            f[~valid] = pl[y0:y1, x0:x1][~valid]
+            if ratio_c is not None:
+                f = f * ratio_c
+            yield f, valid
+        return
     ix, iy, tx, ty, valid = coords
     tx1 = 1 - tx; ty1 = 1 - ty
     for frame in _rev_frames(S.raw_path(RAW_STEM[stem])):

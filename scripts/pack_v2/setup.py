@@ -79,7 +79,7 @@ def _loops_register_take(take):
         for f in frames:
             if p is not None:
                 coords = C.warp_coords([p[0], 0.0, p[1], 0.0, p[0], p[2]])
-                fw, valid = C.warp_frame(f, coords)
+                fw, valid = C.warp_frame(f, coords, mode="bilinear")
             else:
                 fw, valid = f, None
             d = np.abs(luma(fw) - plate_l)
@@ -247,7 +247,7 @@ def prepare_a1():
         for f in frames:
             if p is not None:
                 coords = C.warp_coords([p[0], 0.0, p[1], 0.0, p[0], p[2]])
-                fw, valid = C.warp_frame(f, coords)
+                fw, valid = C.warp_frame(f, coords, mode="bilinear")
             else:
                 fw, valid = f, None
             d = np.abs(luma(fw) - plate_l)

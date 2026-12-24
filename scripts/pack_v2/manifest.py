@@ -331,6 +331,15 @@ def assemble_manifest(base_recs, loops_recs, a1_recs, h16_recs, edge_recs, cfg=N
         "its 5c-style 8 px feather; the per-pixel 'differs from plate' rule is "
         "removed. Verdict gate library-only; junction day p95 exception "
         "accepted by Pavel 17 Dec kept in the gate config. " + man["description"])
+    # v2.2.4: Lanczos 8-tap resampling of every output frame that is resampled
+    man["id"] = cfg.get("pack_id", "mikki_room_v2_2_4")
+    man["name"] = "Mikki room v2.2.4 - Lanczos 8-tap resampling (sharper, no blur)"
+    man["description"] = (
+        "v2.2.4 = v2.2.3 with the shared Lanczos 8-tap resampler for every "
+        "resampled OUTPUT frame (warps and crop warps), clipped 0..255; "
+        "registration, masks and gates keep the bilinear measurement path, so "
+        "all transforms, masks, rectangles, modes, clip ids and durations stay "
+        "identical to v2.2.3. Identity clips are byte-identical. " + man["description"])
     enabled = [e for e in man["clips"] if not e.get("disabled")]
     man["qa_summary"] = {
         "patch": sum(1 for e in enabled if e["mode"] == "patch"),

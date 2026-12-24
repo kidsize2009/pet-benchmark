@@ -31,6 +31,7 @@ import paths as P
 import e4b2_common as E
 import canon as B
 import ramp_gate as R
+import resample as RS
 C = E.C
 
 _CFG = P.cfg()
@@ -214,27 +215,34 @@ def raw_crop_frames(stem, rect, phase=None, path=None, p=None):
     ratio_c = ratio[y0:y1, x0:x1] if ratio is not None else None
     if p is not None:
         coords = crop_coords(p, rect)
-        _ix, _iy, _tx, _ty, _valid = coords
-        _tx1 = np.asarray(1 - _tx, dtype=np.float64, order="C")
-        _ty1 = np.asarray(1 - _ty, dtype=np.float64, order="C")
-        for frame in C.decode_rgb(path, "smpte170m"):
-            ix, iy, tx, ty, valid = coords
-            a = frame[iy, ix]; b = frame[iy, ix + 1]
-            c = frame[iy + 1, ix]; d = frame[iy + 1, ix + 1]
-            f = np.multiply(a, _tx1)
-            f *= _ty1
-            tt = np.multiply(b, tx)
-            tt *= _ty1
-            f += tt
-            tt = np.multiply(c, _tx1)
-            tt *= ty
-            f += tt
-            tt = np.multiply(d, tx)
-            tt *= ty
-            f += tt
-            if ratio_c is not None:
-                f = f * ratio_c
-            yield f, valid
+        if RS.current_mode() == "lanczos":
+            for frame in C.decode_rgb(path, "smpte170m"):
+                f, valid = RS.warp_lanczos(frame, coords)
+                if ratio_c is not None:
+                    f = f * ratio_c
+                yield f, valid
+        else:
+            _ix, _iy, _tx, _ty, _valid = coords
+            _tx1 = np.asarray(1 - _tx, dtype=np.float64, order="C")
+            _ty1 = np.asarray(1 - _ty, dtype=np.float64, order="C")
+            for frame in C.decode_rgb(path, "smpte170m"):
+                ix, iy, tx, ty, valid = coords
+                a = frame[iy, ix]; b = frame[iy, ix + 1]
+                c = frame[iy + 1, ix]; d = frame[iy + 1, ix + 1]
+                f = np.multiply(a, _tx1)
+                f *= _ty1
+                tt = np.multiply(b, tx)
+                tt *= _ty1
+                f += tt
+                tt = np.multiply(c, _tx1)
+                tt *= ty
+                f += tt
+                tt = np.multiply(d, tx)
+                tt *= ty
+                f += tt
+                if ratio_c is not None:
+                    f = f * ratio_c
+                yield f, valid
     else:
         for frame in decode_crop(path, rect, "smpte170m"):
             f = frame.astype(np.float32)

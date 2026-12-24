@@ -13,6 +13,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 import paths as P
+import resample as RS
 
 CFG = P.cfg()
 BASE_CFG = CFG["paths"]["base"]
@@ -204,7 +205,9 @@ def warp_coords(p):
     return (x0, y0, tx, ty, valid)
 
 
-def warp_frame(frame, coords):
+def warp_frame(frame, coords, mode=None):
+    if (mode or RS.current_mode()).lower() == "lanczos":
+        return RS.warp_lanczos(frame, coords)
     x0, y0, tx, ty, valid = coords
     tx1 = 1 - tx
     ty1 = 1 - ty
