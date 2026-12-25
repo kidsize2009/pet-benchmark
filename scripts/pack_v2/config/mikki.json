@@ -179,6 +179,16 @@
       "edge_feather": 8
     }
   },
+  "clip_allowances": {
+    "MK-S-29": {
+      "near_max": 1.25,
+      "reason": "Pavel 24 Dec review: keep the v2.2.3 patch R1n in v2.2.4. Lanczos measured near_blotch 1.22 (was 1.188 in v2.2.3); global near_max stays 1.2, only this clip gets 1.25."
+    },
+    "MK-V-10__evening": {
+      "edge_max": 0.86,
+      "reason": "Pavel 24 Dec review: keep the v2.2.3 patch R2 in v2.2.4 (bedtime aliases the same file). Lanczos measured edge 0.84 (was 0.742 in v2.2.3); global edge_max stays 0.8, only this clip gets 0.86."
+    }
+  },
   "edge_affected": [
     "MK-E-01",
     "MK-E-01__morning",

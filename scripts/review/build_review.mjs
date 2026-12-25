@@ -1419,6 +1419,27 @@ async function main() {
   built.length = 0;
   built.push(...ordered);
 
+  // Optional automatic checks from scripts/qa/check_takes.py: colour and plain
+  // reasons are shown for sorting only; verdicts and saving are unchanged.
+  let autoChecks = null;
+  try {
+    autoChecks = JSON.parse(await readFile(path.join(runDir, "checks.json"), "utf8"));
+  } catch {
+    autoChecks = null;
+  }
+  if (autoChecks && Array.isArray(autoChecks.takes)) {
+    const byTake = new Map(autoChecks.takes.map((item) => [String(item.take), item]));
+    for (const clip of built) {
+      const stem = String(clip.base || "").replace(/__raw$/, "");
+      const hit = byTake.get(stem) || byTake.get(String(clip.id).replace(/__raw$/, ""));
+      if (!hit) continue;
+      clip.autoColor = hit.color || null;
+      clip.autoReasons = Array.isArray(hit.reasons) ? hit.reasons : [];
+      clip.autoSheet = hit.sheet || null;
+      clip.autoChecks = hit.checks || null;
+    }
+  }
+
   const rampValues = built
     .filter((clip) => !clip.raw)
     .map((clip) => Number(clip.metrics?.ramp_added_max))

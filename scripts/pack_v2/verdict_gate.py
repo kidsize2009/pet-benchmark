@@ -59,9 +59,10 @@ def date_of(ts):
 
 
 def load_library():
+    lib_dir = os.environ.get("PACK_V2_LIBRARY_DIR") or LIB_DIR
     entries = {}
     takes = {}
-    for f in sorted(glob.glob(os.path.join(LIB_DIR, "*.json"))):
+    for f in sorted(glob.glob(os.path.join(lib_dir, "*.json"))):
         d = json.load(open(f, encoding="utf8"))
         d["_file"] = f
         entries[d["id"]] = d

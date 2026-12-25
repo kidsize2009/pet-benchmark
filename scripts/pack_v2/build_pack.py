@@ -372,9 +372,20 @@ def main(argv=None):
     ap.add_argument("--no-split", action="store_true")
     ap.add_argument("--split-out", default=None)
     ap.add_argument("--only-stages", default="")
+    ap.add_argument("--update-from", default=None,
+                    help="accepted pack dir: copy it, rebuild only --ids, update manifest/split")
+    ap.add_argument("--ids", default="", help="comma-separated clip/take ids for --update-from")
+    ap.add_argument("--passport", default=None,
+                    help="passport JSON override (update mode / tests)")
+    ap.add_argument("--library-dir", default=None,
+                    help="prompt library dir override (update mode / tests)")
     args = ap.parse_args(argv)
 
     os.environ["PACK_V2_ANIMAL"] = args.animal
+    if args.passport:
+        os.environ["PACK_V2_PASSPORT"] = os.path.abspath(args.passport)
+    if args.library_dir:
+        os.environ["PACK_V2_LIBRARY_DIR"] = os.path.abspath(args.library_dir)
     if args.work_dir:
         os.environ["PACK_V2_WORK_DIR"] = args.work_dir
     else:
@@ -392,6 +403,11 @@ def main(argv=None):
     import setup
     import workers as Wk
     cfg = P.cfg()
+    if args.update_from:
+        import update_pack
+        os.makedirs(out, exist_ok=True)
+        update_pack.run_update(args)
+        return
     os.makedirs(out, exist_ok=True)
     clips_dir = os.path.join(out, "clips")
     os.makedirs(clips_dir, exist_ok=True)
@@ -480,6 +496,8 @@ def main(argv=None):
 
     man, qa = _write_pack(out, cfg, base_recs, loops_recs, a1_recs,
                           h16_recs, edge_recs, all_stems)
+    import graph_gate as GG
+    GG.check_manifest(mpath, fail=True)
     bad = _validate(clips_dir, out, qa, man, cfg,
                     media_check=not args.skip_media_check)
     if bad:

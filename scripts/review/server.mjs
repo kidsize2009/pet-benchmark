@@ -261,17 +261,18 @@ const MIME = {
   ".json": "application/json; charset=utf-8",
 };
 
-async function serveMedia(request, response, pathname) {
-  let relative;
+async function serveFile(request, response, relative, baseDir, prefixDir) {
+  let decoded;
   try {
-    relative = decodeURIComponent(pathname.replace(/^\/media\/?/, ""));
+    decoded = decodeURIComponent(relative);
   } catch {
     response.writeHead(400);
     response.end("bad path");
     return;
   }
-  const filePath = path.resolve(reviewDir, relative);
-  if (!filePath.startsWith(`${path.resolve(reviewDir)}${path.sep}`)) {
+  const rootDir = path.resolve(baseDir);
+  const filePath = path.resolve(rootDir, decoded);
+  if (!filePath.startsWith(`${rootDir}${path.sep}`)) {
     response.writeHead(403);
     response.end("forbidden");
     return;
@@ -368,7 +369,11 @@ const server = http.createServer(async (request, response) => {
       return;
     }
     if (url.pathname.startsWith("/media/") && (request.method === "GET" || request.method === "HEAD")) {
-      await serveMedia(request, response, url.pathname);
+      await serveFile(request, response, url.pathname.replace(/^\/media\/?/, ""), reviewDir, "media");
+      return;
+    }
+    if (url.pathname.startsWith("/checks/") && (request.method === "GET" || request.method === "HEAD")) {
+      await serveFile(request, response, url.pathname.replace(/^\/checks\/?/, ""), path.join(runDir, "checks"), "checks");
       return;
     }
     if (url.pathname === "/health") {

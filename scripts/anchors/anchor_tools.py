@@ -375,6 +375,54 @@ def _font(size=18):
         return ImageFont.load_default()
 
 
+def _text_width(draw, text, font):
+    box = draw.textbbox((0, 0), text, font=font)
+    return int(box[2] - box[0])
+
+
+def _wrap_lines(draw, text, max_width, font):
+    words = str(text).split()
+    lines, cur = [], ""
+    for w in words:
+        cand = (cur + " " + w).strip()
+        if not cur or _text_width(draw, cand, font) <= max_width:
+            cur = cand
+        else:
+            lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    return lines or [""]
+
+
+def _fit_label(draw, text, max_width, size=16, min_size=8):
+    """Return (lines, font) that fit max_width without overlapping neighbours."""
+    fsize = int(size)
+    while True:
+        font = _font(fsize)
+        lines = _wrap_lines(draw, text, max_width, font)
+        if all(_text_width(draw, l, font) <= max_width for l in lines):
+            return lines, font
+        if fsize <= min_size:
+            # last resort: hard trim each line to the width
+            out = []
+            for l in lines:
+                while l and _text_width(draw, l, font) > max_width:
+                    l = l[:-1]
+                out.append(l)
+            return out, font
+        fsize -= 1
+
+
+def _draw_fitted(draw, x, y, text, max_width, size=16, fill=(10, 10, 10),
+                 min_size=8, line_gap=2):
+    lines, font = _fit_label(draw, text, max_width, size, min_size)
+    lh = max(1, font.size if hasattr(font, "size") else size) + line_gap
+    for i, line in enumerate(lines):
+        draw.text((x, y + i * lh), line, fill=fill, font=font)
+    return y + len(lines) * lh
+
+
 def _load_rgb(path):
     return Image.open(abs_path(path)).convert("RGB")
 
@@ -388,10 +436,101 @@ def _load_mask(path):
 
 
 def _diff_mask(img_path, pp, phase):
+    """Animal mask in pack-plate coordinates (strong threshold + clean-up).
+
+    Small room differences between an anchor and the current plate (window
+    view, plant, floor shading) must not count as the animal: require a strong
+    per-channel difference, remove thin noise, keep the component at the place's
+    contact point, and refuse a mask whose box covers more than 40 % of the
+    frame or that does not touch its place.
+    """
     img = np.asarray(_load_rgb(img_path), dtype=np.float32)
     plate = plate_for(pp, phase)
-    d = np.abs(img - plate).sum(axis=2)
-    return d > 60
+    if img.shape != plate.shape:
+        raise RuntimeError(f"anchor {img_path} size {img.shape[:2]} != plate {plate.shape[:2]}")
+    diff = np.abs(img - plate)
+    dmax = diff.max(axis=2)
+    dsum = diff.sum(axis=2)
+    # Stronger than the old sum>60 test: a real animal differs strongly in at
+    # least one channel, while room/plate jitter stays low.
+    strong = (dmax >= 42.0) & (dsum >= 95.0)
+    # 3x3 opening removes thin lines and single-pixel noise, then a closing
+    # fills small dark holes inside the animal.
+    cv2 = _cv2()
+    k3 = np.ones((3, 3), np.uint8)
+    m = cv2.morphologyEx(strong.astype(np.uint8), cv2.MORPH_OPEN, k3)
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, k3)
+    return m.astype(bool)
+
+
+def _clean_animal_mask(mask, label, min_area=300, place=None, contact=None):
+    """Keep the component at the place contact point, fill small holes."""
+    cv2 = _cv2()
+    m = mask.astype(np.uint8)
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(m, 8)
+    if n <= 1:
+        raise RuntimeError(f"{label}: no animal pixels after clean-up")
+    cands = [i for i in range(1, n)
+             if int(stats[i, cv2.CC_STAT_AREA]) >= min_area]
+    if not cands:
+        cands = [1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))]
+    if contact is not None:
+        cxy = (float(contact[0]), float(contact[1]))
+        best = min(cands, key=lambda i: _point_distance_to_mask(lab == i, cxy))
+        d = _point_distance_to_mask(lab == best, cxy)
+        if d > 12.0:
+            raise RuntimeError(
+                f"{label}: animal mask does not touch its place {place!r} "
+                f"(contact {contact}, nearest animal pixel {d:.1f} px)")
+        keep = (lab == best).astype(np.uint8)
+    else:
+        best = max(cands, key=lambda i: int(stats[i, cv2.CC_STAT_AREA]))
+        keep = (lab == best).astype(np.uint8)
+    # fill holes smaller than 400 px inside the selected component
+    inv = (keep == 0).astype(np.uint8)
+    n2, lab2, stats2, _ = cv2.connectedComponentsWithStats(inv, 4)
+    for i in range(1, n2):
+        x, y, w, h, area = [int(v) for v in stats2[i]]
+        touches = x == 0 or y == 0 or x + w >= keep.shape[1] or y + h >= keep.shape[0]
+        if not touches and area < 400:
+            keep[lab2 == i] = 1
+    return keep.astype(bool)
+
+
+def _point_distance_to_mask(mask, point):
+    ys, xs = np.where(mask)
+    if not len(xs):
+        return 1e9
+    return float(np.sqrt((xs - point[0]) ** 2 + (ys - point[1]) ** 2).min())
+
+
+def _animal_box_guard(mask, label, max_fraction=0.40):
+    box = bbox_of(mask)
+    if not box:
+        raise RuntimeError(f"{label}: empty animal mask")
+    H, W = mask.shape[:2]
+    frac = (box["w"] * box["h"]) / float(W * H)
+    if frac > max_fraction:
+        raise RuntimeError(
+            f"{label}: animal box covers {frac * 100:.1f}% of the frame "
+            f"(> {max_fraction * 100:.0f}% limit); mask is not the animal")
+    return box
+
+
+def _mask_for_image(pp, path, phase, mask_path, role, place=None, contact=None):
+    if mask_path:
+        m = _load_mask(mask_path)
+    else:
+        m = _diff_mask(path, pp, phase)
+    if int(m.sum()) < 500:
+        raise RuntimeError(f"{role} crop has no animal compared with the plate: {path} (phase {phase}, mask px {int(m.sum())})")
+    cnt = contact
+    if cnt is None and place:
+        rec = (pp.get("places") or {}).get(place) or {}
+        cnt = rec.get("contactPoint")
+    m = _clean_animal_mask(m, f"{role} {path}", place=place, contact=cnt)
+    _animal_box_guard(m, f"{role} {path}")
+    return m
 
 
 def _guard_uniform(arr, label, min_std=3.0, min_range=12.0):
@@ -426,16 +565,6 @@ def _phase_for(pp, file, explicit=None):
         if phase in low:
             return phase
     return "day"
-
-
-def _mask_for_image(pp, path, phase, mask_path, role):
-    if mask_path:
-        m = _load_mask(mask_path)
-    else:
-        m = _diff_mask(path, pp, phase)
-    if int(m.sum()) < 500:
-        raise RuntimeError(f"{role} crop has no animal compared with the plate: {path} (phase {phase}, mask px {int(m.sum())})")
-    return m
 
 
 def _centered_crop(img, mask, cw, ch):
@@ -477,8 +606,9 @@ def cmd_size_sheet(a):
         canon_place = item.get("canon_place") or (canon_rec.get("place") if canon_rec else "preset")
         anchor_img = _load_rgb(anchor_path)
         canon_img = _load_rgb(canon_path)
-        m_a = _mask_for_image(pp, anchor_path, phase, item.get("mask"), "anchor")
-        m_c = _mask_for_image(pp, canon_path, canon_phase, item.get("canon_mask"), "canon")
+        m_a = _mask_for_image(pp, anchor_path, phase, item.get("mask"), "anchor", place=place)
+        m_c = _mask_for_image(pp, canon_path, canon_phase, item.get("canon_mask"), "canon",
+                              place=canon_place)
         box_a = bbox_of(m_a); box_c = bbox_of(m_c)
         if not box_a or not box_c:
             raise RuntimeError(f"{item.get('id')}: empty mask (anchor={bool(box_a)}, canon={bool(box_c)})")
@@ -496,16 +626,30 @@ def cmd_size_sheet(a):
                 head_txt += f" ({head['method']})"
         else:
             head_txt = f"head canon {head.get('px')} px +/- {head.get('tolerancePct', 5)}%"
-        canvas = Image.new("RGB", (crop_a.width * 2 + 12, 40 + crop_a.height + 44), (245, 245, 245))
-        canvas.paste(crop_a, (0, 40)); canvas.paste(crop_c, (crop_a.width + 12, 40))
+        width = crop_a.width * 2 + 12
+        label = (f"{item.get('id', '')} | real place: {place} | phase: {phase} | "
+                 f"{head_txt} | factor {item.get('factor', '-')}")
+        sub = (f"ANCHOR: {os.path.basename(anchor_path)} (place {place})  |  "
+               f"CANON: {os.path.basename(canon_path)} (place {canon_place}, phase {canon_phase})")
+        tmp_draw = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+        l1, f1 = _fit_label(tmp_draw, label, width - 16, 16)
+        l2, f2 = _fit_label(tmp_draw, sub, width - 16, 14)
+        line_h1 = max(1, getattr(f1, "size", 16)) + 2
+        line_h2 = max(1, getattr(f2, "size", 14)) + 2
+        header_h = 6 + len(l1) * line_h1 + len(l2) * line_h2 + 4
+        footer_h = 26
+        canvas = Image.new("RGB", (width, header_h + crop_a.height + footer_h), (245, 245, 245))
+        canvas.paste(crop_a, (0, header_h)); canvas.paste(crop_c, (crop_a.width + 12, header_h))
         d = ImageDraw.Draw(canvas)
-        font = _font(16)
-        label = f"{item.get('id', '')} | real place: {place} | phase: {phase} | {head_txt} | factor {item.get('factor', '-')}"
-        d.text((8, 6), label, fill=(10, 10, 10), font=font)
-        d.text((8, 22), f"ANCHOR: {os.path.basename(anchor_path)} (place {place})", fill=(10, 10, 10), font=font)
-        d.text((crop_a.width + 12 + 8, 22), f"CANON: {os.path.basename(canon_path)} (place {canon_place}, phase {canon_phase})", fill=(10, 10, 10), font=font)
-        d.text((8, 40 + crop_a.height + 10), "ANCHOR (1:1)", fill=(10, 10, 10), font=font)
-        d.text((crop_a.width + 12 + 8, 40 + crop_a.height + 10), "SIZE CANON (1:1)", fill=(10, 10, 10), font=font)
+        y = 6
+        for line in l1:
+            d.text((8, y), line, fill=(10, 10, 10), font=f1); y += line_h1
+        for line in l2:
+            d.text((8, y), line, fill=(10, 10, 10), font=f2); y += line_h2
+        fy = header_h + crop_a.height + 6
+        _draw_fitted(d, 8, fy, "ANCHOR (1:1)", max(40, crop_a.width - 16), 16)
+        _draw_fitted(d, crop_a.width + 12 + 8, fy, "SIZE CANON (1:1)",
+                     max(40, crop_c.width - 16), 16)
         rows.append(canvas)
     if not rows:
         raise RuntimeError("size-sheet: no rows")
@@ -523,13 +667,21 @@ def cmd_size_sheet(a):
     return {"out": out}
 
 
-def _crop3_guard(img, cx, cy, size, label):
+def _crop3_guard(img, cx, cy, size, label, mask=None):
     W, H = img.size
     half = size // 2
     x0 = max(0, min(W - size, int(round(cx - half))))
     y0 = max(0, min(H - size, int(round(cy - half))))
     tile = img.crop((x0, y0, x0 + size, y0 + size))
     _guard_uniform(np.asarray(tile), label)
+    if mask is not None:
+        tm = mask[y0:y0 + size, x0:x0 + size]
+        animal_px = int(tm.sum())
+        bg_px = int(tm.size - animal_px)
+        if animal_px < 16 or bg_px < 16:
+            raise RuntimeError(
+                f"{label}: crop must contain both animal and background pixels "
+                f"(animal {animal_px}, background {bg_px})")
     return tile.resize((size * 3, size * 3), Image.Resampling.LANCZOS)
 
 
@@ -560,26 +712,40 @@ def cmd_edges_sheet(a):
         _, rec = _anchor_record(pp, image_path)
         place = item.get("place") or (rec.get("place") if rec else "unknown")
         phase = _phase_for(pp, image_path, item.get("phase"))
-        m = _mask_for_image(pp, image_path, phase, item.get("mask"), "anchor")
-        pts = _outline_points(m)
+        m = _mask_for_image(pp, image_path, phase, item.get("mask"), "anchor", place=place)
         sources = []
         if item.get("previous"):
-            sources.append(("previous", _load_rgb(item["previous"])))
-        sources.append(("new", img))
+            prev_img = _load_rgb(item["previous"])
+            prev_mask = _mask_for_image(pp, item["previous"], phase, None, "previous",
+                                        place=place)
+            sources.append(("previous", prev_img, prev_mask))
+        sources.append(("new", img, m))
         block_w = 6 + 4 * (cell + 6)
-        block_h = 28 + len(sources) * (cell + 4) + 4
+        header = (f"{item.get('id', '')} | place: {place} | phase: {phase} | "
+                  "3x Lanczos crops on the outline (ears, head, back, contact)")
+        tmp_draw = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+        hl, hf = _fit_label(tmp_draw, header, block_w - 12, 16)
+        line_h = max(1, getattr(hf, "size", 16)) + 2
+        header_h = 6 + len(hl) * line_h + 2
+        block_h = header_h + len(sources) * (cell + 4) + 4
         block = Image.new("RGB", (block_w, block_h), (250, 250, 250))
         d = ImageDraw.Draw(block)
+        yh = 5
+        for line in hl:
+            d.text((6, yh), line, fill=(10, 10, 10), font=hf); yh += line_h
         font = _font(16)
-        d.text((6, 5), f"{item.get('id', '')} | place: {place} | phase: {phase} | 3x Lanczos crops on the outline (ears, head, back, contact)", fill=(10, 10, 10), font=font)
         seen_tiles = 0
-        for ri, (tag_name, source) in enumerate(sources):
-            for ci, (name, pt) in enumerate(pts):
-                tile = _crop3_guard(source, pt[0], pt[1], crop, f"edges-sheet {item.get('id')} {tag_name}:{name}")
+        for ri, (tag_name, source, src_mask) in enumerate(sources):
+            src_pts = _outline_points(src_mask)
+            for ci, (name, pt) in enumerate(src_pts):
+                tile = _crop3_guard(source, pt[0], pt[1], crop,
+                                    f"edges-sheet {item.get('id')} {tag_name}:{name}",
+                                    mask=src_mask)
                 x = 6 + ci * (cell + 6)
-                y = 28 + ri * (cell + 4)
+                y = header_h + ri * (cell + 4)
                 block.paste(tile, (x, y))
-                d.text((x + 4, y + 4), f"{tag_name}: {name}", fill=(200, 30, 30), font=font)
+                _draw_fitted(d, x + 4, y + 4, f"{tag_name}: {name}", cell - 8,
+                             14, fill=(200, 30, 30), min_size=9)
                 seen_tiles += 1
         if not seen_tiles:
             raise RuntimeError(f"edges-sheet {item.get('id')}: no crops")

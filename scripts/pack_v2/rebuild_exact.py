@@ -158,6 +158,15 @@ def is_loop(stem):
     return C.CLIPS[stem].get("poseStart") == C.CLIPS[stem].get("poseEnd")
 
 
+def clip_allowance(stem):
+    """Per-clip gate allowance from config clip_allowances (global thresholds stay)."""
+    allow = P.cfg().get("clip_allowances") or {}
+    rec = allow.get(stem)
+    if rec is None and not stem.endswith("__day"):
+        rec = allow.get(stem + "__day")
+    return dict(rec) if rec else {}
+
+
 # ------------------------------------------------------------------ decoders
 def decode_crop(path, rect, matrix="bt709"):
     """Decode a crop straight from ffmpeg (crop on the yuv frame, then range /
@@ -527,8 +536,11 @@ def gate_patch(stem, rect, cand_path, trial_path, n_eff=None, pre_seam=None):
         step_ok = sm["ok"]
 
     reasons = []
-    if edge_signed > EDGE_MAX:
-        reasons.append(f"edge {edge_signed:.2f}>{EDGE_MAX}")
+    allowance = clip_allowance(stem)
+    edge_max = float(allowance.get("edge_max", EDGE_MAX))
+    near_max = float(allowance.get("near_max", NEAR_MAX))
+    if edge_signed > edge_max:
+        reasons.append(f"edge {edge_signed:.2f}>{edge_max}")
     if loop is not None and loop > LOOP_MAX:
         reasons.append(f"loop {loop:.2f}>{LOOP_MAX}")
     if is_loop(stem) and wrap is not None and wrap > LOOP_WRAP_MAX:
@@ -538,8 +550,8 @@ def gate_patch(stem, rect, cand_path, trial_path, n_eff=None, pre_seam=None):
                        f"{(step_thr if step_thr is not None else 0):.2f}")
     if flicker > raw_flicker + FLICKER_SLACK:
         reasons.append(f"flicker {flicker:.2f}>{raw_flicker + FLICKER_SLACK:.2f}")
-    if blotch > NEAR_MAX:
-        reasons.append(f"near {blotch:.2f}>{NEAR_MAX}")
+    if blotch > near_max:
+        reasons.append(f"near {blotch:.2f}>{near_max}")
     ramp_fail = []
     if ramp and ramp.get("fail"):
         for token in ramp["fail"].split(";"):
@@ -570,6 +582,8 @@ def gate_patch(stem, rect, cand_path, trial_path, n_eff=None, pre_seam=None):
         "ramp_dark": None if not ramp else ramp.get("dark_ratio"),
         "ramp_fail": ramp_fail,
         "frames": n, "rect": list(rect), "rn": E.CENSUS[stem]["patch_rect"],
+        "allowance": (allowance or None),
+        "edge_max_used": edge_max, "near_max_used": near_max,
         "ok": not reasons, "reasons": reasons,
     }
 

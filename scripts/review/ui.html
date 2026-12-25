@@ -150,6 +150,16 @@
   .empty { color: var(--muted); padding: 30px; text-align: center; }
   .errorBox { background: #3a1716; border: 1px solid var(--bad); color: #ffdedb; border-radius: 7px; padding: 10px; }
   .sev { color: #9aa1ad; font-size: 11px; }
+  .autoBadge { font-size: 10px; border-radius: 4px; padding: 0 5px; margin-left: 5px; border: 1px solid currentColor; }
+  .autoBadge.green { color: var(--good); }
+  .autoBadge.yellow { color: var(--warn); }
+  .autoBadge.red { color: var(--bad); }
+  .autoBox { border-radius: 7px; padding: 8px 10px; font-size: 12px; border: 1px solid var(--line); background: var(--panel2); }
+  .autoBox.green { border-color: var(--good); }
+  .autoBox.yellow { border-color: var(--warn); }
+  .autoBox.red { border-color: var(--bad); }
+  .autoBox ul { margin: 4px 0 0; padding-left: 18px; }
+  .autoBox li { margin: 2px 0; }
   @media (max-width: 1150px) {
     main { grid-template-columns: 240px minmax(0, 1fr) 320px; }
   }
@@ -320,12 +330,13 @@ function renderList() {
     button.dataset.id = clip.id;
     const verdict = clip.currentVerdict && clip.currentVerdict.verdict;
     const staleLabel = !verdict && clip.staleVerdict ? "prev: " + (clip.staleVerdict.verdict || "—") : null;
-    const meta = [clip.kind, clip.raw ? "raw" : "bookend", verdict || staleLabel || "не смотрел", clip.severity ? "sev " + fmtNum(clip.severity) : null]
+    const meta = [clip.kind, clip.raw ? "raw" : "bookend", verdict || staleLabel || "не смотрел", clip.severity ? "sev " + fmtNum(clip.severity) : null, clip.autoColor ? "auto: " + clip.autoColor : null]
       .filter(Boolean).join(" · ");
     const staleTag = !clip.currentVerdict && clip.staleCount ? `<span class="staleTag">prev</span>` : "";
+    const autoBadge = clip.autoColor ? `<span class="autoBadge ${esc(clip.autoColor)}">${esc(clip.autoColor)}</span>` : "";
     button.innerHTML =
       `<span class="dot ${statusOf(clip)}"></span>` +
-      `<span class="main"><span class="name">${esc(clip.id)}${staleTag}</span>` +
+      `<span class="main"><span class="name">${esc(clip.id)}${staleTag}${autoBadge}</span>` +
       `<span class="meta">${esc(meta)}</span></span>` +
       `<span class="sev">${index + 1}</span>`;
     button.addEventListener("click", () => selectClip(clip.id));
@@ -534,6 +545,14 @@ function renderCenter(clip) {
     ${seamBlock}
     ${stage4bBlock}
     ${jerkBlock}
+    ${clip.autoColor ? `<div class="block">
+      <h3>Автопроверка (сортирует, не решает)</h3>
+      <div class="autoBox ${esc(clip.autoColor)}">
+        <b>${esc(clip.autoColor.toUpperCase())}</b>
+        <ul>${(clip.autoReasons || []).map((reason) => `<li>${esc(reason)}</li>`).join("")}</ul>
+        ${clip.autoSheet ? `<div class="metaLine" style="margin-top:6px">лист: <a href="/checks/${encodeURIComponent(clip.autoSheet.split("/").pop())}" target="_blank" rel="noopener">${esc(clip.autoSheet.split("/").pop())}</a></div>` : ""}
+      </div>
+    </div>` : ""}
 
     <div class="block">
       <h3>Метрики и подсказки (только сортируют, не решают)</h3>

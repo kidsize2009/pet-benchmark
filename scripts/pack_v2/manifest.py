@@ -15,6 +15,8 @@ import verdict_gate as VG
 PLATE = {"day": "bg_day.png", "morning": "bg_morning.png",
          "evening": "bg_evening.png", "bedtime": "bg_evening.png",
          "night": "bg_night.png"}
+BACKGROUNDS = {"morning": "bg_morning.png", "day": "bg_day.png",
+               "evening": "bg_evening.png", "night": "bg_night.png"}
 FPS = 24.0
 REMOVED_IDS = {"MK-R-05__day", "MK-R-06__day", "MK-R-09__day", "MK-R-10__day"}
 REMOVED_STEMS = {"MK-R-05", "MK-R-06", "MK-R-09", "MK-R-10"}
@@ -229,7 +231,7 @@ def assemble_manifest(base_recs, loops_recs, a1_recs, h16_recs, edge_recs, cfg=N
     man["clips"] = base
     man["mode"] = "patch"
     man["packed"] = False
-    man["backgrounds"] = dict(PLATE)
+    man["backgrounds"] = dict(BACKGROUNDS)
     man["description"] = (
         "E4b-raw v2 rebuilt from the raw generation with the exact pipeline affine. Each patch "
         "is cropped from the aligned raw, colour-corrected with a per-clip 3x3 edge-weighted "

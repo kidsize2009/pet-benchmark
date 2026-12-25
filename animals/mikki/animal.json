@@ -10,7 +10,7 @@
   "idPrefixStatus": "approved in use",
   "pronoun": "his",
   "subjectPronoun": "He",
-  "packId": "mikki_room_v2_2_3",
+  "packId": "mikki_room_v2_2_4",
   "status": "complete",
   "reference": {
     "closeup": "inputs/breeds/closeup/dachshund_mikki.jpg",
@@ -29,10 +29,10 @@
     "topEmptyFraction": 0.33
   },
   "plates": {
-    "morning": "out/exp/e4b_raw_v2/mikki_room_v2/bg_morning.png",
-    "day": "out/exp/e4b_raw_v2/mikki_room_v2/bg_day.png",
-    "evening": "out/exp/e4b_raw_v2/mikki_room_v2/bg_evening.png",
-    "night": "out/exp/e4b_raw_v2/mikki_room_v2/bg_night.png",
+    "morning": "out/exp/e4b_raw_v2/mikki_room_v2_2_4/bg_morning.png",
+    "day": "out/exp/e4b_raw_v2/mikki_room_v2_2_4/bg_day.png",
+    "evening": "out/exp/e4b_raw_v2/mikki_room_v2_2_4/bg_evening.png",
+    "night": "out/exp/e4b_raw_v2/mikki_room_v2_2_4/bg_night.png",
     "emptyDay": "out/base-pack/b7/bookend/canon/day_empty.png",
     "emptyNight": null
   },
@@ -209,203 +209,2044 @@
       "pose": "standing",
       "phase": "day",
       "place": "cushion",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "standing",
+      "pack": {
+        "hiddenOnly": false,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "action": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "episode": {
+            "weight": 1,
+            "cooldownMin": 1,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "idle": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": "active",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "story": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "transition": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "stand_to_sleep": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "stretch": {
+            "weight": 1,
+            "cooldownMin": 1,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "look_window_sniff": {
+            "weight": 1,
+            "cooldownMin": 1,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "circle_on_cushion": {
+            "weight": 1,
+            "cooldownMin": 1,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "dig_cushion": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "toy_shake": {
+            "weight": 1,
+            "cooldownMin": 4,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "hide_treat": {
+            "weight": 1,
+            "cooldownMin": 4,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "stomp": {
+            "weight": 1,
+            "cooldownMin": 1,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "wiggle": {
+            "weight": 1,
+            "cooldownMin": 1,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "idle_standing": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": "active",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "sit_stand": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "exit": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "enter": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "stand_lying": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "propeller_wag": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "active",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "sniff_cushion": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "active",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "wink": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "big_smile_wag": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "head_tilt_viewer": {
+            "weight": 1,
+            "cooldownMin": 1,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "happy_hop": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": true
+          },
+          "spin_in_place": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": true
+          }
+        }
+      }
     },
     "day_sitting": {
       "file": "out/base-pack/b1/bookend/canon/day_sitting.png",
       "pose": "sitting",
       "phase": "day",
       "place": "cushion",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "sitting",
+      "pack": {
+        "hiddenOnly": false,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "action": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "episode": {
+            "weight": 1,
+            "cooldownMin": 10,
+            "energy": "active",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "idle": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "active",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "transition": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "zoomies": {
+            "weight": 1,
+            "cooldownMin": 10,
+            "energy": "active",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "rug_sniff": {
+            "weight": 1,
+            "cooldownMin": 10,
+            "energy": "active",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "door_dash": {
+            "weight": 1,
+            "cooldownMin": 10,
+            "energy": "active",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "yawn": {
+            "weight": 1,
+            "cooldownMin": 1,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "ear_scratch": {
+            "weight": 1,
+            "cooldownMin": 1,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "head_tilt_sound": {
+            "weight": 1,
+            "cooldownMin": 1,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "idle_sitting": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": "active",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "sit_stand": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "sitting_to_window": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "sit_to_lying": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "sniff_air": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "active",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "listen": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "active",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "tail_thump": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "active",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "wink": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "window_to_viewer": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "puppy_eyes": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "nose_lick": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "offer_paw": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": true
+          },
+          "head_shake": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": true
+          }
+        }
+      }
     },
     "day_lying": {
       "file": "out/base-pack/b1/bookend/canon/day_lying.png",
       "pose": "lying",
       "phase": "day",
       "place": "cushion",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "lying",
+      "pack": {
+        "hiddenOnly": false,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "action": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "episode": {
+            "weight": 1,
+            "cooldownMin": 1,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "idle": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "transition": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "sigh": {
+            "weight": 1,
+            "cooldownMin": 1,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "hear_sound_lying": {
+            "weight": 1,
+            "cooldownMin": 4,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "belly_up": {
+            "weight": 1,
+            "cooldownMin": 1,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "lying_stand": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "idle_lying": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "settle_sleep": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "lying_to_rest": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "big_sigh": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "sleepy_blink": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "sleepy_smile": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "wiggle_head_roll": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": true
+          }
+        }
+      }
     },
     "day_sleeping": {
       "file": "out/base-pack/b1/bookend/canon/day_sleeping.png",
       "pose": "sleeping",
       "phase": "day",
       "place": "cushion",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "sleeping",
+      "pack": {
+        "hiddenOnly": false,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "action": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "idle": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": "sleep",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "story": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "transition": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "sleep_to_stand": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "day_sleep": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": "sleep",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "wake_up": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "sleep_to_side_sleep": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "snore": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "sleep",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "night_standing": {
       "file": "out/base-pack/b1/bookend/canon/night_standing.png",
       "pose": "standing",
       "phase": "night",
       "place": "cushion",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "standing",
+      "pack": {
+        "hiddenOnly": false,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "action": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "episode": {
+            "weight": 1,
+            "cooldownMin": 1,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "idle": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": "active",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "story": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "transition": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "idle_standing": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": "active",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "stand_lying": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "night_lying": {
       "file": "out/base-pack/b1/bookend/canon/night_lying.png",
       "pose": "lying",
       "phase": "night",
       "place": "cushion",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "lying",
+      "pack": {
+        "hiddenOnly": false,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "action": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "episode": {
+            "weight": 1,
+            "cooldownMin": 1,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "idle": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "transition": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "night_idle": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "settle_sleep": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "rest_turn": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "night_sleeping": {
       "file": "out/base-pack/b1/bookend/canon/night_sleeping.png",
       "pose": "sleeping",
       "phase": "night",
       "place": "cushion",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "sleeping",
+      "pack": {
+        "hiddenOnly": false,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "action": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "idle": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": "sleep",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "story": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "transition": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "night_sleep": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": "sleep",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "wake_up": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "night_sleep_to_side_sleep": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "one_eye_open": {
+            "weight": 1,
+            "cooldownMin": 2,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "day_rest": {
       "file": "out/base-pack/b4/canon/day_rest.png",
       "pose": "lying",
       "phase": "day",
       "place": "cushion",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "day_rest",
+      "pack": {
+        "hiddenOnly": false,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "episode": {
+            "weight": 1,
+            "cooldownMin": 4,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "idle": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "transition": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "fly_follow": {
+            "weight": 1,
+            "cooldownMin": 4,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "doze": {
+            "weight": 1,
+            "cooldownMin": 4,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "rest_window_idle": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "rest_to_lying": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "day_sleep_side": {
       "file": "out/base-pack/b4/canon/day_sleep_side.png",
       "pose": "side_sleep",
       "phase": "day",
       "place": "cushion",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "day_sleep_side",
+      "pack": {
+        "hiddenOnly": false,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "idle": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "sleep",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "transition": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "side_sleep_idle": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "sleep",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "curl_up": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "day_window": {
       "file": "out/base-pack/b4/canon/day_window.png",
       "pose": "sitting",
       "phase": "day",
       "place": "cushion",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "day_window",
+      "pack": {
+        "hiddenOnly": false,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "episode": {
+            "weight": 1,
+            "cooldownMin": 4,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "idle": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "transition": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "window_alert": {
+            "weight": 1,
+            "cooldownMin": 4,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "window_idle": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "window_to_sitting": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "night_rest": {
       "file": "out/base-pack/b4/canon/night_rest.png",
       "pose": "lying",
       "phase": "night",
       "place": "cushion",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "night_rest",
+      "pack": {
+        "hiddenOnly": false,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "idle": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "transition": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "rest_night": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "fall_asleep": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "night_sleep_side": {
       "file": "out/base-pack/b4/canon/night_sleep_side.png",
       "pose": "side_sleep",
       "phase": "night",
       "place": "cushion",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "night_sleep_side",
+      "pack": {
+        "hiddenOnly": false,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "idle": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": "sleep",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "night_side_sleep_idle": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": "sleep",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "day_window_sill": {
       "file": "out/base-pack/b6/bookend/canon/day_window_sill.png",
       "pose": "standing",
       "phase": "day",
       "place": "window",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "day_window_sill",
+      "pack": {
+        "hiddenOnly": false,
+        "place": true,
+        "trigger": "none",
+        "byKind": {
+          "episode": {
+            "weight": 1,
+            "cooldownMin": 8,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": true,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "idle": {
+            "weight": 0.45,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": true,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "window_bark": {
+            "weight": 1,
+            "cooldownMin": 8,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": true,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "window_watch": {
+            "weight": 0.45,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": true,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "watch_bird": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": true,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "day_door": {
       "file": "out/base-pack/b6/bookend/canon/day_door.png",
       "pose": "sitting",
       "phase": "day",
       "place": "door",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "day_door",
+      "pack": {
+        "hiddenOnly": false,
+        "place": true,
+        "trigger": "none",
+        "byKind": {
+          "idle": {
+            "weight": 0.4,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": true,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "door_sit": {
+            "weight": 0.4,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": true,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "day_door_wait": {
       "file": "out/base-pack/b6/bookend/canon/day_door_wait.png",
       "pose": "sitting",
       "phase": "day",
       "place": "door",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "day_door_wait",
+      "pack": {
+        "hiddenOnly": false,
+        "place": true,
+        "trigger": "none",
+        "byKind": {
+          "episode": {
+            "weight": 1,
+            "cooldownMin": 8,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": true,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "idle": {
+            "weight": 0.45,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": true,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "door_glance": {
+            "weight": 1,
+            "cooldownMin": 8,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": true,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "door_wait": {
+            "weight": 0.45,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": true,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "day_bowls": {
       "file": "out/base-pack/b6/bookend/canon/day_bowls.png",
       "pose": "sitting",
       "phase": "day",
       "place": "bowls",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "day_bowls",
+      "pack": {
+        "hiddenOnly": false,
+        "place": true,
+        "trigger": "none",
+        "byKind": {
+          "idle": {
+            "weight": 0.45,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": true,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "bowl_wait": {
+            "weight": 0.45,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": true,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "day_bowls_eat": {
       "file": "out/base-pack/b6/bookend/canon/day_bowls_eat.png",
       "pose": "standing",
       "phase": "day",
       "place": "bowls",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "day_bowls_eat",
+      "pack": {
+        "hiddenOnly": false,
+        "place": true,
+        "trigger": "none",
+        "byKind": {
+          "episode": {
+            "weight": 1,
+            "cooldownMin": 10,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": true,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "idle": {
+            "weight": 0.4,
+            "cooldownMin": 0,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": true,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "bowl_eat": {
+            "weight": 1,
+            "cooldownMin": 10,
+            "energy": null,
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": true,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "day_belly_up": {
       "file": "out/loops-20/anchors4e/MK-S-57_anchor.png",
       "pose": "belly_up",
       "phase": "day",
       "place": "cushion",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "day_belly_up",
+      "pack": {
+        "hiddenOnly": false,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "idle": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "transition": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "belly_up": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          },
+          "roll_belly_up": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "night_belly_up": {
       "file": "out/loops-20/anchors4f/MK-S-58b_anchor.png",
       "pose": "belly_up",
       "phase": "night",
       "place": "cushion",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "night_belly_up",
+      "pack": {
+        "hiddenOnly": false,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "idle": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "transition": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "belly_up": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          },
+          "roll_belly_up": {
+            "weight": 0.8,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "day_chin_on_paws": {
       "file": "out/loops-20/anchors3/MK-S-50b_anchor.png",
       "pose": "lying",
       "phase": "day",
       "place": "cushion",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "day_chin_on_paws",
+      "pack": {
+        "hiddenOnly": true,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "idle": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": true,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {}
+      }
     },
     "night_donut": {
       "file": "out/loops-20/anchors3/MK-S-59b_anchor.png",
       "pose": "curled",
       "phase": "night",
       "place": "cushion",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "night_donut",
+      "pack": {
+        "hiddenOnly": false,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "idle": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "sleep",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "donut": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "sleep",
+            "trigger": "none",
+            "hiddenOnly": false,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "day_frog_sploot": {
       "file": "out/loops-20/anchors3/MK-S-60_anchor.png",
       "pose": "frog_sploot",
       "phase": "day",
       "place": "floor",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "day_frog_sploot",
+      "pack": {
+        "hiddenOnly": true,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "idle": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": true,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "frog_sploot": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": true,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "day_sun_spot": {
       "file": "out/loops-20/anchors3d/MK-S-61_anchor.png",
       "pose": "side_lying",
       "phase": "day",
       "place": "floor",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "day_sun_spot",
+      "pack": {
+        "hiddenOnly": true,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "idle": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": true,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "sun_spot": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": true,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "day_guard_toy": {
       "file": "out/loops-20/anchors3d/MK-S-62_anchor.png",
       "pose": "lying",
       "phase": "day",
       "place": "cushion",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "day_guard_toy",
+      "pack": {
+        "hiddenOnly": true,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "idle": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "active",
+            "trigger": "none",
+            "hiddenOnly": true,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "toy_guard": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "active",
+            "trigger": "none",
+            "hiddenOnly": true,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "day_chew_toy": {
       "file": "out/loops-20/anchors3f/MK-S-63b_anchor.png",
       "pose": "lying",
       "phase": "day",
       "place": "cushion",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "day_chew_toy",
+      "pack": {
+        "hiddenOnly": true,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "idle": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "sleep",
+            "trigger": "none",
+            "hiddenOnly": true,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "toy_chew": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "sleep",
+            "trigger": "none",
+            "hiddenOnly": true,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "day_door_lying": {
       "file": "out/loops-20/anchors3f/MK-S-64a_c1_anchor.png",
       "pose": "lying",
       "phase": "day",
       "place": "door",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "day_door_lying",
+      "pack": {
+        "hiddenOnly": true,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "idle": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": true,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "door_lying": {
+            "weight": 0.6,
+            "cooldownMin": 0,
+            "energy": "rest",
+            "trigger": "none",
+            "hiddenOnly": true,
+            "place": false,
+            "lookAtViewer": true,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "day_armchair_sleep": {
       "file": "out/room-v2/armchair-sleep/base_day_armchair_sleep_S18_son3.png",
       "pose": "belly_up",
       "phase": "day",
       "place": "armchair",
-      "status": "approved"
+      "status": "approved",
+      "packPose": "armchair",
+      "pack": {
+        "hiddenOnly": true,
+        "place": false,
+        "trigger": "none",
+        "byKind": {
+          "idle": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": "sleep",
+            "trigger": "none",
+            "hiddenOnly": true,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        },
+        "byFamily": {
+          "nap_armchair": {
+            "weight": 1,
+            "cooldownMin": 0,
+            "energy": "sleep",
+            "trigger": "none",
+            "hiddenOnly": true,
+            "place": false,
+            "lookAtViewer": false,
+            "greetingOnly": false
+          }
+        }
+      }
     },
     "day_under_blanket": {
       "file": "out/loops-20/anchors/day_under_blanket.png",
       "pose": "lying",
       "phase": "day",
       "place": "cushion",
-      "status": "unapproved"
+      "status": "unapproved",
+      "packPose": null
     },
     "night_under_blanket": {
       "file": "out/loops-20/anchors/night_under_blanket.png",
       "pose": "lying",
       "phase": "night",
       "place": "cushion",
-      "status": "unapproved"
+      "status": "unapproved",
+      "packPose": null
     }
   },
   "speciesRules": {
@@ -441,5 +2282,6 @@
     "batch": 16,
     "batchUsd": null
   },
-  "notes": "Filled from existing data only: scripts/pack_v2/config/mikki.json, the skill reference, prompts/library/mikki and anchor metadata. Null fields are unknown and listed in the stage 0 report."
+  "notes": "Filled from existing data only: scripts/pack_v2/config/mikki.json, the skill reference, prompts/library/mikki and anchor metadata. Null fields are unknown and listed in the stage 0 report.",
+  "windowMask": "scripts/pack_v2/data/zones/zone_window.png"
 }
