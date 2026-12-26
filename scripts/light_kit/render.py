@@ -31,6 +31,23 @@ def _bayer(h: int, w: int) -> np.ndarray:
     return np.tile(tile, (h // 4 + 1, w // 4 + 1))[:h, :w, None].astype(np.float32)
 
 
+OFF_RUG_X, OFF_RUG_Y = 332, 1000        # left of or above this: floor and armchair, not the rug
+# 32 points around a pixel, radius 8, 16, 26 and 40, where black fur is looked for
+FUR_RING = ((8, 0), (6, 6), (0, 8), (-6, 6), (-8, 0), (-6, -6), (0, -8), (6, -6),
+            (15, 6), (6, 15), (-6, 15), (-15, 6), (-15, -6), (-6, -15), (6, -15), (15, -6),
+            (18, 18), (0, 26), (-18, 18), (-26, 0), (-18, -18), (0, -26), (18, -18), (26, 0),
+            (37, 15), (15, 37), (-15, 37), (-37, 15), (-37, -15), (-15, -37), (15, -37), (37, -15))
+
+
+def smooth(lo: float, hi: float, x: np.ndarray) -> np.ndarray:
+    t = np.clip((x - lo) / (hi - lo), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def mean3(a: np.ndarray) -> np.ndarray:
+    return cv2.blur(a, (3, 3), borderType=cv2.BORDER_REPLICATE)
+
+
 class Kit:
     def __init__(self, kit_dir: Path | str = KIT_DIR):
         self.dir = Path(kit_dir)
@@ -292,7 +309,9 @@ class Kit:
         A room pixel in the patch is the plate, or the plate partly in his shadow:
         plate * ratio^t with t = 0 (sun) .. 1 (shade).  Such a pixel gets only the
         missing part, day * ratio^(1-t), so his shadow leaves no edge.  A pixel
-        that no t explains is the dog: he keeps most of his light (dog_keep)."""
+        that no t explains is the dog: he keeps most of his light (dog_keep).
+        His tan fur has the colour of half-shaded wood, so dog_colour() looks for
+        him too: there he keeps all of it, or the patch would show on his face."""
         p = self.meta["sun_map"]["dog_weight"]
         lo, hi = p["smoothstep"]
         out = day.copy()
@@ -306,12 +325,46 @@ class Kit:
         t = np.clip(np.log(ly / lp) / np.minimum(np.log(ln / lp), -0.02), 0.0, 1.0)[:, None]
         resid = np.zeros(day.shape[:2], np.float32)
         resid[sel] = np.abs(d - plate * np.power(ratio, t)).max(1)
-        s = cv2.blur(resid, (3, 3), borderType=cv2.BORDER_REPLICATE)[sel]
-        w = np.clip((s - lo) / (hi - lo), 0.0, 1.0)
-        w = (w * w * (3.0 - 2.0 * w))[:, None]
-        res = d * np.power(ratio, strength * (1.0 - t) * (1.0 - p["dog_keep"] * w))
+        change = np.zeros(day.shape[:2], np.float32)
+        change[sel] = np.abs(d - plate).max(1)
+        s = mean3(resid)[sel]
+        w = p["dog_keep"] * smooth(lo, hi, s)
+        w = np.maximum(w, self.dog_colour(day, sel, s, mean3(change)[sel], moon))[:, None]
+        res = d * np.power(ratio, strength * (1.0 - t) * (1.0 - w))
         out[sel] = np.clip(np.rint(res), 0, 255).astype(np.uint8)
         return out
+
+    @staticmethod
+    def dog_colour(day: np.ndarray, sel: np.ndarray, resid: np.ndarray, change: np.ndarray, moon: bool) -> np.ndarray:
+        """0..1: a pixel of the sun patch has a colour of the dog (SHADER.md 3a).
+
+        Day: tan or neutral (tag, eyes), with black fur near it.  Night: anything that
+        is not blue moonlight.  Beside the rug (floor and armchair) the patches are
+        small and the dog stands in front of them, so the test is wider there."""
+        ys, xs = np.nonzero(sel)
+        m = mean3(day.astype(np.float32))[sel]
+        r, g, b = m[:, 0], m[:, 1], m[:, 2]
+        lum = m @ np.array([0.299, 0.587, 0.114], np.float32)
+        off_rug = (xs < OFF_RUG_X) | (ys < OFF_RUG_Y)
+        if moon:
+            blue = (b + 1.0) / (r + 1.0)
+            moonlit = smooth(1.22, 1.34, blue) * smooth(80.0, 110.0, lum)
+            floor = np.maximum(smooth(5.0, 14.0, change) * (1.0 - moonlit), 1.0 - smooth(1.10, 1.22, blue))
+            beside = np.where(ys < OFF_RUG_Y, 0.0, floor)      # the armchair is not blue; he sleeps on the cushion
+            warm = smooth(1.05, 1.30, r / np.maximum(b, 1.0)) * smooth(35.0, 45.0, r)
+            return np.where(off_rug, beside, warm * smooth(3.0, 10.0, resid))
+        gr, br = g / np.maximum(r, 1.0), b / np.maximum(r, 1.0)
+        lit = smooth(55.0, 65.0, lum)
+        wide = np.maximum((1.0 - smooth(0.72, 0.80, gr)) * (1.0 - smooth(0.48, 0.58, br)) * smooth(55.0, 65.0, r)
+                          * smooth(6.0, 16.0, change), smooth(0.80, 0.86, br) * lit)
+        pale = np.maximum(smooth(0.86, 0.94, br) * (1.0 - smooth(200.0, 215.0, lum)), smooth(0.89, 0.93, br))
+        narrow = np.maximum((1.0 - smooth(0.68, 0.74, gr)) * (1.0 - smooth(0.44, 0.52, br)) * smooth(65.0, 75.0, r),
+                            pale * lit) * smooth(3.0, 10.0, resid)
+        black = day.max(2) < 62
+        near = np.zeros(len(xs), np.float32)
+        for dx, dy in FUR_RING:
+            near += black[np.clip(ys + dy, 0, H - 1), np.clip(xs + dx, 0, W - 1)]
+        return np.where(off_rug, wide, narrow) * smooth(0.0, 0.0625, near / len(FUR_RING))
 
     def _light(self, day: np.ndarray, look: dict, room: dict) -> np.ndarray:
         """sun removal -> LUT -> matrix+offset -> lightmap -> weather saturation and gain."""
