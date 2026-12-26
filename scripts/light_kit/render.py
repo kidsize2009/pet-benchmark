@@ -91,8 +91,13 @@ class Kit:
             code = self._read_image(meta["file"])
             enc = meta["encoding"]
             self._sun = (np.asarray(enc["offset"], np.float32) + code.astype(np.float32) / 255.0 * np.asarray(enc["scale"], np.float32)).astype(np.float32)
-            self._sun_area = self._sun.min(axis=2) < float(meta["dog_weight"]["area_max_ratio"])
         return self._sun
+
+    @property
+    def moon_map(self) -> np.ndarray:
+        if "moon" not in self._views:
+            self._views["moon"] = self._read_image(self.meta["moon_map"]["file"]).astype(np.float32) / 255.0
+        return self._views["moon"]
 
     def view(self, name: str) -> np.ndarray:
         if name not in self._views:
@@ -185,31 +190,35 @@ class Kit:
         return out
 
     # ---------- weather views ----------
-    def weather_view(self, weather: str, look_name: str) -> np.ndarray:
-        wmeta = self.meta["weathers"][weather]
+    def atlas(self, weather: str, part: str) -> np.ndarray:
+        meta = self.meta["weathers"][weather]["atlases"][part]
+        if meta["file"] not in self._views:
+            a, w, h, c = self._read_image(meta["file"]), meta["width"], meta["height"], meta["columns"]
+            self._views[meta["file"]] = np.stack([a[(i // c) * h:(i // c + 1) * h, (i % c) * w:(i % c + 1) * w]
+                                                  for i in range(meta["frames"])])
+        return self._views[meta["file"]]
+
+    def weather_view(self, weather: str, look_name: str, seconds: float = 0.0, flash: float = 0.0) -> np.ndarray:
         if weather == "clear":
             return self.view(self.meta["looks"][look_name]["glass_view"])
-        dw = self._read_image(wmeta["views"]["day"]).astype(np.float32)
-        nw = self._read_image(wmeta["views"]["night"]).astype(np.float32)
-        d0 = self.view("clear_day").astype(np.float32)
-        n0 = self.view("clear_night").astype(np.float32)
-        m0 = self.view("clear_morning").astype(np.float32)
-        e0 = self.view("clear_evening").astype(np.float32)
-        if look_name == "day" or look_name == "night":
-            # day/night looks use clear view keys; handled by caller for day
-            return np.clip(dw if look_name == "day" else nw, 0, 255).astype(np.uint8)
-        if look_name == "morning":
-            v = dw * (m0 + 1.0) / (d0 + 1.0)
-        elif look_name == "evening":
-            v = dw * (e0 + 1.0) / (d0 + 1.0)
-        elif look_name == "dusk":
-            ev = dw * (e0 + 1.0) / (d0 + 1.0)
-            v = 0.72 * nw + np.array([0.16, 0.25, 0.42], np.float32) * ev
-        elif look_name == "lamp":
-            v = 0.9 * nw
-        else:
-            raise KeyError(look_name)
+        rule = self.meta["weather_view_rule"][look_name]
+        frames = self.atlas(weather, rule["atlas"])
+        pos = (seconds * self.meta["weathers"][weather]["atlases"][rule["atlas"]]["fps"]) % len(frames)
+        i = int(pos)
+        t = pos - i
+        v = frames[i].astype(np.float32)
+        if t > 1e-4 and self.meta["weathers"][weather]["atlases"][rule["atlas"]]["fps"] < self.fps:
+            v = v * (1 - t) + frames[(i + 1) % len(frames)] * t
+        v = v * np.asarray(rule["gain"], np.float32)
+        if flash > 0:
+            f = self.meta["weathers"][weather]["flash"]
+            v = v * (1 + flash * f["view_gain"]) + flash * np.asarray(f["view_add"], np.float32)
         return np.clip(np.rint(v), 0, 255).astype(np.uint8)
+
+    def room(self, weather: str, look_name: str) -> dict:
+        w = self.meta["weathers"][weather]
+        key = {"evening": "room_evening", "night": "room_night", "dusk": "room_lamp", "lamp": "room_lamp"}.get(look_name)
+        return (w.get(key) if key else None) or w["room"]
 
     # ---------- shader math ----------
     def dog_mask(self, day: np.ndarray, threshold: int | None = None, close: int | None = None) -> np.ndarray:
@@ -246,7 +255,7 @@ class Kit:
         out[y0:y1, x0:x1] = room + g * (new - room)
         return out
 
-    def remove_sun(self, day: np.ndarray, strength: float) -> np.ndarray:
+    def remove_sun(self, day: np.ndarray, strength: float, moon: bool = False) -> np.ndarray:
         """Take the direct sun off the room, not off the dog.
 
         A room pixel in the patch is the plate, or the plate partly in his shadow:
@@ -256,10 +265,11 @@ class Kit:
         p = self.meta["sun_map"]["dog_weight"]
         lo, hi = p["smoothstep"]
         out = day.copy()
-        sun = self.sun_map
-        sel = self._sun_area
+        sun = self.moon_map if moon else self.sun_map
+        sel = sun.min(axis=2) < float(p["area_max_ratio"])
+        base = self.night_plate if moon else self.day_plate
         d = day[sel].astype(np.float32)
-        ratio, plate = sun[sel], self.day_plate[sel].astype(np.float32)
+        ratio, plate = sun[sel], base[sel].astype(np.float32)
         lw = np.array([0.299, 0.587, 0.114], np.float32)
         ly, lp, ln = d @ lw + 1.0, plate @ lw + 1.0, (plate * ratio) @ lw + 1.0
         t = np.clip(np.log(ly / lp) / np.minimum(np.log(ln / lp), -0.02), 0.0, 1.0)[:, None]
@@ -272,12 +282,12 @@ class Kit:
         out[sel] = np.clip(np.rint(res), 0, 255).astype(np.uint8)
         return out
 
-    def _light(self, day: np.ndarray, look: dict, wmeta: dict) -> np.ndarray:
+    def _light(self, day: np.ndarray, look: dict, room: dict) -> np.ndarray:
         """sun removal -> LUT -> matrix+offset -> lightmap -> weather saturation and gain."""
-        room = wmeta["room"]
+        plate_look = look["type"] == "plate"
         sun_k = max(float(look.get("sun_weight", 0.0)), float(room.get("sun_attenuation", 0.0)))
-        src = self.remove_sun(day, sun_k) if sun_k > 0 else day
-        if look["type"] == "identity":
+        src = self.remove_sun(day, sun_k, moon=plate_look) if sun_k > 0 else day
+        if look["type"] != "look":
             rgb = src.astype(np.float32)
         else:
             luts = np.asarray(look["tone_curves"], dtype=np.float32)
@@ -296,30 +306,33 @@ class Kit:
         """The empty day room in this light: what a half-covered edge pixel holds."""
         key = (look_name, weather)
         if key not in self._lit_plates:
-            self._lit_plates[key] = self._light(self.day_plate, self.meta["looks"][look_name],
-                                                self.meta["weathers"][weather])
+            look = self.meta["looks"][look_name]
+            self._lit_plates[key] = self._light(self.night_plate if look["type"] == "plate" else self.day_plate, look,
+                                                self.room(weather, look_name))
         return self._lit_plates[key]
 
     def _look_float(self, clip_id: str, frame_index: int, day: np.ndarray, look_name: str,
-                    weather: str) -> tuple[np.ndarray, bool]:
+                    weather: str, seconds: float = 0.0, flash: float = 0.0) -> tuple[np.ndarray, bool]:
         look = self.meta["looks"][look_name]
         ltype = look["type"]
-        if ltype == "identity" and weather == "clear":
-            return day.astype(np.float32).copy(), False
+        if weather == "clear" and ltype != "look":
+            return (day if ltype == "identity" else self.night_plate).astype(np.float32).copy(), False
+        rgb = self._light(day, look, self.room(weather, look_name))
         if ltype == "plate":
-            base = self.night_plate.astype(np.float32).copy()
-            if weather != "clear":
-                base = self._composite_glass(base, self.weather_view(weather, "night"))
-            return base, False
-        rgb = self._light(day, look, self.meta["weathers"][weather])
-        rgb = self._composite_glass(rgb, self.weather_view(weather, look_name),
-                                    self.dog_matte(clip_id, frame_index, day),
+            x0, y0, x1, y1 = self.box
+            matte = (np.max(cv2.absdiff(day, self.night_plate), axis=2)[y0:y1, x0:x1] > 40).astype(np.float32)
+        else:
+            matte = self.dog_matte(clip_id, frame_index, day)
+        rgb = self._composite_glass(rgb, self.weather_view(weather, look_name, seconds, flash), matte,
                                     self.lit_plate(look_name, weather))
+        if flash > 0:
+            rgb = rgb * (1 + flash * self.meta["weathers"][weather]["flash"]["room_gain"])
         return np.clip(rgb, 0.0, 255.0), bool(look.get("dither", False)) or weather != "clear"
 
     def render_look(self, clip_id: str, frame_index: int, day: np.ndarray, look_name: str,
-                    weather: str) -> np.ndarray:
-        rgb, dither = self._look_float(clip_id, frame_index, day, look_name, weather)
+                    weather: str, seconds: float = 0.0, flash: float = 0.0) -> np.ndarray:
+        """For look `night` with a weather, `day` is the frame of a night clip (or night_plate)."""
+        rgb, dither = self._look_float(clip_id, frame_index, day, look_name, weather, seconds, flash)
         if dither:
             rgb = rgb + _bayer(H, W)
         return np.clip(np.rint(rgb), 0, 255).astype(np.uint8)
@@ -400,6 +413,10 @@ def main(argv=None):
     ap.add_argument("--blend", type=format_blend, default=None, help="A,B look names")
     ap.add_argument("--t", type=float, default=0.0, help="blend value 0..1")
     ap.add_argument("--weather", default="clear", choices=list(WEATHER_NAMES))
+    ap.add_argument("--frame", default=None, help="720x1280 PNG to light instead of a decoded clip frame (day frame, or a night frame for --look night)")
+    ap.add_argument("--frame-index", type=int, default=0, help="with --frame: clip frame number for the dog matte")
+    ap.add_argument("--seconds", type=float, default=0.0, help="weather clock")
+    ap.add_argument("--flash", type=float, default=0.0, help="thunder flash 0..1")
     ap.add_argument("--out", required=True, help="output .png (frame) or .mp4 (whole clip)")
     ap.add_argument("--kit", default=str(KIT_DIR))
     args = ap.parse_args(argv)
@@ -409,6 +426,15 @@ def main(argv=None):
         ap.error("give either --look or --blend")
     kit = Kit(args.kit)
     out = Path(args.out)
+    if args.frame:
+        if args.look is None:
+            ap.error("--frame needs --look")
+        frame = np.asarray(Image.open(args.frame).convert("RGB"), dtype=np.uint8)
+        fr = kit.render_look(Path(args.clip).stem, args.frame_index, frame, args.look, args.weather, args.seconds, args.flash)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(fr, "RGB").save(out)
+        print(f"wrote {out}")
+        return
     base, meta = kit.clip_meta(args.clip)
     if out.suffix.lower() == ".mp4":
         def t_fn(idx):

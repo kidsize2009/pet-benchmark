@@ -202,6 +202,26 @@ class LightKitTests(unittest.TestCase):
         half = np.rint(kit.day_plate * np.power(sun, 0.5)).astype(np.uint8)
         self.assertLess(float(np.abs(kit.remove_sun(half, 1.0).astype(np.float32) - plate).mean()), 1.0)
 
+    def test_weather_atlases(self):
+        kit = self.kit
+        day = kit.day_plate
+        clear = kit.render_look("MK-S-01", 0, day, "day", "clear")
+        self.assertTrue(np.array_equal(clear, day))
+        for w in ("overcast", "rain", "thunder", "snow", "fog"):
+            for part in ("day", "night"):
+                meta, fr = kit.meta["weathers"][w]["atlases"][part], kit.atlas(w, part)
+                self.assertEqual(fr.shape, (meta["frames"], 512, 157, 3))
+                step = [float(np.abs(fr[i].astype(np.int16) - fr[(i + 1) % len(fr)]).mean()) for i in range(len(fr))]
+                self.assertLessEqual(step[-1], 1.3 * max(step[:-1]) + 0.2, f"{w} {part} seam")
+            self.assertLess(float(kit.atlas(w, "night").mean()), 0.5 * float(kit.atlas(w, "day").mean()))
+            for look in ("day", "evening", "dusk", "lamp", "night"):
+                src = kit.night_plate if look == "night" else day
+                out = kit.render_look("MK-S-01", 0, src, look, w, 1.0)
+                self.assertGreater(float(out.mean()), 12.0)
+        flash = kit.render_look("MK-S-01", 0, day, "day", "thunder", 1.0, 1.0).astype(np.float32)
+        still = kit.render_look("MK-S-01", 0, day, "day", "thunder", 1.0, 0.0)
+        self.assertGreater(float((flash - still).mean()), 5.0)
+
     # ---- Part 3 / costs ----
     def test_cost_cap_stops(self):
         costs = C.KIT_DIR / "costs.csv"

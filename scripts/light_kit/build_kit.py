@@ -15,6 +15,7 @@ from . import fit_looks as F
 from . import model as M
 from . import glass_matte as GM
 from . import room_light as RL
+from . import weather_views as WV
 from . import scan_occlusion as S
 from . import sunmap as SUN
 
@@ -408,6 +409,8 @@ def main(use_cache: bool = True) -> dict:
     GM.main([cid for cid in kit["glass"]["occlusion_tracks"]])
     # sun removal, dusk, lamp and weather rooms: final values live in room_light.py
     RL.main()
+    # window atlases of every weather, day and night
+    WV.main()
     print(f"kit built in {time.time()-t0:.1f}s; size_table saved={size_table['saved_mb']} MB")
     return kit
 

@@ -10,6 +10,10 @@ from PIL import Image
 from . import common as C
 from . import room_nosun_math as N
 
+# under clouds: a greyer evening, a night without the moon (multiplied with nothing else)
+EVENING_ROOM = {"gain": [0.87, 0.85, 0.86], "saturation": 0.82, "sun_attenuation": 1.0}
+NIGHT_ROOM = {"gain": [0.88, 0.90, 0.94], "saturation": 0.92, "sun_attenuation": 1.0}
+LAMP_ROOM = {"gain": [1.0, 1.0, 1.0], "saturation": 1.0, "sun_attenuation": 1.0}
 GLOW_CENTRE, GLOW_RADII = (700.0, 760.0), (430.0, 520.0)
 # evening light map * (gain + add * glow)
 DUSK = ([0.50, 0.53, 0.62], [0.46, 0.30, 0.06])
@@ -40,6 +44,20 @@ def encode(arr: np.ndarray):
     return code, [float(v) for v in lo], [float(v) for v in scale]
 
 
+def night_ratio(day: np.ndarray, nosun: np.ndarray, ratio: np.ndarray, night: np.ndarray) -> np.ndarray:
+    """Moonless / night: the moon patch lies exactly where the sun patch does.
+    The shade colours of the rug at night follow from its shaded part (affine fit)."""
+    rug = N.poly(N.RUG)
+    lit = ratio.min(2) < 0.985
+    shade = rug & ~cv2.dilate(lit.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
+    x = np.concatenate([cv2.GaussianBlur(day.astype(np.float32), (0, 0), 1)[shade], np.ones((int(shade.sum()), 1), np.float32)], 1)
+    fit, *_ = np.linalg.lstsq(x, cv2.GaussianBlur(night.astype(np.float32), (0, 0), 1)[shade], rcond=None)
+    est = np.concatenate([nosun.astype(np.float32), np.ones(day.shape[:2] + (1,), np.float32)], 2) @ fit
+    r = np.where(rug[..., None], (est + 1.0) / (night.astype(np.float32) + 1.0), np.power(ratio, 0.8))
+    r = np.where(lit[..., None], np.clip(r, 0.0, 1.0), 1.0)
+    return r
+
+
 def main() -> None:
     path = C.KIT_DIR / "light_kit.json"
     kit = json.loads(path.read_text(encoding="utf-8"))
@@ -58,6 +76,10 @@ def main() -> None:
                        "area_max_ratio": 0.985,
                        "smoothstep": [14.0, 40.0], "dog_keep": 0.65},
     }
+    night = C.load_rgb(C.PACK / "bg_night.png")
+    C.save_rgb(C.TEX_DIR / "moonmap.png", np.rint(night_ratio(day, nosun, ratio, night) * 255.0).astype(np.uint8))
+    kit["moon_map"] = {**kit["sun_map"], "file": "textures/moonmap.png",
+                       "formula": "the same for the NIGHT frame against night_plate; used at night in every weather except clear"}
     ev = kit["light_maps"]["evening"]
     enc = ev["encoding"]
     lm = np.asarray(enc["offset"], np.float32) + C.load_rgb(C.KIT_DIR / ev["file"]).astype(np.float32) / 255.0 * np.asarray(enc["scale"], np.float32)
@@ -73,6 +95,9 @@ def main() -> None:
         look["derivation"].update(gain_rgb=gain, add_rgb=add, tone_curve_lift=f"+{LIFT[name]:g} * (1 - v/255)^3 on evening LUT")
     for w, room in ROOMS.items():
         kit["weathers"][w]["room"] = room
+        kit["weathers"][w]["room_evening"] = EVENING_ROOM if w != "clear" else None
+        kit["weathers"][w]["room_lamp"] = LAMP_ROOM if w != "clear" else None
+        kit["weathers"][w]["room_night"] = NIGHT_ROOM if w != "clear" else None
     kit["glass"].pop("dog_tracks", None)
     path.write_text(json.dumps(kit, ensure_ascii=False, indent=1), encoding="utf-8")
 
