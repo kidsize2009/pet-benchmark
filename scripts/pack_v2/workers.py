@@ -344,6 +344,12 @@ def _edge_setup():
             return None
         return SC.feather_alpha(take)
 
+    def stretcher(stem, p):
+        spec = EF.stretch_spec(loops_take(stem)) if is_loops(stem) else None
+        if spec is None or p is None:
+            return None
+        return EF.EdgeStretch(spec, p, (C.H, C.W))
+
     def edge_aligned_frames(stem, phase=None, apply_ratio=True):
         ph = phase or C.phase_of(stem)
         loops = is_loops(stem)
@@ -351,10 +357,17 @@ def _edge_setup():
         union = C.load_union(stem)
         plate = C.load_plate(ph)
         mk = get_masker(stem, ph)
+        path, p, _note = C.raw_for(stem)
+        st = stretcher(stem, p)
+        raws = C.decode_rgb(path, "smpte170m") if st is not None else None
+        ratio = (C.phase_ratio(ph)
+                 if ph in ("morning", "evening") and apply_ratio else None)
         for idx, (f, valid) in enumerate(orig_aligned(stem, phase, apply_ratio)):
             if valid is not None:
                 f = EF.fill_edge(f, valid, union, plate, feather_alpha=fa,
                                  dog_alpha=mk.alpha(idx))
+            if st is not None:
+                f = st.apply(f, next(raws), ratio)
             yield f, None
 
     def edge_crop_frames(stem, rect, phase=None, path=None, p=None):
@@ -402,6 +415,11 @@ def _edge_setup():
             mk = get_masker(stem, phase)
             f = EF.fill_edge(f, valid, C.load_union(stem), C.load_plate(phase),
                              feather_alpha=fa, dog_alpha=mk.alpha(0))
+            st = stretcher(stem, p)
+            if st is not None:
+                ratio = (C.phase_ratio(phase)
+                         if phase in ("morning", "evening") else None)
+                f = st.apply(f, raw, ratio)
             return f
         f = raw.astype(np.float32)
         if phase in ("morning", "evening"):

@@ -35,6 +35,10 @@
     },
     "loops": {
       "raw_dir": "out/loops-20/raw",
+      "raw_fixed": {
+        "MK-S-60_v2": "out/loops-20/raw_fixed/MK-S-60_v2.mp4",
+        "MK-S-60_v2_fal": "out/loops-20/raw_fixed/MK-S-60_v2_fal.mp4"
+      },
       "anchors4e_dir": "out/loops-20/anchors4e",
       "anchors4f_dir": "out/loops-20/anchors4f"
     },
@@ -250,6 +254,14 @@
       "snow",
       "wind"
     ]
+  },
+  "raw_repair": {
+    "MK-S-60_v2": {"plate": "day", "transform": [1.021383, 0.0, -7.21254, 0.0, 1.021383, -13.961591], "crop": [240, 850, 400, 400], "mask": "scripts/pack_v2/data/raw_repair/MK-S-60_v2.npz"},
+    "MK-S-60_v2_fal": {"plate": "day", "transform": [1.021452, 0.0, -7.220194, 0.0, 1.021452, -14.034877], "crop": [240, 850, 400, 400], "mask": "scripts/pack_v2/data/raw_repair/MK-S-60_v2_fal.npz"}
+  },
+  "edge_stretch": {
+    "MK-S-61_v2": {"rows": [1018, 1110], "ramp": 12, "width": 160},
+    "MK-S-61_v3draft": {"rows": [1018, 1110], "ramp": 12, "width": 160}
   },
   "resample": "lanczos"
 }

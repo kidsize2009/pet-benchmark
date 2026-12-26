@@ -161,6 +161,51 @@ class DogMasker:
         return out
 
 
+def stretch_spec(take):
+    """Config record for a take whose dog is cut by the right frame border."""
+    return (P.cfg().get("edge_stretch") or {}).get(take)
+
+
+class EdgeStretch:
+    """Right-border fill for a dog that the raw frame itself cuts off.
+
+    The ~1.02 zoom leaves 8-9 columns with no source pixels.  Clamping them
+    draws horizontal stripes on a tail or a paw, so inside the listed rows the
+    last ``width`` columns are stretched smoothly until the last raw column
+    lands on the last pack column (under 10 % at the border, 0 at the start).
+    """
+
+    def __init__(self, spec, p, shape):
+        h, w = shape
+        self.x0 = w - int(spec["width"])
+        y0, y1 = spec["rows"]
+        r = int(spec["ramp"])
+        self.ya, self.yb = max(0, y0 - r), min(h, y1 + r)
+        ys = np.arange(self.ya, self.yb, dtype=np.float32)
+        a = np.clip(np.minimum((ys - (y0 - r)) / r, ((y1 + r) - ys) / r), 0, 1)
+        self.alpha = (a * a * (3 - 2 * a))[:, None, None].astype(np.float32)
+        xs = np.arange(self.x0, w, dtype=np.float32)
+        k = ((xs - self.x0) / float(w - 1 - self.x0)) ** 1.5
+        over = p[0] * (w - 1) + p[2] - (w - 1.001)
+        u = p[0] * xs + p[2] - max(0.0, over) * k
+        v = p[4] * ys + p[5]
+        iu = np.floor(u).astype(np.int32)
+        iv = np.floor(v).astype(np.int32)
+        gu, gv = np.meshgrid(iu, iv)
+        tu, tv = np.meshgrid(u - iu, v - iv)
+        self.coords = (gu, gv, tu[..., None], tv[..., None], None)
+
+    def apply(self, f, raw, ratio=None):
+        import resample as RS
+        g, _ = RS.warp_lanczos(raw, self.coords)
+        if ratio is not None:
+            g = g * ratio[self.ya:self.yb, self.x0:]
+        out = f.astype(np.float32)
+        part = out[self.ya:self.yb, self.x0:]
+        out[self.ya:self.yb, self.x0:] = part + (g - part) * self.alpha
+        return out
+
+
 _FEATHER_CACHE = {}
 
 

@@ -101,7 +101,8 @@
       },
       "note": "generated 2026-12-14T14:01:55.507Z; run=loops20-stage3; duration=5s; recovered after poller restart",
       "anchor_role": "backup",
-      "anchor_note": "backup: new clip from the re-sized anchor will replace it"
+      "anchor_note": "backup: new clip from the re-sized anchor will replace it",
+      "repair_note": "2026-12-26: right-border stripes removed without a new generation (edge_stretch in scripts/pack_v2/config/mikki.json). Pavel 2026-12-26, before/after video: годен."
     },
     {
       "v": 3,
@@ -154,7 +155,8 @@
       "verdict_reviewer": "Pavel",
       "verdict_at": "2026-12-15",
       "verdict_source": "out/loops-20/review/verdicts.json:345; C:/MyProjects/PetAnimation-Wiki/14 Решения.md:198; confirmed by Pavel 17 Dec 2026 (Stage 6c)",
-      "verdict_comment": "confirmed by Pavel 17 Dec 2026 (Stage 6c); Stage 6b report section 3"
+      "verdict_comment": "confirmed by Pavel 17 Dec 2026 (Stage 6c); Stage 6b report section 3",
+      "repair_note": "2026-12-26: right-border stripes removed without a new generation (edge_stretch in scripts/pack_v2/config/mikki.json). Pavel 2026-12-26, before/after video: годен."
     }
   ],
   "anchor_size_fixed": "out/loops-20/anchors3d/MK-S-61_anchor.png",

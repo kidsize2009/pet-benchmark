@@ -143,6 +143,10 @@ def load_library():
 
 
 def raw_path(take):
+    # takes with a repaired contour (raw_repair.py); the provider file stays as is
+    fixed = P.cfg()["paths"]["loops"].get("raw_fixed") or {}
+    if take in fixed:
+        return P.repo_path(fixed[take])
     return os.path.join(RAW20, take + ".mp4")
 
 

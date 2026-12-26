@@ -22,7 +22,6 @@ MIN_DOG_PX = 40
 _REG5B_PATH = str(P.work_root() / "stage5b" / "registration.json")
 _REG5B = json.load(open(_REG5B_PATH, encoding="utf8")) \
     if os.path.exists(_REG5B_PATH) else {}
-_LOOPS_RAW = P.repo_path(P.cfg()["paths"]["loops"]["raw_dir"])
 
 
 def resolve_raw(stem):
@@ -35,7 +34,7 @@ def resolve_raw(stem):
         take = W5.RAW_STEM.get(stem)
     if take in _REG5B:
         rec = _REG5B[take]
-        path = os.path.join(_LOOPS_RAW, take + ".mp4")
+        path = W5.S.raw_path(take)
         if not os.path.exists(path):
             return None, None, "missing loops-20 raw"
         p = rec.get("transform") if rec.get("applied") == "measured" else None

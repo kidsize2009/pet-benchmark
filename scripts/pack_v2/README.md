@@ -97,6 +97,31 @@ Configured in `config/mikki.json`:
 4. Rebuild; the gate writes the new take into `verdicts.json` and the D1 split
    puts the clip into base or plus by the FreeSet rules.
 
+## Repairs of accepted takes (26 Dec 2026)
+
+Two loops-20 poses had a visible defect that a new generation would not have
+been worth. Both are fixed in the build and accepted by Pavel (26 Dec).
+
+* **Contour line, MK-S-60 (frog sploot).** The anchor dog was enlarged 1.63x
+  together with its sharpened cut-out edge, so both takes start and end with a
+  jagged light line. `raw_repair.py` (needs opencv) redraws only that line and
+  writes `out/loops-20/raw_fixed/<take>.mp4`; `paths.loops.raw_fixed` in the
+  config makes the builder read the repaired file. The provider raw is not
+  changed. The per-frame dog masks are in `data/raw_repair/`. Run it once
+  before a full build on a clean checkout:
+  `python scripts/pack_v2/raw_repair.py`.
+* **Stripes at the right border, MK-S-61 (sunny spot).** The raw frame cuts the
+  dog, and the ~1.02 zoom leaves 8 columns with no source. `edge_stretch` in
+  the config stretches the last 160 columns of the listed rows instead of
+  clamping (`edge_fix.EdgeStretch`).
+
+Only these 8 clip files changed (MK-S-60_v2 and _fal x day/morning/evening,
+MK-S-61_v2, MK-S-61_v3draft). Names, durations, manifest entries and the pack
+version v2.2.4 stay the same.
+
+When an anchor is enlarged, cut the dog out again at the new size: never scale
+a sharpened edge.
+
 ## Checks run by the builder
 
 * `verdict_gate.check_manifest`: library-only allowlist for every enabled clip;

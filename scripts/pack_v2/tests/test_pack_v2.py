@@ -237,5 +237,33 @@ class ResampleTests(unittest.TestCase):
                 os.environ["PACK_V2_RESAMPLE"] = old
 
 
+class RepairTests(unittest.TestCase):
+    def test_edge_stretch_reaches_last_raw_column_and_keeps_the_rest(self):
+        import numpy as np
+        import edge_fix as EF
+        h, w = 1280, 720
+        p = [1.022148, 0.0, -7.064817, 0.0, 1.022148, -14.695285]
+        raw = np.repeat(np.linspace(0, 255, w, dtype=np.float32)[None, :, None], h, 0)
+        raw = np.repeat(raw, 3, 2)
+        f = np.zeros((h, w, 3), np.float32)
+        out = EF.EdgeStretch(EF.stretch_spec("MK-S-61_v2"), p, (h, w)).apply(f.copy(), raw)
+        self.assertGreater(float(out[1060, w - 1, 0]), 253.0)
+        row = out[1060, w - 160:, 0]
+        self.assertTrue((np.diff(row) > 0).all())          # no repeated columns
+        self.assertEqual(float(np.abs(out[:1000]).max()), 0.0)
+        self.assertEqual(float(np.abs(out[:, :w - 160]).max()), 0.0)
+
+    def test_repaired_takes_have_masks_and_are_read_from_raw_fixed(self):
+        import numpy as np
+        import s5_spec as S
+        cfg = P.cfg()
+        self.assertEqual(set(cfg["raw_repair"]), set(cfg["paths"]["loops"]["raw_fixed"]))
+        for take, spec in cfg["raw_repair"].items():
+            z = np.load(P.repo_path(spec["mask"]))
+            self.assertEqual(list(z["shape"]), [121] + spec["crop"][2:])
+            self.assertIn("raw_fixed", S.raw_path(take))
+        self.assertNotIn("raw_fixed", S.raw_path("MK-S-61_v2"))
+
+
 if __name__ == "__main__":
     unittest.main()

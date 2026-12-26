@@ -94,7 +94,8 @@
       },
       "note": "generated 2026-12-14T14:55:41.318Z; run=loops20-stage3b; attempt=1; fal does not report a cost, estimate used",
       "verdict_comment": "",
-      "pack_variant": true
+      "pack_variant": true,
+      "repair_note": "2026-12-26: contour repaired without a new generation (scripts/pack_v2/raw_repair.py). The jagged light line came from the anchor: it was enlarged 1.63x together with its cut-out edge. Pack clip built from out/loops-20/raw_fixed. Pavel 2026-12-26, before/after video: годен."
     },
     {
       "v": 2,
@@ -122,7 +123,8 @@
       "build_verdict_reviewer": "Pavel",
       "build_verdict_at": "2026-12-16T15:23:23.000Z",
       "build_verdict_source": "out/exp/e4b_raw_v2/phone_check_v21b/ p5 (blind A/B phone check, pack v2.1b)",
-      "build_verdict_note": ""
+      "build_verdict_note": "",
+      "repair_note": "2026-12-26: contour repaired without a new generation (scripts/pack_v2/raw_repair.py). The jagged light line came from the anchor: it was enlarged 1.63x together with its cut-out edge. Pack clip built from out/loops-20/raw_fixed. Pavel 2026-12-26, before/after video: годен."
     }
   ],
   "anchor_size_fixed": "out/loops-20/anchors3/MK-S-60_anchor.png",
