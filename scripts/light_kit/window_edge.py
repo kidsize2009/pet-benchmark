@@ -179,7 +179,7 @@ def run(kit, write_json: bool = True, pictures: bool = True):
     light = np.rint(sky_light(clean, alpha)[y0:y1, x0:x1] * 255).astype(np.uint8)
     cv2.imwrite(str(tex / "window_fix.png"), fix[..., ::-1])
     cv2.imwrite(str(tex / "window_light.png"), light)
-    for f in sorted(tex.glob("lightmap_*.png")):
+    for f in (tex / "lightmap_morning.png", tex / "lightmap_evening.png"):      # dusk and lamp are drawn, not fitted
         code = cv2.imread(str(f))
         cv2.imwrite(str(f), clean_light_map(code, alpha))
         print(f.name, "changed", int((np.abs(cv2.imread(str(f)).astype(int) - code).max(2) > 0).sum()))
