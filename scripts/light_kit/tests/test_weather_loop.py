@@ -1,7 +1,8 @@
-"""Tests for the generated rain weather loop outputs."""
+"""Tests for the generated weather loop outputs and per-weather safety."""
 import csv
 import hashlib
 import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -19,7 +20,11 @@ from scripts.light_kit import weather_loop as WL
 
 OUT = ROOT / "out" / "light_kit" / "weather_loops"
 BUILD = ROOT / "build" / "light_kit" / "weather_loops"
-METRICS = OUT / "metrics.json"
+GEN_SCRIPT = SCRIPTS / "light_kit" / "weather_loop_gen.mjs"
+WEATHER = "rain"
+METRICS = OUT / f"metrics_{WEATHER}.json"
+GENERATION = OUT / f"generation_{WEATHER}.json"
+PROMPT = OUT / f"prompt_{WEATHER}.txt"
 COSTS = OUT / "costs.csv"
 
 
@@ -27,6 +32,7 @@ class WeatherLoopTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.metrics = json.loads(METRICS.read_text(encoding="utf-8"))
+        cls.generation = json.loads(GENERATION.read_text(encoding="utf-8"))
 
     def test_loop_length(self):
         m = self.metrics
@@ -53,6 +59,18 @@ class WeatherLoopTests(unittest.TestCase):
         self.assertEqual(m["atlases"]["main"]["24fps"]["frames"], 120)
         self.assertEqual(m["atlases"]["main"]["12fps"]["frames"], 60)
 
+    def test_per_weather_files(self):
+        for p in (METRICS, GENERATION, PROMPT):
+            self.assertTrue(p.exists(), p)
+        self.assertEqual(self.metrics["weather"], WEATHER)
+        self.assertEqual(self.generation["weather"], WEATHER)
+        self.assertEqual(self.generation["variant"], "B")
+        self.assertEqual(PROMPT.read_text(encoding="utf-8"), self.generation["prompt"] + "\n")
+        # legacy copies are kept alongside the per-weather ones
+        self.assertEqual((OUT / "metrics.json").read_bytes(), METRICS.read_bytes())
+        self.assertEqual((OUT / "generation.json").read_bytes(), GENERATION.read_bytes())
+        self.assertEqual((OUT / "prompt.txt").read_bytes(), PROMPT.read_bytes())
+
     def test_mask_untouched_outside_glass(self):
         m = self.metrics
         self.assertTrue(m["glass_mask_unchanged"])
@@ -77,8 +95,9 @@ class WeatherLoopTests(unittest.TestCase):
     def test_cost_cap(self):
         with open(COSTS, encoding="utf-8", newline="") as fh:
             rows = list(csv.DictReader(fh))
-        self.assertEqual(len(rows), 1)
-        r = rows[0]
+        rain_rows = [r for r in rows if r["label"] == "rain loop"]
+        self.assertEqual(len(rain_rows), 1)
+        r = rain_rows[0]
         self.assertEqual(r["provider"], "replicate")
         self.assertEqual(r["model"], "bytedance/seedance-2.0")
         self.assertEqual(r["status"], "ok")
@@ -92,6 +111,63 @@ class WeatherLoopTests(unittest.TestCase):
         pred = json.loads((OUT / "raw" / "rain.prediction.json").read_text(encoding="utf-8"))
         self.assertEqual(pred["id"], r["prediction_id"])
         self.assertEqual(pred["status"], "succeeded")
+
+    def test_snow_regions(self):
+        glass = np.asarray(Image.open(WL.SRC_MASK).convert("L"), dtype=np.uint8)
+        ref = np.asarray(Image.open(ROOT / "out" / "light_kit" / "weather_rooms" / "snow_C_composite.png").convert("RGB"), dtype=np.uint8)
+        sky, ground, definition = WL.region_masks(glass, ref, "snow")
+        core = glass > 127
+        yy, _ = np.indices((WL.H, WL.W))
+        expected_sky = core & (yy < 610)
+        expected_ground = core & (yy >= 640)
+        self.assertTrue(np.array_equal(sky, expected_sky))
+        self.assertTrue(np.array_equal(ground, expected_ground))
+        self.assertGreater(int(sky.sum()), 0)
+        self.assertGreater(int(ground.sum()), 0)
+        self.assertEqual(int((sky & ground).sum()), 0)
+        self.assertIn("y < 610", definition["sky"])
+        self.assertIn("y >= 640", definition["ground"])
+        rf = ref.astype(np.int16)
+        green = core & (yy >= 630) & (rf[:, :, 1] > rf[:, :, 2] + 15) & (rf[:, :, 1] >= rf[:, :, 0])
+        self.assertLess(int(green.sum()), int(ground.sum()))
+        # non-snow weathers keep the green grass test
+        sky_r, grass_r, def_r = WL.region_masks(glass, ref, "rain")
+        self.assertTrue(np.array_equal(sky_r, core & (yy < 630)))
+        self.assertIn("G > B + 15", def_r["grass"])
+        self.assertGreater(int(grass_r.sum()), 0)
+
+    def test_gen_per_weather_state_and_resume_rules(self):
+        js = (
+            "import { statePathFor, canResume, PROMPTS } from "
+            + json.dumps(GEN_SCRIPT.as_uri())
+            + "; console.log(JSON.stringify({"
+            + "rain: statePathFor('rain'), snow: statePathFor('snow'),"
+            + "cross: canResume({weather:'rain',status:'submitted',prediction_id:'p',row_index:0},'snow'),"
+            + "same: canResume({weather:'rain',status:'submitted',prediction_id:'p',row_index:0},'rain'),"
+            + "ok: canResume({weather:'rain',status:'ok',prediction_id:'p',row_index:0},'rain'),"
+            + "noWeather: canResume({status:'submitted',prediction_id:'p',row_index:0},'rain'),"
+            + "prompts: Object.keys(PROMPTS)"
+            + "}));"
+        )
+        p = subprocess.run(["node", "--input-type=module", "-e", js], cwd=ROOT,
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        out = json.loads(p.stdout.strip())
+        self.assertEqual(Path(out["rain"]).name, "gen_state_rain.json")
+        self.assertEqual(Path(out["snow"]).name, "gen_state_snow.json")
+        self.assertNotEqual(out["rain"], out["snow"])
+        self.assertFalse(out["cross"])
+        self.assertTrue(out["same"])
+        self.assertFalse(out["ok"])
+        self.assertFalse(out["noWeather"])
+        self.assertIn("rain", out["prompts"])
+        self.assertIn("snow", out["prompts"])
+
+    def test_gen_unknown_weather_stops_before_call(self):
+        p = subprocess.run(["node", str(GEN_SCRIPT), "--weather", "bogus"], cwd=ROOT,
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("unknown weather", (p.stdout + p.stderr).lower())
 
 
 if __name__ == "__main__":

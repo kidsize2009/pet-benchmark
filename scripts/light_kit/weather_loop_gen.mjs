@@ -8,7 +8,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-loadEnv({ path: path.join(ROOT, ".env") });
 
 const args = process.argv.slice(2);
 const arg = (name, def = null) => {
@@ -27,17 +26,31 @@ const DURATION = 5;
 const RATE_PER_SECOND = 0.18;
 const ESTIMATE = Number((DURATION * RATE_PER_SECOND).toFixed(4));
 
+const PROMPTS = {
+  rain: "Static tripod shot. Outside the arched window, steady rain keeps falling evenly from the first frame to the last, always at the same speed, strength and angle as in the image. The grey clouds drift very slowly and the wet grass moves slightly in the wind. The rain is only outside, behind the glass. The room, the window frame, the armchair, the plaid, the striped cushion, the rug and the door remain completely frozen, rigid and locked in position. The light in the room does not change. No lightning, no people, no animals, nothing new appears. The video starts in exactly the first image and ends in exactly the last image.",
+  snow: "Static tripod shot. Outside the arched window, soft snow keeps falling calmly and evenly from the first frame to the last, always at the same slow speed and density, with snowflakes of different sizes drifting gently down in front of the sky and in front of the snowy hills. The snowy hills stay still and keep their shape. The snow is only outside, behind the glass. The room, the window frame, the armchair, the plaid, the striped cushion, the rug and the door remain completely frozen, rigid and locked in position. The light in the room does not change. No wind gusts, no people, no animals, nothing new appears. The video starts in exactly the first image and ends in exactly the last image.",
+};
+
 const FRAME = path.join(ROOT, "out", "light_kit", "weather_rooms", `${WEATHER}_${VARIANT}_composite.png`);
 const OUT = path.join(ROOT, "out", "light_kit", "weather_loops");
 const RAW_DIR = path.join(OUT, "raw");
 const RAW = path.join(RAW_DIR, `${WEATHER}.mp4`);
 const PRED_JSON = path.join(RAW_DIR, `${WEATHER}.prediction.json`);
 const COSTS = path.join(OUT, "costs.csv");
-const GEN_JSON = path.join(OUT, "generation.json");
+const GEN_JSON = path.join(OUT, `generation_${WEATHER}.json`);
+const PROMPT_TXT = path.join(OUT, `prompt_${WEATHER}.txt`);
 const BUILD = path.join(ROOT, "build", "light_kit", "weather_loops");
-const STATE = path.join(BUILD, "gen_state.json");
+const STATE = path.join(BUILD, `gen_state_${WEATHER}.json`);
+const PROMPT = PROMPTS[WEATHER] || null;
 
-const PROMPT = "Static tripod shot. Outside the arched window, steady rain keeps falling evenly from the first frame to the last, always at the same speed, strength and angle as in the image. The grey clouds drift very slowly and the wet grass moves slightly in the wind. The rain is only outside, behind the glass. The room, the window frame, the armchair, the plaid, the striped cushion, the rug and the door remain completely frozen, rigid and locked in position. The light in the room does not change. No lightning, no people, no animals, nothing new appears. The video starts in exactly the first image and ends in exactly the last image.";
+function statePathFor(weather) { return path.join(BUILD, `gen_state_${weather}.json`); }
+function canResume(state, weather) {
+  return Boolean(
+    state && state.weather === weather && state.status === "submitted" &&
+    typeof state.prediction_id === "string" && state.prediction_id &&
+    Number.isInteger(state.row_index)
+  );
+}
 
 const HEADER = "timestamp,label,provider,model,estimate_usd,actual_usd,prediction_id,status,output,note";
 const now = () => new Date().toISOString();
@@ -72,12 +85,12 @@ async function writeCosts(rows) {
 function committed(rows) {
   return rows.reduce((s, r) => s + (Number(r[5]) || Number(r[4]) || 0), 0);
 }
-async function readState() {
-  try { return JSON.parse(await readFile(STATE, "utf8")); } catch { return {}; }
+async function readState(weather = WEATHER) {
+  try { return JSON.parse(await readFile(statePathFor(weather), "utf8")); } catch { return {}; }
 }
-async function writeState(obj) {
+async function writeState(weather, obj) {
   await mkdir(BUILD, { recursive: true });
-  await writeFile(STATE, JSON.stringify(obj, null, 2) + "\n", "utf8");
+  await writeFile(statePathFor(weather), JSON.stringify(obj, null, 2) + "\n", "utf8");
 }
 function outputUrl(pred) {
   const out = pred?.output;
@@ -116,6 +129,8 @@ async function cancelPrediction(id) {
 }
 
 async function main() {
+  if (!PROMPT) throw new Error(`unknown weather "${WEATHER}" (known: ${Object.keys(PROMPTS).join(", ")})`);
+  loadEnv({ path: path.join(ROOT, ".env") });
   if (!process.env.REPLICATE_API_TOKEN) throw new Error("REPLICATE_API_TOKEN missing (loaded via .env, never printed)");
   if (!process.env.FAL_KEY) throw new Error("FAL_KEY missing (needed only for image hosting, never printed)");
   await mkdir(RAW_DIR, { recursive: true });
@@ -133,12 +148,14 @@ async function main() {
   let rows = await readCosts();
   const spent = committed(rows);
   const state = await readState();
-  let predictionId = state.prediction_id || null;
-  let rowIdx = state.row_index ?? null;
-  if (rowIdx === null || !rows[rowIdx]) {
+  const resumable = canResume(state, WEATHER) && Boolean(rows[state.row_index]);
+  let predictionId = resumable ? state.prediction_id : null;
+  let rowIdx = resumable ? state.row_index : null;
+  let frameSha = state.frame_sha256 || null;
+  if (!resumable) {
     if (spent + ESTIMATE > CAP + 1e-9) throw new Error(`HARD CAP: committed $${spent.toFixed(4)} + $${ESTIMATE} > $${CAP}`);
     const frameBuf = await readFile(FRAME);
-    const frameSha = createHash("sha256").update(frameBuf).digest("hex");
+    frameSha = createHash("sha256").update(frameBuf).digest("hex");
     fal.config({ credentials: process.env.FAL_KEY });
     const imageUrl = await fal.storage.upload(new Blob([frameBuf], { type: "image/png" }));
     const input = {
@@ -153,7 +170,7 @@ async function main() {
     rows.push([now(), `${WEATHER} loop`, "replicate", MODEL, String(ESTIMATE), "", "", "planned", "", `run=weather_loop; take=1; single take; duration=${DURATION}s; rate=${RATE_PER_SECOND}/s; frame=${path.relative(ROOT, FRAME).replace(/\\/g, "/")}; frame_sha256=${frameSha}; prompt exact; provider did not report cost; estimate used`]);
     rowIdx = rows.length - 1;
     await writeCosts(rows);
-    await writeFile(path.join(OUT, "prompt.txt"), PROMPT + "\n", "utf8");
+    await writeFile(PROMPT_TXT, PROMPT + "\n", "utf8");
     await writeFile(GEN_JSON, JSON.stringify({
       weather: WEATHER, variant: VARIANT, model: MODEL, provider: "replicate", take: 1,
       frame: path.relative(ROOT, FRAME).replace(/\\/g, "/"), frame_sha256: frameSha,
@@ -169,14 +186,14 @@ async function main() {
       rows[rowIdx][7] = "rejected";
       rows[rowIdx][9] += `; provider rejection: ${msg}`;
       await writeCosts(rows);
-      await writeState({ status: "rejected", error: msg, row_index: rowIdx });
+      await writeState(WEATHER, { weather: WEATHER, frame_sha256: frameSha, status: "rejected", error: msg, row_index: rowIdx });
       throw new Error(`provider rejection, stopping (no retry): ${msg}`);
     }
     predictionId = created.id;
     rows[rowIdx][6] = predictionId;
     rows[rowIdx][7] = "submitted";
     await writeCosts(rows);
-    await writeState({ status: "submitted", prediction_id: predictionId, row_index: rowIdx, submitted_at: now() });
+    await writeState(WEATHER, { weather: WEATHER, frame_sha256: frameSha, status: "submitted", prediction_id: predictionId, row_index: rowIdx, submitted_at: now() });
     console.log(`[loop_gen] submitted ${predictionId}`);
   } else {
     console.log(`[loop_gen] resuming ${predictionId} (no resubmit)`);
@@ -207,7 +224,7 @@ async function main() {
     rows[rowIdx][8] = rel;
     rows[rowIdx][9] += `; downloaded ${buf.length} bytes; sha256=${createHash("sha256").update(buf).digest("hex")}`;
     await writeCosts(rows);
-    await writeState({ status: "ok", prediction_id: predictionId, row_index: rowIdx, output: rel, downloaded_at: now() });
+    await writeState(WEATHER, { weather: WEATHER, frame_sha256: frameSha, status: "ok", prediction_id: predictionId, row_index: rowIdx, output: rel, downloaded_at: now() });
     console.log(`[loop_gen] ok ${rel} (${buf.length} bytes), committed=$${committed(rows).toFixed(4)}`);
     return;
   }
@@ -217,7 +234,7 @@ async function main() {
     rows[rowIdx][7] = "rejected";
     rows[rowIdx][9] += `; provider rejection: ${msg}`;
     await writeCosts(rows);
-    await writeState({ status: "rejected", prediction_id: predictionId, row_index: rowIdx, error: msg });
+    await writeState(WEATHER, { weather: WEATHER, frame_sha256: frameSha, status: "rejected", prediction_id: predictionId, row_index: rowIdx, error: msg });
     throw new Error(`provider rejected (${status}), stopping (no retry): ${msg}`);
   }
   rows[rowIdx][5] = rows[rowIdx][5] || "0";
@@ -226,8 +243,11 @@ async function main() {
   await writeCosts(rows);
   let c;
   try { c = await cancelPrediction(predictionId); } catch (e) { c = { ok: false, status: 0, text: String(e?.message || e).slice(0, 300) }; }
-  await writeState({ status: "timeout", prediction_id: predictionId, row_index: rowIdx, canceled_at: now(), cancel_result: c });
+  await writeState(WEATHER, { weather: WEATHER, frame_sha256: frameSha, status: "timeout", prediction_id: predictionId, row_index: rowIdx, canceled_at: now(), cancel_result: c });
   throw new Error(`timeout after ${TIMEOUT_MIN} min; cancel attempted once (${c.status} ${c.ok ? "ok" : "failed"}); stopping`);
 }
 
-main().catch((e) => { console.error("[loop_gen]", String(e?.message || e)); process.exit(1); });
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) main().catch((e) => { console.error("[loop_gen]", String(e?.message || e)); process.exit(1); });
+
+export { PROMPTS, statePathFor, canResume };

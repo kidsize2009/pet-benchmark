@@ -65,6 +65,28 @@ def static_mask() -> np.ndarray:
     return m
 
 
+def region_masks(glass: np.ndarray, ref_rgb: np.ndarray, weather: str) -> tuple[np.ndarray, np.ndarray, dict]:
+    core = glass > 127
+    yy, _ = np.indices((H, W))
+    if weather == "snow":
+        sky = core & (yy < 610)
+        ground = core & (yy >= 640)
+        definition = {
+            "sky": "glass_mask_v2 > 127 and y < 610",
+            "ground": "glass_mask_v2 > 127 and y >= 640",
+            "grass": "same as ground for snow (no green test)",
+        }
+    else:
+        rf = ref_rgb.astype(np.int16)
+        sky = core & (yy < 630)
+        ground = core & (yy >= 630) & (rf[:, :, 1] > rf[:, :, 2] + 15) & (rf[:, :, 1] >= rf[:, :, 0])
+        definition = {
+            "sky": "glass_mask_v2 > 127 and y < 630",
+            "grass": "glass_mask_v2 > 127, y >= 630, G > B + 15, G >= R",
+        }
+    return sky, ground, definition
+
+
 def warp_bg_to_frame(gray: np.ndarray, s: float, tx: float, ty: float) -> np.ndarray:
     wm = np.array([[s, 0.0, tx], [0.0, s, ty]], dtype=np.float32)
     return cv2.warpAffine(gray, wm, (W, H), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP,
@@ -360,18 +382,20 @@ def make_frames_sheet(loop_comp, core_mask_alpha, out_path: Path) -> None:
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description="Process weather window loop")
     ap.add_argument("--weather", default="rain")
+    ap.add_argument("--variant", default="B")
     ap.add_argument("--raw", default=None)
     ap.add_argument("--reference", default=None)
     ap.add_argument("--out", default=str(OUT_DEFAULT))
     ap.add_argument("--build", default=str(BUILD_DEFAULT))
     args = ap.parse_args(argv)
     weather = args.weather
+    variant = args.variant
     out_dir = Path(args.out)
     build_dir = Path(args.build)
     work_dir = build_dir / "work"
     work_dir.mkdir(parents=True, exist_ok=True)
     raw_path = Path(args.raw) if args.raw else out_dir / "raw" / f"{weather}.mp4"
-    ref_path = Path(args.reference) if args.reference else ROOT / "out" / "light_kit" / "weather_rooms" / f"{weather}_B_composite.png"
+    ref_path = Path(args.reference) if args.reference else ROOT / "out" / "light_kit" / "weather_rooms" / f"{weather}_{variant}_composite.png"
 
     probe = probe_video(raw_path)
     raw_n = int(probe["frames"])
@@ -386,10 +410,7 @@ def main(argv=None) -> None:
     bg_rgb = np.asarray(Image.open(SRC_BG).convert("RGB"), dtype=np.uint8)
     bg_gray = cv2.cvtColor(bg_rgb, cv2.COLOR_RGB2GRAY).astype(np.float32) / 255.0
     ref_rgb = np.asarray(Image.open(ref_path).convert("RGB"), dtype=np.uint8)
-    yy, xx = np.indices((H, W))
-    rf = ref_rgb.astype(np.int16)
-    sky = core & (yy < 630)
-    grass = core & (yy >= 630) & (rf[:, :, 1] > rf[:, :, 2] + 15) & (rf[:, :, 1] >= rf[:, :, 0])
+    sky, grass, region_definition = region_masks(glass, ref_rgb, weather)
     mask = static_mask()
     mask_u8 = (mask.astype(np.uint8) * 255)
 
@@ -532,6 +553,7 @@ def main(argv=None) -> None:
                            "width": pr["width"], "height": pr["height"], "codec": pr["codec_name"], "pix_fmt": pr["pix_fmt"]}
     metrics = {
         "weather": weather,
+        "variant": variant,
         "raw": str(raw_path.relative_to(ROOT)).replace("\\", "/"),
         "raw_sha256": sha256(raw_path),
         "raw_probe": {"frames": raw_n, "fps": round(probe["fps"], 3), "duration_s": round(probe["duration"], 4),
@@ -553,10 +575,11 @@ def main(argv=None) -> None:
             "loop_duration_s": round(n / FPS, 4),
         },
         "sky_grass_definition": {
-            "sky": "glass_mask_v2 > 127 and y < 630",
-            "grass": "glass_mask_v2 > 127, y >= 630, G > B + 15, G >= R",
+            **region_definition,
+            "weather": weather,
             "reference": str(ref_path.relative_to(ROOT)).replace("\\", "/"),
             "sky_pixels": int(sky.sum()), "grass_pixels": int(grass.sum()),
+            **({"ground_pixels": int(grass.sum())} if weather == "snow" else {}),
         },
         "versions": versions,
         "composite": {
@@ -567,8 +590,9 @@ def main(argv=None) -> None:
         "videos": test_vids,
         "atlases": atlases,
     }
-    (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
-    print(f"[loop] wrote {out_dir / 'metrics.json'}")
+    metrics_path = out_dir / f"metrics_{weather}.json"
+    metrics_path.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
+    print(f"[loop] wrote {metrics_path}")
 
 
 if __name__ == "__main__":
