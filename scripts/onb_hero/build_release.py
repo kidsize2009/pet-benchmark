@@ -9,9 +9,16 @@ of the enter take, in exactly the same place; it is stored as
 ``cushion_patch.png`` (colour + alpha, canvas offset PATCH_XY) and put behind
 the dog in all five clips and in the canon frame.
 
+Second repair (27 Dec 2026): the enter take starts from an empty-cushion picture
+with a badly patched middle; Seedance cleans it within 4 frames, which is seen as
+a flicker.  Until the dog appears nothing else moves, so the first frames repeat
+the clean frame ENTER_CLEAN.
+
+The two poster pictures are the first decoded frames of the clips, so the change
+from picture to video cannot be seen.
+
 Usage (repo root):  python scripts/onb_hero/build_release.py [out_dir]
 """
-import json
 import os
 import subprocess
 import sys
@@ -30,6 +37,7 @@ HEAD = [1.0, 0.75, 0.5, 0.25]
 TAIL = [0.25, 0.5, 0.75, 1.0]
 CANON = ("MK-O-03_t2", 118)
 PATCH_XY = (200, 608)
+ENTER_CLEAN = 10  # last frame before the dog comes into the picture
 # name, take, bookend head, frames where the cushion stands in the settled
 # place: (index, weight) points, linear in between
 CLIPS = [
@@ -102,6 +110,15 @@ class Patch:
         a[self.box] = np.where(touched, oa, a0)
 
 
+def poster(clip, out):
+    """First decoded frame of a packed clip as colour + alpha."""
+    cmd = [FF, "-v", "error", "-i", clip, "-frames:v", "1", "-f", "rawvideo",
+           "-pix_fmt", "rgb24", "-"]
+    b = subprocess.run(cmd, stdout=subprocess.PIPE, check=True).stdout
+    im = np.frombuffer(b, np.uint8).reshape(CH * 2, CW, 3)
+    Image.fromarray(np.dstack([im[:CH], im[CH:, :, 0]])).save(out)
+
+
 def weight_at(points, i):
     return float(np.interp(i, [p[0] for p in points], [p[1] for p in points]))
 
@@ -121,8 +138,6 @@ def main():
             cf, ca = key(raw)
             patch.apply(raw, cf, ca, 1.0)
             break
-    f8, a8 = pack(cf, ca)
-    Image.fromarray(np.dstack([f8, a8])).save(os.path.join(out, "onb_mikki_poster.png"))
     for name, tag, head, points in CLIPS:
         n = 121
         path = os.path.join(out, name + ".mp4")
@@ -132,7 +147,12 @@ def main():
              "yuv420p", "-crf", "18", "-preset", "veryfast", "-r", str(FPS), "-movflags",
              "+faststart", path], stdin=subprocess.PIPE)
         count = 0
+        clean = None
+        if name == "onb_enter":
+            clean = next(im for i, im in enumerate(frames(tag)) if i == ENTER_CLEAN).copy()
         for i, raw in enumerate(frames(tag)):
+            if clean is not None and i < ENTER_CLEAN:
+                raw = clean
             f, a = key(raw)
             patch.apply(raw, f, a, weight_at(points, i))
             w = HEAD[i] if head and i < 4 else TAIL[i - (n - 4)] if i >= n - 4 else 0.0
@@ -148,6 +168,8 @@ def main():
         if enc.wait() != 0 or count != n:
             raise RuntimeError(f"{name}: {count} frames")
         print(name, count, os.path.getsize(path), flush=True)
+    poster(os.path.join(out, "onb_enter.mp4"), os.path.join(out, "onb_mikki_poster_enter.png"))
+    poster(os.path.join(out, "onb_wink.mp4"), os.path.join(out, "onb_mikki_poster.png"))
 
 
 if __name__ == "__main__":
