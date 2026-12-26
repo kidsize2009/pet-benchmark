@@ -1,0 +1,436 @@
+"""Reference renderer for the PawScreen light kit (app-equivalent one-pass math).
+
+Reads ONLY the kit files (light_kit.json + textures) and the requested day clip
+file.  Never reads the pack manifest, phase plates or any other pack asset.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import struct
+import subprocess
+import sys
+import zlib
+from pathlib import Path
+
+import cv2
+import numpy as np
+from PIL import Image
+
+from . import model as M
+from .common import W, H, FPS, REPO_ROOT, KIT_DIR, PACK, sRGB_to_linear, linear_to_sRGB
+
+CLIPS_DIR = PACK / "clips"
+LIGHTMAP_W, LIGHTMAP_H = M.LIGHTMAP_W, M.LIGHTMAP_H
+BAYER4 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]],
+                  dtype=np.float32)
+
+
+def _bayer(h: int, w: int) -> np.ndarray:
+    tile = (BAYER4 + 0.5) / 16.0 - 0.5
+    return np.tile(tile, (h // 4 + 1, w // 4 + 1))[:h, :w, None].astype(np.float32)
+
+
+class Kit:
+    def __init__(self, kit_dir: Path | str = KIT_DIR):
+        self.dir = Path(kit_dir)
+        with open(self.dir / "light_kit.json", encoding="utf-8") as fh:
+            self.meta = json.load(fh)
+        self.w, self.h, self.fps = self.meta["canvas"]["width"], self.meta["canvas"]["height"], self.meta["canvas"]["fps"]
+        self._rgba = {}
+        self._lightmaps = {}
+        self._tracks = {}
+        self._dog_tracks = {}
+        self._views = {}
+        box = self.meta["glass"]["mask"]["box"]
+        self.box = tuple(int(v) for v in box)
+        self._glass = None
+        self._day_plate = None
+        self._night_plate = None
+        self._sun = None
+        self._lit_plates = {}
+
+    # ---------- texture loading (all under kit dir) ----------
+    def _read_image(self, rel: str) -> np.ndarray:
+        path = self.dir / rel
+        if not path.resolve().is_relative_to(self.dir.resolve()):
+            raise ValueError(f"texture escapes kit: {rel}")
+        return np.asarray(Image.open(path).convert("RGB"), dtype=np.uint8)
+
+    @property
+    def glass(self) -> np.ndarray:
+        if self._glass is None:
+            rel = self.meta["glass"]["mask"]["file"]
+            self._glass = np.asarray(Image.open(self.dir / rel).convert("L"), dtype=np.uint8)
+        return self._glass
+
+    @property
+    def day_plate(self) -> np.ndarray:
+        if self._day_plate is None:
+            self._day_plate = self._read_image("textures/day_plate.png")
+        return self._day_plate
+
+    @property
+    def night_plate(self) -> np.ndarray:
+        if self._night_plate is None:
+            self._night_plate = self._read_image(self.meta["looks"]["night"]["texture"])
+        return self._night_plate
+
+    def lightmap(self, name: str) -> np.ndarray:
+        if name not in self._lightmaps:
+            meta = self.meta["light_maps"][name]
+            code = self._read_image(meta["file"])
+            enc = meta["encoding"]
+            arr = np.asarray(enc["offset"], np.float32) + code.astype(np.float32) / 255.0 * np.asarray(enc["scale"], np.float32)
+            self._lightmaps[name] = arr.astype(np.float32)
+        return self._lightmaps[name]
+
+    @property
+    def sun_map(self) -> np.ndarray:
+        if self._sun is None:
+            meta = self.meta["sun_map"]
+            code = self._read_image(meta["file"])
+            enc = meta["encoding"]
+            self._sun = (np.asarray(enc["offset"], np.float32) + code.astype(np.float32) / 255.0 * np.asarray(enc["scale"], np.float32)).astype(np.float32)
+        return self._sun
+
+    def view(self, name: str) -> np.ndarray:
+        if name not in self._views:
+            meta = self.meta["glass"]["views"][name]
+            self._views[name] = self._read_image(meta["file"])
+        return self._views[name]
+
+    def occlusion(self, clip_id: str, frame_index: int) -> np.ndarray | None:
+        """Dog matte 0..1 for the glass box, or None when the clip has no track."""
+        meta = self.meta["clips"][clip_id].get("occlusion")
+        if not meta:
+            return None
+        rel = meta if isinstance(meta, str) else meta["file"]
+        if rel not in self._tracks:
+            data = (self.dir / rel).read_bytes()
+            if data[:4] != b"POCC":
+                raise ValueError("bad occlusion track")
+            ver, w, h, n, flags, _ = struct.unpack("<BBHHHH", data[4:14])
+            raw = np.frombuffer(zlib.decompress(data[14:]), dtype=np.uint8).reshape(n, -1)
+            if ver != 2:
+                raise ValueError(f"occlusion track version {ver}, expected 2")
+            self._tracks[rel] = np.bitwise_xor.accumulate(raw, axis=0).reshape(n, h, w)
+        tr = self._tracks[rel]
+        return tr[min(max(0, int(frame_index)), tr.shape[0] - 1)].astype(np.float32) / 255.0
+
+    def dog_track(self, clip_id: str, frame_index: int) -> np.ndarray | None:
+        meta = self.meta["glass"].get("dog_tracks", {}).get(clip_id)
+        if not meta:
+            return None
+        rel = meta["file"]
+        if rel not in self._dog_tracks:
+            data = (self.dir / rel).read_bytes()
+            if data[:4] != b"PDOG":
+                raise ValueError("bad dog track")
+            ver, pad, w, h, n, flags = struct.unpack("<BBHHHH", data[4:14])
+            raw = np.frombuffer(zlib.decompress(data[14:]), dtype=np.uint8).reshape(n, -1)
+            packed = np.bitwise_xor.accumulate(raw, axis=0)
+            bits = np.unpackbits(packed, axis=1, bitorder="little")[:, :w * h].reshape(n, h, w)
+            self._dog_tracks[rel] = bits.astype(bool)
+        tr = self._dog_tracks[rel]
+        return tr[min(max(0, int(frame_index)), tr.shape[0] - 1)]
+
+    # ---------- day clip I/O ----------
+    def clip_meta(self, clip: str) -> tuple[str, dict]:
+        if clip in self.meta["clips"]:
+            return clip, self.meta["clips"][clip]
+        base = Path(clip).stem
+        if base in self.meta["clips"]:
+            return base, self.meta["clips"][base]
+        raise KeyError(f"unknown day clip {clip}")
+
+    def clip_path(self, base: str) -> Path:
+        return CLIPS_DIR / self.meta["clips"][base]["file"]
+
+    def decode_frames(self, base: str, indices: list[int] | None = None):
+        """Yield (frame_index, composited RGB uint8 720x1280)."""
+        meta = self.meta["clips"][base]
+        path = self.clip_path(base)
+        ispatch = meta["mode"] == "patch"
+        if ispatch:
+            x0, y0, x1, y1 = meta["patch"]["rect"]
+            w, h = x1 - x0, y1 - y0
+        else:
+            w, h = W, H
+        vf = "scale=in_range=tv:out_range=pc:in_color_matrix=bt709:out_color_matrix=bt709,format=rgb24"
+        if indices is not None:
+            sel = "+".join(f"eq(n\\,{int(i)})" for i in sorted(set(int(i) for i in indices)))
+            vf = f"select='{sel}'," + vf
+        cmd = ["ffmpeg", "-v", "error", "-i", str(path), "-vf", vf, "-fps_mode", "passthrough",
+               "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        nbytes = w * h * 3
+        want = sorted(set(int(i) for i in indices)) if indices is not None else None
+        k = 0
+        try:
+            while True:
+                buf = proc.stdout.read(nbytes)
+                if len(buf) < nbytes:
+                    break
+                fr = np.frombuffer(buf, dtype=np.uint8).reshape(h, w, 3).copy()
+                idx = want[k] if want is not None else k
+                k += 1
+                if ispatch:
+                    yield idx, self._composite_patch(fr, meta)
+                else:
+                    yield idx, fr
+        finally:
+            proc.stdout.close()
+            proc.wait()
+
+    def _composite_patch(self, frame: np.ndarray, meta: dict) -> np.ndarray:
+        x0, y0, x1, y1 = meta["patch"]["rect"]
+        feather = int(meta["patch"].get("feather", 0))
+        xs = np.arange(x0, x1, dtype=np.float32)[None, :]
+        ys = np.arange(y0, y1, dtype=np.float32)[:, None]
+        inf = 1e9
+        dx0 = xs - x0 if x0 > 0 else inf
+        dx1 = (x1 - 1) - xs if x1 < W else inf
+        dy0 = ys - y0 if y0 > 0 else inf
+        dy1 = (y1 - 1) - ys if y1 < H else inf
+        d = np.minimum(np.minimum(dx0, dx1), np.minimum(dy0, dy1))
+        t = np.clip(d / max(1, feather), 0.0, 1.0)
+        a = (t * t * (3.0 - 2.0 * t))[..., None]
+        out = self.day_plate.copy()
+        base = self.day_plate[y0:y1, x0:x1].astype(np.float32)
+        out[y0:y1, x0:x1] = np.clip(np.rint(base * (1.0 - a) + frame.astype(np.float32) * a), 0, 255).astype(np.uint8)
+        return out
+
+    # ---------- weather views ----------
+    def weather_view(self, weather: str, look_name: str) -> np.ndarray:
+        wmeta = self.meta["weathers"][weather]
+        if weather == "clear":
+            return self.view(self.meta["looks"][look_name]["glass_view"])
+        dw = self._read_image(wmeta["views"]["day"]).astype(np.float32)
+        nw = self._read_image(wmeta["views"]["night"]).astype(np.float32)
+        d0 = self.view("clear_day").astype(np.float32)
+        n0 = self.view("clear_night").astype(np.float32)
+        m0 = self.view("clear_morning").astype(np.float32)
+        e0 = self.view("clear_evening").astype(np.float32)
+        if look_name == "day" or look_name == "night":
+            # day/night looks use clear view keys; handled by caller for day
+            return np.clip(dw if look_name == "day" else nw, 0, 255).astype(np.uint8)
+        if look_name == "morning":
+            v = dw * (m0 + 1.0) / (d0 + 1.0)
+        elif look_name == "evening":
+            v = dw * (e0 + 1.0) / (d0 + 1.0)
+        elif look_name == "dusk":
+            ev = dw * (e0 + 1.0) / (d0 + 1.0)
+            v = 0.72 * nw + np.array([0.16, 0.25, 0.42], np.float32) * ev
+        elif look_name == "lamp":
+            v = 0.9 * nw
+        else:
+            raise KeyError(look_name)
+        return np.clip(np.rint(v), 0, 255).astype(np.uint8)
+
+    # ---------- shader math ----------
+    def dog_mask(self, day: np.ndarray, threshold: int | None = None, close: int | None = None) -> np.ndarray:
+        dm = self.meta["glass"]["dog_mask"]
+        thr = int(dm["threshold"] if threshold is None else threshold)
+        rad = int(dm["close_radius"] if close is None else close)
+        diff = np.max(np.abs(day.astype(np.int16) - self.day_plate.astype(np.int16)), axis=2)
+        m = diff > thr
+        if rad > 0:
+            m = cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8), iterations=rad) > 0
+        return m
+
+    def dog_matte(self, clip_id: str, frame_index: int, day: np.ndarray) -> np.ndarray:
+        """Dog matte 0..1 inside the glass box."""
+        x0, y0, x1, y1 = self.box
+        track = self.occlusion(clip_id, frame_index)
+        if track is not None:
+            return track
+        return self.dog_mask(day)[y0:y1, x0:x1].astype(np.float32)
+
+    def _composite_glass(self, rgb: np.ndarray, view: np.ndarray, matte: np.ndarray | None = None,
+                         plate: np.ndarray | None = None) -> np.ndarray:
+        """Exchange the view.  With a matte, the share of the old view in a soft
+        edge pixel is taken out first (plate = day plate in the same light)."""
+        x0, y0, x1, y1 = self.box
+        g = self.glass[y0:y1, x0:x1, None].astype(np.float32) / 255.0
+        room = rgb[y0:y1, x0:x1].astype(np.float32)
+        new = view.astype(np.float32)
+        if matte is not None:
+            m = matte[..., None]
+            dog = np.clip(room - (1.0 - m) * plate[y0:y1, x0:x1], 0.0, 255.0 * m)
+            new = dog + (1.0 - m) * new
+        out = rgb.astype(np.float32).copy()
+        out[y0:y1, x0:x1] = room + g * (new - room)
+        return out
+
+    def _light(self, day: np.ndarray, look: dict, wmeta: dict, dog_sun: np.ndarray | None) -> np.ndarray:
+        """LUT -> matrix+offset -> lightmap * weather gain * sun map (non-dog)."""
+        luts = np.asarray(look["tone_curves"], dtype=np.float32)
+        matrix = np.asarray(look["matrix"], dtype=np.float32)
+        offset = np.asarray(look["offset"], dtype=np.float32)
+        lm_eff = M.upsample_lightmap(self.lightmap(look["light_map"])) * np.asarray(wmeta["room"]["gain"], np.float32)
+        sun_k = max(float(look.get("sun_weight", 0.0)), float(wmeta["room"].get("sun_attenuation", 0.0)))
+        cur = np.empty((H, W, 3), dtype=np.float32)
+        for c in range(3):
+            cur[..., c] = luts[c][day[..., c]]
+        rgb = cur @ matrix.T + offset
+        if sun_k > 0:
+            k = np.full((H, W, 1), sun_k, np.float32)
+            if dog_sun is not None:
+                k *= (~dog_sun)[..., None]
+            lm_eff = lm_eff * (1.0 - k * (1.0 - M.upsample_lightmap(self.sun_map)))
+        return np.clip(rgb * lm_eff, 0.0, 255.0)
+
+    def lit_plate(self, look_name: str, weather: str) -> np.ndarray:
+        """The empty day room in this light: what a half-covered edge pixel holds."""
+        key = (look_name, weather)
+        if key not in self._lit_plates:
+            self._lit_plates[key] = self._light(self.day_plate, self.meta["looks"][look_name],
+                                                self.meta["weathers"][weather], None)
+        return self._lit_plates[key]
+
+    def _look_float(self, clip_id: str, frame_index: int, day: np.ndarray, look_name: str,
+                    weather: str) -> tuple[np.ndarray, bool]:
+        look = self.meta["looks"][look_name]
+        ltype = look["type"]
+        if ltype == "identity":
+            base = day.astype(np.float32).copy()
+            if weather != "clear":
+                base = self._composite_glass(base, self.weather_view(weather, "day"),
+                                             self.dog_matte(clip_id, frame_index, day),
+                                             self.day_plate.astype(np.float32))
+            return base, False
+        if ltype == "plate":
+            base = self.night_plate.astype(np.float32).copy()
+            if weather != "clear":
+                base = self._composite_glass(base, self.weather_view(weather, "night"))
+            return base, False
+        dog_sun = self.dog_mask(day)
+        dt = self.dog_track(clip_id, frame_index)
+        if dt is not None:
+            dm = self.meta["glass"]["dog_tracks"][clip_id]
+            dog_sun = np.zeros((H, W), dtype=bool)
+            dx0, dy0 = int(dm["x0"]), int(dm["y0"])
+            dx1, dy1 = dx0 + dt.shape[1], dy0 + dt.shape[0]
+            dog_sun[dy0:dy1, dx0:dx1] = dt
+        rgb = self._light(day, look, self.meta["weathers"][weather], dog_sun)
+        rgb = self._composite_glass(rgb, self.weather_view(weather, look_name),
+                                    self.dog_matte(clip_id, frame_index, day),
+                                    self.lit_plate(look_name, weather))
+        return np.clip(rgb, 0.0, 255.0), bool(look.get("dither", False))
+
+    def render_look(self, clip_id: str, frame_index: int, day: np.ndarray, look_name: str,
+                    weather: str) -> np.ndarray:
+        rgb, dither = self._look_float(clip_id, frame_index, day, look_name, weather)
+        if dither:
+            rgb = rgb + _bayer(H, W)
+        return np.clip(np.rint(rgb), 0, 255).astype(np.uint8)
+
+    def render_blend(self, clip_id: str, frame_index: int, day: np.ndarray, look_a: str,
+                     look_b: str, t: float, weather: str) -> np.ndarray:
+        t = float(np.clip(t, 0.0, 1.0))
+        if t <= 0.0:
+            return self.render_look(clip_id, frame_index, day, look_a, weather)
+        if t >= 1.0:
+            return self.render_look(clip_id, frame_index, day, look_b, weather)
+        a = self.render_look(clip_id, frame_index, day, look_a, weather).astype(np.float32) / 255.0
+        b = self.render_look(clip_id, frame_index, day, look_b, weather).astype(np.float32) / 255.0
+        lin = sRGB_to_linear(a) * (1.0 - t) + sRGB_to_linear(b) * t
+        out = linear_to_sRGB(lin)
+        return np.clip(np.rint(out * 255.0), 0, 255).astype(np.uint8)
+
+    def render_frame(self, clip: str, frame_index: int, look: str | None = None,
+                     blend: tuple[str, str] | None = None, t: float = 0.0,
+                     weather: str = "clear") -> np.ndarray:
+        base, meta = self.clip_meta(clip)
+        if base in ("MK-V-14",):
+            raise ValueError("forbidden clip")
+        if not (0 <= frame_index < meta.get("frames", 0) or meta.get("frames", 0) == 0):
+            raise ValueError(f"frame {frame_index} out of range for {base}")
+        frames = list(self.decode_frames(base, [frame_index]))
+        if not frames:
+            raise RuntimeError(f"could not decode frame {frame_index} of {base}")
+        day = frames[0][1]
+        if blend is not None:
+            return self.render_blend(base, frame_index, day, blend[0], blend[1], t, weather)
+        return self.render_look(base, frame_index, day, look or "day", weather)
+
+    def iter_rendered(self, clip: str, look: str | None = None, blend: tuple[str, str] | None = None,
+                      t_fn=None, weather: str = "clear"):
+        base, meta = self.clip_meta(clip)
+        if base in ("MK-V-14",):
+            raise ValueError("forbidden clip")
+        for idx, day in self.decode_frames(base):
+            if blend is not None:
+                t = float(t_fn(idx)) if t_fn is not None else 0.0
+                yield idx, self.render_blend(base, idx, day, blend[0], blend[1], t, weather)
+            else:
+                yield idx, self.render_look(base, idx, day, look or "day", weather)
+
+
+def encode_mp4(frames, out_path: Path | str, w: int = W, h: int = H, fps: int = FPS):
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        "ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+        "-s", f"{w}x{h}", "-r", str(fps), "-i", "-",
+        "-vf", "scale=in_color_matrix=bt709:out_color_matrix=bt709:out_range=tv,format=yuv420p",
+        "-c:v", "libx264", "-preset", "slow", "-crf", "18",
+        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+        "-color_range", "tv", "-movflags", "+faststart", str(out_path),
+    ]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    for fr in frames:
+        proc.stdin.write(np.ascontiguousarray(fr, dtype=np.uint8).tobytes())
+    proc.stdin.close()
+    if proc.wait() != 0:
+        raise RuntimeError(f"encode failed: {out_path}")
+
+
+def format_blend(spec: str) -> tuple[str, str]:
+    parts = [p.strip() for p in spec.split(",")]
+    if len(parts) != 2:
+        raise argparse.ArgumentTypeError("blend must be A,B")
+    return parts[0], parts[1]
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="PawScreen light kit reference renderer")
+    ap.add_argument("--clip", required=True, help="day clip id (e.g. MK-S-01) or file name")
+    ap.add_argument("--time", type=float, default=None, help="time in seconds for a single frame")
+    ap.add_argument("--look", default=None, help="day|morning|evening|dusk|lamp|night")
+    ap.add_argument("--blend", type=format_blend, default=None, help="A,B look names")
+    ap.add_argument("--t", type=float, default=0.0, help="blend value 0..1")
+    ap.add_argument("--weather", default="clear", choices=list(WEATHER_NAMES))
+    ap.add_argument("--out", required=True, help="output .png (frame) or .mp4 (whole clip)")
+    ap.add_argument("--kit", default=str(KIT_DIR))
+    args = ap.parse_args(argv)
+    if args.look is None and args.blend is None:
+        ap.error("give --look or --blend")
+    if args.look is not None and args.blend is not None:
+        ap.error("give either --look or --blend")
+    kit = Kit(args.kit)
+    out = Path(args.out)
+    base, meta = kit.clip_meta(args.clip)
+    if out.suffix.lower() == ".mp4":
+        def t_fn(idx):
+            return args.t
+        frames = (fr for _, fr in kit.iter_rendered(base, look=args.look, blend=args.blend,
+                                                    t_fn=t_fn if args.blend else None, weather=args.weather))
+        encode_mp4(frames, out)
+        print(f"wrote {out}")
+    else:
+        if args.time is None:
+            ap.error("--time is required for a single frame output")
+        idx = int(round(args.time * kit.fps))
+        idx = max(0, min(idx, max(0, meta.get("frames", 1) - 1)))
+        fr = kit.render_frame(base, idx, look=args.look, blend=args.blend, t=args.t, weather=args.weather)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(fr, "RGB").save(out)
+        print(f"wrote {out} (frame {idx})")
+
+
+WEATHER_NAMES = ["clear", "overcast", "rain", "thunder", "snow", "fog"]
+
+if __name__ == "__main__":
+    main()
