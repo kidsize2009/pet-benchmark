@@ -48,6 +48,8 @@ class Kit:
         self._night_plate = None
         self._sun = None
         self._lit_plates = {}
+        self._edge = None
+        self._edge_delta = {}
 
     # ---------- texture loading (all under kit dir) ----------
     def _read_image(self, rel: str) -> np.ndarray:
@@ -221,6 +223,32 @@ class Kit:
         return (w.get(key) if key else None) or w["room"]
 
     # ---------- shader math ----------
+    @property
+    def edge(self) -> dict | None:
+        """Clean window frame (SHADER.md 4a): colour fix and sky-lit surfaces, or None."""
+        if self._edge is None and "window_edge" in self.meta:
+            e = self.meta["window_edge"]
+            fix = self._read_image(e["fix"]).astype(np.int16) - int(e["fix_zero"])
+            light = np.asarray(Image.open(self.dir / e["light"]).convert("L"), np.float32) / 255.0
+            x0, y0, x1, y1 = e["box"]
+            plate = self.day_plate.copy()
+            plate[y0:y1, x0:x1] = np.clip(plate[y0:y1, x0:x1].astype(np.int16) + fix, 0, 255).astype(np.uint8)
+            self._edge = {"box": e["box"], "plate": plate, "light": light}
+        return self._edge
+
+    def edge_delta(self, look_name: str, weather: str) -> np.ndarray:
+        """What the clean frame adds to the lit room inside the window_edge box."""
+        key = (look_name, weather)
+        if key not in self._edge_delta:
+            e = self.meta["window_edge"]
+            look, room = self.meta["looks"][look_name], self.room(weather, look_name)
+            x0, y0, x1, y1 = e["box"]
+            k = float(e["light_gain"][weather]) if look_name in e["light_looks"] else 1.0
+            clean = self._light(self.edge["plate"], look, room)[y0:y1, x0:x1]
+            clean = clean * (1.0 + self.edge["light"][..., None] * (k - 1.0))
+            self._edge_delta[key] = clean - self.lit_plate(look_name, weather)[y0:y1, x0:x1]
+        return self._edge_delta[key]
+
     def dog_mask(self, day: np.ndarray, threshold: int | None = None, close: int | None = None) -> np.ndarray:
         dm = self.meta["glass"]["dog_mask"]
         thr = int(dm["threshold"] if threshold is None else threshold)
@@ -232,24 +260,27 @@ class Kit:
         return m
 
     def dog_matte(self, clip_id: str, frame_index: int, day: np.ndarray) -> np.ndarray:
-        """Dog matte 0..1 inside the glass box."""
+        """Dog matte 0..1 inside the glass box.  No track = the scan found no dog there;
+        the difference from the plate would only be video noise at the pane edges."""
         x0, y0, x1, y1 = self.box
         track = self.occlusion(clip_id, frame_index)
         if track is not None:
             return track
-        return self.dog_mask(day)[y0:y1, x0:x1].astype(np.float32)
+        return np.zeros((y1 - y0, x1 - x0), np.float32)
 
     def _composite_glass(self, rgb: np.ndarray, view: np.ndarray, matte: np.ndarray | None = None,
-                         plate: np.ndarray | None = None) -> np.ndarray:
+                         plate: np.ndarray | None = None, raw: np.ndarray | None = None) -> np.ndarray:
         """Exchange the view.  With a matte, the share of the old view in a soft
         edge pixel is taken out first (plate = day plate in the same light)."""
         x0, y0, x1, y1 = self.box
         g = self.glass[y0:y1, x0:x1, None].astype(np.float32) / 255.0
+        raw = rgb if raw is None else raw
+        old = raw[y0:y1, x0:x1].astype(np.float32)
         room = rgb[y0:y1, x0:x1].astype(np.float32)
         new = view.astype(np.float32)
         if matte is not None:
             m = matte[..., None]
-            dog = np.clip(room - (1.0 - m) * plate[y0:y1, x0:x1], 0.0, 255.0 * m)
+            dog = np.clip(old - (1.0 - m) * plate[y0:y1, x0:x1], 0.0, 255.0 * m)
             new = dog + (1.0 - m) * new
         out = rgb.astype(np.float32).copy()
         out[y0:y1, x0:x1] = room + g * (new - room)
@@ -323,8 +354,18 @@ class Kit:
             matte = (np.max(cv2.absdiff(day, self.night_plate), axis=2)[y0:y1, x0:x1] > 40).astype(np.float32)
         else:
             matte = self.dog_matte(clip_id, frame_index, day)
+        raw = rgb
+        if ltype != "plate" and self.edge is not None:
+            ex0, ey0, ex1, ey1 = self.edge["box"]
+            lo, hi = self.meta["window_edge"]["matte_outside"]
+            diff = np.max(cv2.absdiff(day, self.day_plate), axis=2).astype(np.float32)
+            full = np.clip((diff - lo) / (hi - lo), 0.0, 1.0)      # beside the glass box: no track there
+            bx0, by0, bx1, by1 = self.box
+            full[by0:by1, bx0:bx1] = matte
+            rgb = raw.copy()
+            rgb[ey0:ey1, ex0:ex1] += (1.0 - full[ey0:ey1, ex0:ex1, None]) * self.edge_delta(look_name, weather)
         rgb = self._composite_glass(rgb, self.weather_view(weather, look_name, seconds, flash), matte,
-                                    self.lit_plate(look_name, weather))
+                                    self.lit_plate(look_name, weather), raw)
         if flash > 0:
             rgb = rgb * (1 + flash * self.meta["weathers"][weather]["flash"]["room_gain"])
         return np.clip(rgb, 0.0, 255.0), bool(look.get("dither", False)) or weather != "clear"

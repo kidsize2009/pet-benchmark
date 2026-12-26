@@ -16,6 +16,7 @@ from . import model as M
 from . import glass_matte as GM
 from . import room_light as RL
 from . import weather_views as WV
+from . import window_edge as WE
 from . import scan_occlusion as S
 from . import sunmap as SUN
 
@@ -411,6 +412,8 @@ def main(use_cache: bool = True) -> dict:
     RL.main()
     # window atlases of every weather, day and night
     WV.main()
+    # clean window frame; must stay last: it edits the finished light maps and pictures
+    WE.run(C.KIT_DIR)
     print(f"kit built in {time.time()-t0:.1f}s; size_table saved={size_table['saved_mb']} MB")
     return kit
 
