@@ -26,7 +26,6 @@ from scripts.light_kit import model as M
 from scripts.light_kit import render as R
 from scripts.light_kit import glass_matte as GM
 from scripts.light_kit import scan_occlusion as S
-from scripts.light_kit import sunmap as SUN
 
 
 class LightKitTests(unittest.TestCase):
@@ -180,42 +179,28 @@ class LightKitTests(unittest.TestCase):
         self.assertLessEqual(float(bd.mean()), 1.0)
         self.assertLessEqual(float(np.percentile(bd, 95)), 2.0)
 
-    def test_sun_map_no_dog_hole(self):
-        sun = self.kit.sun_map
-        self.assertEqual(sun.shape, (320, 180, 3))
-        self.assertGreaterEqual(float(sun.min()), 0.34)
-        self.assertLessEqual(float(sun.max()), 1.0001)
-        self.assertLess(float(sun.mean()), 0.999, "sun map should remove something")
-        sun_active = cv2.resize((sun.mean(axis=2) < 0.999).astype(np.uint8), (720, 1280),
-                                interpolation=cv2.INTER_NEAREST) > 0
-        for cid, idx in (("MK-E-04_t2", 60), ("MK-E-05_t1", 60), ("MK-E-06_t1", 144)):
-            day = list(R.Kit().decode_frames(cid, [idx]))[0][1]
-            diff = np.max(np.abs(day.astype(np.int16) - self.kit.day_plate.astype(np.int16)), axis=2)
-            raw = diff > 25
-            dt = self.kit.dog_track(cid, idx)
-            self.assertIsNotNone(dt, f"missing dog track for {cid}")
-            dm = self.kit.meta["glass"]["dog_tracks"][cid]
-            mask = np.zeros((1280, 720), dtype=bool)
-            x0, y0 = int(dm["x0"]), int(dm["y0"])
-            mask[y0:y0 + dt.shape[0], x0:x0 + dt.shape[1]] = dt
-            # every strong dog pixel over the sun patch is covered
-            strong = (diff > 40) & sun_active & (self.kit.glass == 0)
-            self.assertGreater(float(mask[strong].mean()), 0.999, f"{cid} strong dog uncovered")
-            filled = S.fill_holes(raw & (self.kit.glass == 0))
-            hole = filled & sun_active & ~mask & (self.kit.glass == 0)
-            frac = float(hole.sum()) / max(1, int((filled & sun_active).sum()))
-            self.assertLess(frac, 0.01, f"{cid} dog mask hole fraction {frac:.4f}")
-        # dynamic fallback still leaves very few holes on E-04 f60
-        day = list(R.Kit().decode_frames("MK-E-04_t2", [60]))[0][1]
-        diff = np.max(np.abs(day.astype(np.int16) - self.kit.day_plate.astype(np.int16)), axis=2)
-        filled = S.fill_holes((diff > 25) & (self.kit.glass == 0))
-        dyn = self.kit.dog_mask(day)
-        frac = float((filled & ~dyn & (self.kit.glass == 0)).sum()) / max(1, int(filled.sum()))
-        self.assertLess(frac, 0.01)
-        # sun map is a full removal inside its detected patch but 1 far away
-        preview = SUN.build_sun_map(C.load_rgb(C.PACK / "bg_day.png"), self.kit.glass)
-        self.assertGreater(int(preview["mask"].sum()), 10000)
-        self.assertLess(float(preview["map"].min()), 0.8)
+    def test_sun_removal(self):
+        kit, sun = self.kit, self.kit.sun_map
+        self.assertEqual(sun.shape, (1280, 720, 3))
+        self.assertLessEqual(float(sun.max()), 1.0)
+        self.assertGreaterEqual(float(sun.min()), 0.05)
+        self.assertGreater(int((sun.min(axis=2) < 0.8).sum()), 10000)
+        self.assertTrue(bool((sun[:700] == 1.0).all()), "only the floor and furniture are touched")
+        # the empty room loses the patch: lit and shaded cream yarn match
+        plate = kit.remove_sun(kit.day_plate, 1.0).astype(np.float32)
+        lit, shade = plate[1078:1084, 600:680].mean((0, 1)), plate[1140:1146, 600:680].mean((0, 1))
+        self.assertLess(float(np.abs(lit - shade).max()), 16.0)
+        # strength 0 changes nothing, codec noise leaves no sparkles
+        self.assertTrue(np.array_equal(kit.remove_sun(kit.day_plate, 0.0), kit.day_plate))
+        noise = np.random.default_rng(1).integers(-9, 10, kit.day_plate.shape)
+        noisy = np.clip(kit.day_plate.astype(np.int16) + noise, 0, 255).astype(np.uint8)
+        self.assertLess(float(np.abs(kit.remove_sun(noisy, 1.0).astype(np.float32) - plate).max()), 24.0)
+        # a black dog on the patch stays as he is, his shadow does not get darker than the shade
+        dog = kit.day_plate.copy()
+        dog[1080:1120, 500:600] = (22, 20, 24)
+        self.assertLessEqual(int(np.abs(kit.remove_sun(dog, 1.0)[1084:1116, 504:596].astype(int) - (22, 20, 24)).max()), 2)
+        half = np.rint(kit.day_plate * np.power(sun, 0.5)).astype(np.uint8)
+        self.assertLess(float(np.abs(kit.remove_sun(half, 1.0).astype(np.float32) - plate).mean()), 1.0)
 
     # ---- Part 3 / costs ----
     def test_cost_cap_stops(self):
