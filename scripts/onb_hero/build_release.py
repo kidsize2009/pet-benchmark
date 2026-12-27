@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Onboarding hero clips (packed colour + alpha), release v5.
+"""Onboarding hero clips (packed colour + alpha), release v6.
 
 Same key, crop, bookend and encoder as release v3 (19 Dec 2026), plus one
 repair: the anchor picture was cut out without the light cushion stripe behind
@@ -19,6 +19,14 @@ orange crumb in the gap between the ear and the neck, and later a yellow rim on
 the ear.  Nothing of the dog has that colour there, so in the settled pose the
 gap is cleared by colour (``clear_gap``).
 
+Release v6 (27 Dec 2026), outline: the takes have half-resolution colour, so the key
+left a purple / green rim 1-2 px wide and small steps around the dog and the
+cushion.  ``clean_edge`` gives the rim the hue of the inside (its own light and
+shade stay), carries that colour under the soft pixels and smooths the steps.
+Bits of the floor shadow by the paws (``drop_crumbs``) and the orange corner of the
+ear in the head tilt (``ear_corner``) are removed too.  The site takes its
+clips from this release (pawscreen-site ``scripts/encode-final-mikki.mjs``).
+
 The two poster pictures are the first decoded frames of the clips, so the change
 from picture to video cannot be seen.
 
@@ -28,6 +36,7 @@ import os
 import subprocess
 import sys
 
+import cv2
 import numpy as np
 from PIL import Image
 
@@ -44,6 +53,12 @@ CANON = ("MK-O-03_t2", 118)
 PATCH_XY = (200, 608)
 ENTER_CLEAN = 10  # last frame before the dog comes into the picture
 GAP = (slice(452, 512), slice(336, 378))  # between the ear and the neck, settled pose
+K3 = np.ones((3, 3), np.uint8)
+LUMA = np.array([0.2126, 0.7152, 0.0722], np.float32)
+# head tilt: centre of the orange ear corner by frame
+EAR_CORNER = {43: (339, 528), 44: (336, 527), 45: (333, 519), 46: (335, 514), 47: (337, 508),
+              48: (341, 504), 49: (349, 493), 50: (352, 489), 51: (356, 484), 52: (358, 480),
+              53: (365, 469), 54: (367, 466), 55: (371, 464), 56: (374, 464)}
 # name, take, bookend head, frames where the cushion stands in the settled
 # place, frames where the head does: (index, weight) points, linear in between
 CLIPS = [
@@ -104,6 +119,73 @@ def clear_gap(raw, a, weight):
     a[GAP] *= 1.0 - s * weight
 
 
+def ear_corner(f, centre):
+    """Turn the small orange corner of the ear into the dark coat (in place)."""
+    x, y = centre
+    box = (slice(y - 16, y + 17), slice(x - 16, x + 17))
+    yy, xx = np.mgrid[-16:17, -16:17]
+    im = f[box]
+    r, b = im[..., 0], im[..., 2]
+    s = np.clip((15.0 - np.hypot(xx, yy)) / 4.0, 0, 1) * np.clip((r - b - 6.0) / 14.0, 0, 1)
+    dark = np.minimum((im * LUMA).sum(-1), 34.0)[..., None] * np.array([1.0, 1.0, 0.95], np.float32)
+    f[box] = im * (1 - s[..., None]) + dark * s[..., None]
+
+
+def drop_crumbs(a, smallest=120):
+    """Remove loose bits that touch neither the dog nor the cushion (in place)."""
+    n, lab, stat, _ = cv2.connectedComponentsWithStats((a > 0.02).astype(np.uint8), connectivity=8)
+    for j in range(1, n):
+        if stat[j, 4] < smallest:
+            a[lab == j] = 0.0
+
+
+def spread(f, core):
+    """Colour of ``core`` carried outwards: near pixels first, wider where there is none."""
+    out, left = np.zeros_like(f), np.ones(core.shape, np.float32)
+    for s in (1.0, 2.2, 5.0, 11.0):
+        k = int(s * 3) * 2 + 1
+        w = cv2.GaussianBlur(core, (k, k), s)
+        c = cv2.GaussianBlur(f * core[..., None], (k, k), s)
+        u = np.clip(w / 0.03, 0, 1) * left
+        out += c / np.maximum(w, 1e-5)[..., None] * u[..., None]
+        left -= u
+    return out, 1 - left
+
+
+def clean_edge(raw, f, a):
+    """Outline without the key's colour rim and steps."""
+    f, a = f.astype(np.float32), a.astype(np.float32)
+    solid = (a >= 0.97).astype(np.uint8)
+    e1 = cv2.erode(solid, K3)
+    e2 = cv2.erode(e1, K3)
+    e3 = cv2.erode(e2, K3)
+    thick = cv2.dilate(e3, np.ones((9, 9), np.uint8))
+    middle = cv2.dilate(e2, np.ones((7, 7), np.uint8))
+    core = np.where(thick > 0, e3, np.where(middle > 0, e2, e1)).astype(np.float32)
+    # 1. hue of the inside for the opaque rim, its own light and shade kept
+    ext, have = spread(f, core)
+    lum, le = (f * LUMA).sum(-1), (ext * LUMA).sum(-1)
+    spill = np.clip((raw[..., 1] - (raw[..., 0] + raw[..., 2]) * 0.5) / 18.0, 0, 1)
+    lum = np.minimum(lum, (le * 1.25 + 12) * (1 - spill) + (le * 1.05 + 3) * spill)
+    d = lum - le
+    tint = np.where((d > 0)[..., None], ext + d[..., None], ext * (lum / np.maximum(le, 1.0))[..., None])
+    # light and neutral (studs, teeth, the light stripe) is a true colour, not spill
+    true = (np.clip((raw.min(-1) - 105) / 35, 0, 1) * (1 - spill))[..., None]
+    tint = np.clip(tint, 0, 255) * (1 - true) + f * true
+    rim = (solid > 0) & (core == 0) & (have > 0.5)
+    c = np.where(rim[..., None], tint, f)
+    # 2. the soft pixels take the colour of the nearest opaque rim
+    out, have = spread(c.astype(np.float32), solid.astype(np.float32))
+    c = np.where(((solid == 0) & (have > 0.5))[..., None], out, c)
+    # 3. steps of the half-resolution colour key smoothed, a hair tighter
+    b = cv2.GaussianBlur(a, (5, 5), 0.9)
+    band = cv2.dilate(a, K3) - cv2.erode(a, K3)
+    a = np.where(band > 0.02, np.clip((b - 0.16) / 0.70, 0, 1), a)
+    # 4. nothing faint further out: what is left there is the floor shadow
+    near = cv2.dilate((a > 0.5).astype(np.uint8), np.ones((9, 9), np.uint8))
+    return c, a * near
+
+
 class Patch:
     def __init__(self):
         p = np.asarray(Image.open(os.path.join(HERE, "cushion_patch.png")).convert("RGBA"), np.float32)
@@ -148,6 +230,14 @@ def weight_at(points, i):
     return float(np.interp(i, [p[0] for p in points], [p[1] for p in points]))
 
 
+def encoder(path):
+    return subprocess.Popen(
+        [FF, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{CW}x{CH * 2}",
+         "-r", str(FPS), "-i", "-", "-an", "-c:v", "libx264", "-profile:v", "high", "-pix_fmt",
+         "yuv420p", "-crf", "18", "-preset", "veryfast", "-r", str(FPS), "-movflags",
+         "+faststart", path], stdin=subprocess.PIPE)
+
+
 def pack(f, a):
     f8 = np.clip(f, 0, 255).round().astype(np.uint8)
     a8 = np.clip(a * 255.0, 0, 255).round().astype(np.uint8)
@@ -155,7 +245,7 @@ def pack(f, a):
 
 
 def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "out", "onb-hero", "release-v5")
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "out", "onb-hero", "release-v6")
     os.makedirs(out, exist_ok=True)
     patch = Patch()
     for i, raw in enumerate(frames(CANON[0])):
@@ -163,15 +253,12 @@ def main():
             cf, ca = key(raw)
             patch.apply(raw, cf, ca, 1.0)
             clear_gap(raw, ca, 1.0)
+            cf, ca = clean_edge(raw, cf, ca)
             break
     for name, tag, head, points, gap in CLIPS:
         n = 121
         path = os.path.join(out, name + ".mp4")
-        enc = subprocess.Popen(
-            [FF, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{CW}x{CH * 2}",
-             "-r", str(FPS), "-i", "-", "-an", "-c:v", "libx264", "-profile:v", "high", "-pix_fmt",
-             "yuv420p", "-crf", "18", "-preset", "veryfast", "-r", str(FPS), "-movflags",
-             "+faststart", path], stdin=subprocess.PIPE)
+        enc = encoder(path)
         count = 0
         clean = None
         if name == "onb_enter":
@@ -182,11 +269,19 @@ def main():
             f, a = key(raw)
             patch.apply(raw, f, a, weight_at(points, i))
             clear_gap(raw, a, weight_at(gap, i))
+            if name == "onb_tilt" and i in EAR_CORNER:
+                ear_corner(f, EAR_CORNER[i])
+            drop_crumbs(a)
+            f, a = clean_edge(raw, f, a)
             w = HEAD[i] if head and i < 4 else TAIL[i - (n - 4)] if i >= n - 4 else 0.0
             if w >= 1.0:
                 f, a = cf, ca
             elif w > 0.0:
-                f, a = f * (1 - w) + cf * w, a * (1 - w) + ca * w
+                mix = a * (1 - w) + ca * w
+                both = (f * (a * (1 - w))[..., None] + cf * (ca * w)[..., None]) \
+                    / np.maximum(mix, 1e-3)[..., None]
+                f = np.where((mix > 1e-3)[..., None], both, f * (1 - w) + cf * w)
+                a = mix
             f8, a8 = pack(f, a)
             enc.stdin.write(f8.tobytes())
             enc.stdin.write(np.repeat(a8[..., None], 3, 2).tobytes())
