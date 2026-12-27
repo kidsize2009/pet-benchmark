@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Onboarding hero clips (packed colour + alpha), release v4.
+"""Onboarding hero clips (packed colour + alpha), release v5.
 
 Same key, crop, bookend and encoder as release v3 (19 Dec 2026), plus one
 repair: the anchor picture was cut out without the light cushion stripe behind
@@ -13,6 +13,11 @@ Second repair (27 Dec 2026): the enter take starts from an empty-cushion picture
 with a badly patched middle; Seedance cleans it within 4 frames, which is seen as
 a flicker.  Until the dog appears nothing else moves, so the first frames repeat
 the clean frame ENTER_CLEAN.
+
+Third repair (release v5, 27 Dec 2026): when the ear lifts, the raw takes show an
+orange crumb in the gap between the ear and the neck, and later a yellow rim on
+the ear.  Nothing of the dog has that colour there, so in the settled pose the
+gap is cleared by colour (``clear_gap``).
 
 The two poster pictures are the first decoded frames of the clips, so the change
 from picture to video cannot be seen.
@@ -38,14 +43,16 @@ TAIL = [0.25, 0.5, 0.75, 1.0]
 CANON = ("MK-O-03_t2", 118)
 PATCH_XY = (200, 608)
 ENTER_CLEAN = 10  # last frame before the dog comes into the picture
+GAP = (slice(452, 512), slice(336, 378))  # between the ear and the neck, settled pose
 # name, take, bookend head, frames where the cushion stands in the settled
-# place: (index, weight) points, linear in between
+# place, frames where the head does: (index, weight) points, linear in between
 CLIPS = [
-    ("onb_enter", "MK-O-01_t1", False, [(57, 0), (60, 1)]),
-    ("onb_wink", "MK-O-02_t1", True, [(0, 1)]),
-    ("onb_happy", "MK-O-03_t2", True, [(0, 1)]),
-    ("onb_tilt", "MK-O-04_t1", True, [(0, 1)]),
-    ("onb_spin", "MK-O-05_t1", True, [(5, 1), (11, 0), (111, 0), (114, 1)]),
+    ("onb_enter", "MK-O-01_t1", False, [(57, 0), (60, 1)], [(56, 0), (57, 1)]),
+    ("onb_wink", "MK-O-02_t1", True, [(0, 1)], [(0, 1)]),
+    ("onb_happy", "MK-O-03_t2", True, [(0, 1)], [(30, 1), (33, 0), (95, 0), (97, 1)]),
+    ("onb_tilt", "MK-O-04_t1", True, [(0, 1)], [(11, 1), (14, 0), (95, 0), (98, 1)]),
+    ("onb_spin", "MK-O-05_t1", True, [(5, 1), (11, 0), (111, 0), (114, 1)],
+     [(4, 1), (5, 0), (113, 0), (116, 1)]),
 ]
 
 
@@ -77,6 +84,24 @@ def over(f, a, lf, la):
     out = a + la * (1 - a)
     c = (f * a[..., None] + lf * (la * (1 - a))[..., None]) / np.maximum(out, 1e-4)[..., None]
     return c, out
+
+
+def clear_gap(raw, a, weight):
+    """Take the orange crumb and the yellow rim out of the ear gap (in place)."""
+    if weight <= 0:
+        return
+    im = raw[GAP]
+    r, g, b = im[..., 0], im[..., 1], im[..., 2]
+    top = np.maximum(r, g)
+    s = np.clip((top - 62.0) / 40.0, 0, 1) \
+        * np.clip((g / np.maximum(r, 1.0) - 0.36) / 0.10, 0, 1) \
+        * np.clip((0.80 - b / np.maximum(top, 1.0)) / 0.10, 0, 1)
+    # one pixel wider for the crumb's dark lower edge; the dark coat stays
+    p = np.pad(s, 1, mode="edge")
+    wide = np.max([p[1 + dy:p.shape[0] - 1 + dy, 1 + dx:p.shape[1] - 1 + dx]
+                   for dy in (-1, 0, 1) for dx in (-1, 0, 1)], axis=0)
+    s = np.maximum(s, wide * np.clip((top - 40.0) / 25.0, 0, 1))
+    a[GAP] *= 1.0 - s * weight
 
 
 class Patch:
@@ -130,15 +155,16 @@ def pack(f, a):
 
 
 def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "out", "onb-hero", "release-v4")
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "out", "onb-hero", "release-v5")
     os.makedirs(out, exist_ok=True)
     patch = Patch()
     for i, raw in enumerate(frames(CANON[0])):
         if i == CANON[1]:
             cf, ca = key(raw)
             patch.apply(raw, cf, ca, 1.0)
+            clear_gap(raw, ca, 1.0)
             break
-    for name, tag, head, points in CLIPS:
+    for name, tag, head, points, gap in CLIPS:
         n = 121
         path = os.path.join(out, name + ".mp4")
         enc = subprocess.Popen(
@@ -155,6 +181,7 @@ def main():
                 raw = clean
             f, a = key(raw)
             patch.apply(raw, f, a, weight_at(points, i))
+            clear_gap(raw, a, weight_at(gap, i))
             w = HEAD[i] if head and i < 4 else TAIL[i - (n - 4)] if i >= n - 4 else 0.0
             if w >= 1.0:
                 f, a = cf, ca
