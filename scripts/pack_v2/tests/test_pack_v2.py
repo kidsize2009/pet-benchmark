@@ -193,6 +193,21 @@ class ManifestBuildTests(unittest.TestCase):
         self.assertNotIn("patch", e)
 
 
+class SecondPictureTests(unittest.TestCase):
+    def test_takes_of_another_picture_get_their_own_pose(self):
+        import s5_spec as S5
+        pairs = [("MK-S-50_fal", "MK-S-50b"), ("MK-S-61_v2", "MK-S-61_v3draft"),
+                 ("MK-S-62", "MK-S-62_3d"), ("MK-S-63", "MK-S-63_3f"),
+                 ("MK-S-64_c1", "MK-S-64_c3")]
+        for first, second in pairs:
+            self.assertEqual(S5.pose_of(first), S5.pose_of(second))
+            self.assertNotEqual(S5.manifest_poses(first), S5.manifest_poses(second))
+        self.assertEqual(S5.manifest_poses("MK-S-50b"), S5.manifest_poses("MK-S-50b_fal"))
+        for take, _ in S5.TAKES:
+            if take not in S5.SECOND_PICTURE:
+                self.assertEqual(S5.manifest_poses(take), S5.pose_of(take))
+
+
 class ResampleTests(unittest.TestCase):
     def test_lanczos_identity_and_bilinear_legacy(self):
         import numpy as np

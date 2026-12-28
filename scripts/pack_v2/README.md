@@ -122,6 +122,15 @@ version v2.2.4 stay the same.
 When an anchor is enlarged, cut the dog out again at the new size: never scale
 a sharpened edge.
 
+## Two pictures of one anchor (28 Dec 2026)
+
+Clips of one manifest pose are joined without a cut, so they must start and end
+on the same picture. Six loops-20 takes used another picture of the same anchor
+(`s5_spec.SECOND_PICTURE`: 50b, 50b_fal, 61_v3draft, 62_3d, 63_3f, 64_c3): the dog
+changed its size when the app went from one take to the other. The manifest now
+writes the pose `<anchor>_b` for them. A new take made from a new anchor picture
+goes into that list.
+
 ## Checks run by the builder
 
 * `verdict_gate.check_manifest`: library-only allowlist for every enabled clip;

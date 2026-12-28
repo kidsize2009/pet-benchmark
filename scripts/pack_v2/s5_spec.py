@@ -103,6 +103,24 @@ POSE_OVERRIDE = {
     "MK-S-66_t2r": ("night_belly_up", "lying"),
 }
 
+# Takes of one anchor name that were made from different pictures: the dog has
+# another size or head position, so one take must never follow the other while the
+# phone is being looked at. The manifest gives the second picture its own pose; the
+# app only joins clips of the same pose. Masks and rects keep the anchor name.
+SECOND_PICTURE = {
+    "MK-S-50b", "MK-S-50b_fal", "MK-S-61_v3draft", "MK-S-62_3d",
+    "MK-S-63_3f", "MK-S-64_c3",
+}
+
+
+def manifest_poses(take):
+    """(poseStart, poseEnd) as written to the pack manifest."""
+    ps, pe = pose_of(take)
+    if take in SECOND_PICTURE:
+        return ps + "_b", pe + "_b"
+    return ps, pe
+
+
 # new poses that have no visible transition in or out -> hiddenOnly
 HIDDEN = {
     "day_chin_on_paws", "day_guard_toy", "day_chew_toy", "day_frog_sploot",
