@@ -20,6 +20,7 @@ Resampling (24 Dec, v2.2.4): `scripts/pack_v2/resample.py` is the shared output 
 2. One colour correction per frame, global (whole frame or whole patch, including the animal). No local or spatial fields.
 3. **Verdict gate is an ALLOWLIST:** only takes with an accepted library verdict (`годен` / `с оговоркой`, or explicitly legacy-approved) may be enabled; any `брак` / `не берём` / rejected or missing verdict fails the build. Everything else is excluded and listed; keep pack `verdicts.json` in sync; cross-check csv in the build folder.
 4. **Graph gate:** every enabled clip has a continuation and a path back to the main idle; no dead ends, no islands. Disabling a clip re-runs the gate.
+   **Pose gate (28 Dec):** `python scripts/qa/check_pose_pictures.py <pack>` must report 0 ends on another picture. A take made from another picture of an anchor gets the pose `<anchor>_b` (`s5_spec.SECOND_PICTURE`).
 5. Metrics over all frames, measured against raw too: seam level step, room level drift, residual vs plate, patch edge, ramp hump. Report the worst 10 with clip ids.
 6. Never trim actions to fix a seam; disable the clip and put it on the regenerate list instead.
 7. `validate_pack.py` (file sizes vs rects, plates 720x1280, every file exists) must pass.
@@ -27,6 +28,9 @@ Resampling (24 Dec, v2.2.4): `scripts/pack_v2/resample.py` is the shared output 
 
 ## Blind phone check before the app
 Sequences per phase (day, morning, evening, night, day with a surprise) and single loops, raw vs built, key outside the folder (see `qa.md`). Pavel's "practically perfect" is the bar.
+
+## Before the hand-off
+Rows 1-6 of `final-checks.md`, and the light and weather kit of the room (`light-weather.md`). Every day clip of the pack must be in the kit.
 
 ## Hand-off to the app (stage 8, other repo)
 - `C:\MyProjects\petanimation-android\tools\import_pack_v2.py` copies the pack into the install-time asset pack module (`mikkicontent/` for Mikki) and validates it. A new animal needs its own pack id and delivery decision (another asset pack module, on-demand/fast-follow, or download) - Pavel decides; Play asset pack size limits apply.

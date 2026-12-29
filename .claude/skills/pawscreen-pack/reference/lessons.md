@@ -80,6 +80,38 @@ Every line here cost money or a review round on Mikki (Nov-Dec 2026). Format: **
 - **Look at the loop seam on the phone.** A halo in the anchor shows on frames 0 and last and disappears mid-clip, so it blinks at every loop restart (60 v2, 14 Dec).
 - **Edge fill after de-zoom uses the per-frame dog mask** (pack v2.2.3, 6c/6d, 18-19 Dec). Aligning raw (~1.021 zoom) to the plate leaves a no-source border band; filling that band (+8 px feather) with plate alone caused block shifts/ghosts on 22 clips. Build a per-frame raw dog mask (temporal deviation from raw background median >35 or stationary residual >150; dilate 4 px; temporal max +/-1 frame; Gaussian sigma=3), fill the band with plate, then blend raw dog last (`out = plate*feather + f*(1-feather)`, then `out = out*(1-dog) + f*dog`). 22 affected clips rebuilt clean in v2.2.3; edge replicate fill can stay.
 
+## Light and weather (26-29 Dec)
+- **Taking the sun off is judged per clip, on the worst frame, not on one nice frame.** With weather on, Mikki running over the rug had white scraps of sunny rug around him (MK-R-04 and 9 more of 99 day clips). Pavel found it on the phone on 29 Dec; the check on 26 Dec had looked at a few calm frames.
+- **Colour alone cannot tell a cream rug from an animal.** In a large sun patch the silhouette is computed beforehand (`sun_tracks.py`); the colour rule stays only for small spots beside it, where it was the more exact one.
+- **The tag, the eyes and pale or grey fur have the colour of the sunny or shaded rug.** A silhouette from the difference with the empty room loses them: the tag went brown or transparent in MK-S-16, E-05, E-06 and the shining hip had holes in E-04 (found by `check_sun.py` after the first fix, 29 Dec). `sun_tracks.py` now looks for such a grey spot next to the fur by itself; in very fast frames a pixel or two can still flicker. White or cream animals need this most.
+- **Between ear, neck, paws and in the loops of a toy there is room, not animal.** Filling every hole of the silhouette leaves scraps there.
+- **A track must stand being one frame off.** The player reports a time, not a frame number. "Surely animal" and "surely room" hold for the frames before and after; two frames were too many.
+- **An outline mask is soft, never 1 bit, and covers the window bars too.** Hard masks gave a yellow-green hem and thin lines over the dog at the window (26 Dec).
+- **One spot, one rule for all lights.** The sun patch leaves in dusk, lamp, night and every weather but clear; test all of them (stripes on the dog, 26 Dec).
+- **A clip whose sun is painted a little differently from the plate keeps a pale spot** (MK-H-03). Compare the empty floor of each take with the plate before accepting it.
+- **Every new or repaired day clip gets its window silhouette and sun track in the same step** as the pack build. Without them the app falls back to colours.
+
+## Joins and poses (28 Dec)
+- **One pose in the manifest = one picture.** Six loops-20 takes were made from another picture of the same anchor and kept the pose name; the dog changed size at the join, 237 times in 240 simulated days. Another picture gets its own pose (`<anchor>_b`, `s5_spec.SECOND_PICTURE`). `scripts/qa/check_pose_pictures.py` must say 0.
+- **Better: do not make a second picture.** Order retakes from the anchor that is already in the pack.
+- **Check a join in the wallpaper, not only in the files.** The app stretched the picture by a fraction of a pixel because the decoder's texture is trimmed; the files were right. Fixed in the engine for all animals (0.1.37).
+
+## Edges after the pack (26-27 Dec)
+- **When an anchor is enlarged, cut the animal out again at the new size.** MK-S-60 was scaled 1.63x together with its sharpened edge: a jagged light line at the start and end of every loop. Never scale a sharpened edge.
+- **A frame that cuts the animal has no source for the last 8 columns after de-zoom.** MK-S-61 had stripes at the right border -> `edge_stretch`. Better: the whole animal inside the picture.
+- **Transparent clips are looked at on white, black and the theme colours at 3x.** The first screen needed four releases: missing cushion stripe behind the tail, flicker of the first frames, orange crumb between ear and neck, purple-green rim, floor shadow by the paws (27 Dec).
+
+## App around the clips (27-29 Dec)
+- **The card picture is cut from the accepted take, and the caption is written after watching it.** 6 of 48 pictures came from other clips and 12 captions told something that does not happen (28 Dec). After any retake look at the row again (`scripts/qa/album_sheet.py`).
+- **The album preview plays the whole clip,** so its first and last seconds are seen too.
+- **Numbers in texts ("25 habits") come from the manifest** and are checked in the app, on the site and in the store pictures.
+- **No promise of new clips every month** in any text.
+- **Weak phones are part of the check.** A shader that a PowerVR driver cannot compile took the wallpaper down (Samsung A12); sharpening was too slow on Mi A2 Lite. The app now leaves out such a shader and measures the speed, but a new effect must still be tried on both.
+- **"It is the emulator" is a guess until the log shows it.** An agent blamed the emulator for a frozen picture; the log had 15 frozen screen-ons of 27, from a late SCREEN_OFF message. It was a real bug (29 Dec).
+- **A fix is checked by a tool that did not make it.** The first repair of the rug scraps looked right on the frames it was tuned on; an independent check of all clips found the tag (29 Dec).
+
 ## Animal-specific (fill per animal after the pilot)
 - Dachshund (Mikki): no "ears up" (rule 22); thin smooth tail (rule 19).
+- For every new animal write down its **pale and grey parts** (tag, eyes, chest, paws, light fur), its **props and their colours** and the **places where it crosses a sun patch or the window**: these are the spots where light and weather break.
 - Daisy (cat, expected risks - confirm in the pilot): long fluffy fur makes the matte edge harder (use matting, check edges at 3x) and lets Seedance change fur volume (looks like a size change: check the strip, not only the area number); dark-chocolate coat close to black disappears on the night plate (check night readability); the fluffy tail must stay fluffy as in the reference; green eyes may glow - keep them as in the reference; no "like a dog" wording.
+- Daisy, light and weather: she sits on the windowsill and the shelf, so most window clips need a soft silhouette; long fur makes it half transparent; dark-chocolate fur next to a dark night window needs its own look.

@@ -199,6 +199,27 @@ class Finder:
             p.put(out, 1)
         return out
 
+    def tag(self, part: np.ndarray, dog: np.ndarray) -> np.ndarray:
+        """The tag that hangs beside him: grey like a shadow on the rug, but a small whole
+        spot next to his fur.  A piece of shadow taken for it does no harm: the shade has
+        no sun to lose."""
+        d = part.astype(np.float32)
+        d3 = cv2.blur(d, (3, 3))
+        change, tone = np.abs(d3 - self.plate3).max(2), d3[..., 2] / np.maximum(d3[..., 0], 1)
+        light = d3 @ LUMA                                    # it is never as bright as the sun on the rug
+        spot = self.on_rug & (change > 28) & (tone > 0.66) & (tone < 1.08) & (light > 85) & (light < 0.9 * self.luma)
+        spot = cv2.morphologyEx(spot.astype(np.uint8), cv2.MORPH_OPEN, ellipse(5))
+        fur = cv2.dilate(((dog > 0) & (d.max(2) < 90)).astype(np.uint8), ellipse(23)) > 0
+        out = np.zeros_like(spot)
+        for p in components(spot, 4, least=45):
+            wide, high = p.x1 - p.x0, p.y1 - p.y0            # a flat strip is a shadow
+            if p.area > 1100 or p.area < 0.45 * wide * high or high < 0.5 * wide or p.of(fur).mean() < 0.4:
+                continue
+            thick = cv2.distanceTransform(np.pad(p.mask.astype(np.uint8), 1), cv2.DIST_L2, 5).max()
+            if thick >= 4:                                   # a blurred outline is thinner than a tag
+                p.put(out, 1)
+        return out
+
     def rug_pieces(self, part: np.ndarray, net: np.ndarray) -> np.ndarray:
         """Pieces of the sunny rug that were closed in between ear, neck and paws.
         His eyes have nearly the same colour: they are what the network is sure of and
@@ -218,8 +239,8 @@ class Finder:
                 p.put(out, 1)
         return cv2.dilate(out, ellipse(5))
 
-    def sure(self, part: np.ndarray, dog: np.ndarray, net: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        """(certainly dog, possibly dog) of one frame, cut to BOX."""
+    def sure(self, part: np.ndarray, dog: np.ndarray, net: np.ndarray) -> tuple[np.ndarray, ...]:
+        """(certainly dog, possibly dog, his tag) of one frame, cut to BOX."""
         toy = self.toy(part)
         d = part.astype(np.float32)
         br = d[..., 2] / np.maximum(d[..., 0], 1)
@@ -233,21 +254,22 @@ class Finder:
             if toy[wide][ring > 0].mean() > 0.2:
                 c[wide][cv2.dilate(piece, ellipse(5)) > 0] = 0
         c[self.rug_pieces(part, net) > 0] = 0
+        tag = self.tag(part, dog)
         c = np.maximum(c, cv2.erode((d.max(2) < 50).astype(np.uint8), ellipse(3)))
-        o = cv2.dilate(np.maximum(dog, toy), ellipse(13))
+        o = cv2.dilate(np.maximum(np.maximum(dog, toy), tag), ellipse(13))
         cut = (slice(BOX[1] - Y0, BOX[3] - Y0), slice(BOX[0] - X0, BOX[2] - X0))
-        return c[cut], o[cut]
+        return c[cut], o[cut], tag[cut]
 
     def track(self, pairs) -> np.ndarray | None:
         """frames x h x w of 0 / 128 / 255, or None when he is never in the sun."""
-        cores, reach = zip(*pairs)
-        cores, reach = np.stack(cores), np.stack(reach)
+        cores, reach, tags = (np.stack(x) for x in zip(*pairs))
         n, h, w = len(cores), cores.shape[1] // SCALE, cores.shape[2] // SCALE
         sun = self.sun[BOX[1]:BOX[3], BOX[0]:BOX[2]].reshape(h, SCALE, w, SCALE).max((1, 3))
         out = np.zeros((n, h, w), np.uint8)
         for i in range(n):
             a, z = max(0, i - 1), min(n, i + 2)
-            c = cores[a:z].min(0).reshape(h, SCALE, w, SCALE).min((1, 3))
+            tag = tags[i] & np.maximum(reach[a], reach[z - 1])      # small and quick: one neighbour is enough
+            c = np.maximum(cores[a:z].min(0), tag).reshape(h, SCALE, w, SCALE).min((1, 3))
             o = reach[a:z].max(0).reshape(h, SCALE, w, SCALE).max((1, 3))
             out[i] = np.where(c > 0, 255, np.where(o > 0, 128, 0))
         out[:, ~sun] = 0

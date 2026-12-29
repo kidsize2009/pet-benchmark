@@ -24,6 +24,8 @@ Pilot is always **5 clips** before any batch. Four decision gates for Pavel: **c
 | 5 | Pilot (always 5 clips) | `node scripts/prompts/generate.mjs --animal <id> --ids <5 ids> --cap <usd> --run pilot --costs <csv>`; review page `node scripts/review/server.mjs <batch>` | 5 takes covering loop, transition, episode, night, a place; review page | **G3: 5-clip pilot** - Pavel's verdicts; update rules/wiki card before any batch |
 | 6 | Batches | `node scripts/prompts/generate.mjs --animal <id> ... --cap <usd>` or `node scripts/providers/seedance_fallback.mjs --animal <id> --jobs <jobs.json> --cap <usd>`; `prepare_input.py` prepares every new start/end frame; QA per `reference/qa.md` | takes + frame strips + review page, batches <= 16 clips, `costs.csv` | Stop after every batch for verdicts; a defect repeating in 2 takes is a prompt problem -> show Pavel prompt+take+rewrite |
 | 7 | Pack v2 | `python scripts/pack_v2/build_pack.py --animal <id> --out build/pack_<id>` (or update mode `--update-from <accepted pack> --ids A,B,C`; simple profile for a new animal `scripts/pack_v2/simple_profile.py`); verdict gate, graph gate, media gate, split; automatic checks `python scripts/qa/check_takes.py --animal <id> --run <batch>` | raw-built pack (`manifest.json`, `bg_*.png`, `clips/`), QA.json, checks.json + sheets, blind A/B set + key outside | **G4: phone check** - Pavel's blind phone verdicts (decode key after) |
+| 7b | Light and weather | glass mask, window silhouettes, room without sun, sun tracks, weather views: `reference/light-weather.md`; then `python -m light_kit.check_sun` | light kit of this room, check sheets | Pavel looks at the worst frames of every clip; paid weather pictures need his budget |
+| 7c | Final checks | rows 1-6 of `reference/final-checks.md` | table done / found / fixed in the report | nothing goes to the app before all six rows are done |
 | 8 | App import | separate session in `C:\MyProjects\petanimation-android` (its own `CLAUDE.md`) | imported pack module / delivery decision | phone test in the app |
 
 ## Read before you start a session
@@ -138,8 +140,15 @@ Recipe and checks: `reference/anchors.md`. Scripts: `scripts/anchors/anchor_tool
 - Build only from raw Seedance takes, in one step, with the verdict gate (no `брак`, no missing verdict), graph gate, one global colour correction per frame, all metrics over all frames. Details: `reference/pack.md`. Builder: `python scripts/pack_v2/build_pack.py --animal <id> --out <dir>`.
 - Blind phone-check set: raw is always one of the variants, the key csv lives outside the check folder and is never shown in reports. Stop. Claude in chat or you decode the key only after Pavel's verdicts (G4).
 
+### Stage 7b - light and weather
+Made per room; `reference/light-weather.md`. The tools still carry Mikki's constants: moving them into the passport is the first task (no change in Mikki's kit).
+
+### Stage 7c - final checks
+`reference/final-checks.md`: every error that Pavel found on the phone after Mikki's pack had passed its gates (26-29 Dec). Rows marked N are repeated for each new or repaired clip.
+
 ### Stage 8 - app import
 Separate session started in `C:\MyProjects\petanimation-android` (its own `CLAUDE.md`). Not in this repo.
+Then rows 7-16 of `reference/final-checks.md` (album, user test, weak phones, update).
 
 ## Before every gate - your own look
 Pavel only sees what you send him. Before you stop:
@@ -162,6 +171,8 @@ Pavel only sees what you send him. Before you stop:
 - `reference/qa.md` - what to check at each stage, frame-strip commands, review page, verdicts, blind phone check.
 - `reference/providers.md` - Replicate / fal parameters, costs, fallback, keys.
 - `reference/pack.md` - pack v2 (E4b from raw) format, gates, encoding, app hand-off.
+- `reference/light-weather.md` - light and weather of a new room: order, tools, checks.
+- `reference/final-checks.md` - the last list before the app and before a release, with commands and who decides.
 - `reference/monthly-update.md` - one-page recipe for a monthly update (motion choice -> prompts -> anchors -> generation with cap -> check_takes -> Pavel verdicts -> update build -> phone check -> Android hand-off).
 - `reference/clip-plan.md` - base pack structure, loop ratio, cat adaptation, resolution note.
 - `templates/animal.json`, `templates/report.md`.
