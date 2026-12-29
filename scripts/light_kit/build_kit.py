@@ -405,6 +405,9 @@ def main(use_cache: bool = True) -> dict:
     dt_summary = C.BUILD / "dog_tracks_summary.json"
     if dt_summary.exists():
         kit["glass"]["dog_tracks"] = {d["id"]: d for d in json.loads(dt_summary.read_text(encoding="utf-8"))}
+    old = C.KIT_DIR / "light_kit.json"
+    if old.exists():        # built on their own, with the silhouette network: python -m light_kit.sun_tracks
+        kit["sun_tracks"] = json.loads(old.read_text(encoding="utf-8")).get("sun_tracks", {})
     (C.KIT_DIR / "light_kit.json").write_text(json.dumps(kit, ensure_ascii=False, indent=1), encoding="utf-8")
     # the scan only says which clips cross the glass; the soft mattes replace its tracks
     GM.main([cid for cid in kit["glass"]["occlusion_tracks"]])

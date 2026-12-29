@@ -124,23 +124,41 @@ class Kit:
             self._views[name] = self._read_image(meta["file"])
         return self._views[name]
 
+    def _track_frame(self, rel: str, frame_index: int) -> np.ndarray:
+        if rel not in self._tracks:
+            data = (self.dir / rel).read_bytes()
+            if data[:4] != b"POCC":
+                raise ValueError("bad track")
+            ver, w, h, n, flags, _ = struct.unpack("<BBHHHH", data[4:14])
+            if ver not in (2, 3):
+                raise ValueError(f"track version {ver}, expected 2 or 3")
+            w = flags if ver == 3 else w           # a sun track is wider than one byte can say
+            raw = np.frombuffer(zlib.decompress(data[14:]), dtype=np.uint8).reshape(n, -1)
+            self._tracks[rel] = np.bitwise_xor.accumulate(raw, axis=0).reshape(n, h, w)
+        tr = self._tracks[rel]
+        return tr[min(max(0, int(frame_index)), tr.shape[0] - 1)]
+
     def occlusion(self, clip_id: str, frame_index: int) -> np.ndarray | None:
         """Dog matte 0..1 for the glass box, or None when the clip has no track."""
         meta = self.meta["clips"][clip_id].get("occlusion")
         if not meta:
             return None
         rel = meta if isinstance(meta, str) else meta["file"]
-        if rel not in self._tracks:
-            data = (self.dir / rel).read_bytes()
-            if data[:4] != b"POCC":
-                raise ValueError("bad occlusion track")
-            ver, w, h, n, flags, _ = struct.unpack("<BBHHHH", data[4:14])
-            raw = np.frombuffer(zlib.decompress(data[14:]), dtype=np.uint8).reshape(n, -1)
-            if ver != 2:
-                raise ValueError(f"occlusion track version {ver}, expected 2")
-            self._tracks[rel] = np.bitwise_xor.accumulate(raw, axis=0).reshape(n, h, w)
-        tr = self._tracks[rel]
-        return tr[min(max(0, int(frame_index)), tr.shape[0] - 1)].astype(np.float32) / 255.0
+        return self._track_frame(rel, frame_index).astype(np.float32) / 255.0
+
+    def sun_levels(self, clip_id: str | None, frame_index: int) -> np.ndarray | int:
+        """Dog in front of the sun spots: 0 room, 128 look at the pixel, 255 dog (sun_tracks.py)."""
+        if clip_id is None or clip_id not in self.meta["clips"]:
+            return 128
+        spec = self.meta["sun_tracks"]
+        meta = spec["tracks"].get(clip_id)
+        if not meta:
+            return 0
+        x0, y0, x1, y1 = spec["box"]
+        out = np.zeros((H, W), np.uint8)
+        s = int(spec["scale"])
+        out[y0:y1, x0:x1] = self._track_frame(meta["file"], frame_index).repeat(s, 0).repeat(s, 1)
+        return out
 
     # ---------- day clip I/O ----------
     def clip_meta(self, clip: str) -> tuple[str, dict]:
@@ -261,7 +279,7 @@ class Kit:
             look, room = self.meta["looks"][look_name], self.room(weather, look_name)
             x0, y0, x1, y1 = e["box"]
             k = float(e["light_gain"][weather]) if look_name in e["light_looks"] else 1.0
-            clean = self._light(self.edge["plate"], look, room)[y0:y1, x0:x1]
+            clean = self._light(self.edge["plate"], look, room, 0)[y0:y1, x0:x1]
             clean = clean * (1.0 + self.edge["light"][..., None] * (k - 1.0))
             self._edge_delta[key] = clean - self.lit_plate(look_name, weather)[y0:y1, x0:x1]
         return self._edge_delta[key]
@@ -303,15 +321,16 @@ class Kit:
         out[y0:y1, x0:x1] = room + g * (new - room)
         return out
 
-    def remove_sun(self, day: np.ndarray, strength: float, moon: bool = False) -> np.ndarray:
+    def remove_sun(self, day: np.ndarray, strength: float, moon: bool = False,
+                   levels: np.ndarray | int = 128) -> np.ndarray:
         """Take the direct sun off the room, not off the dog.
 
         A room pixel in the patch is the plate, or the plate partly in his shadow:
         plate * ratio^t with t = 0 (sun) .. 1 (shade).  Such a pixel gets only the
-        missing part, day * ratio^(1-t), so his shadow leaves no edge.  A pixel
-        that no t explains is the dog: he keeps most of his light (dog_keep).
-        His tan fur has the colour of half-shaded wood, so dog_colour() looks for
-        him too: there he keeps all of it, or the patch would show on his face."""
+        missing part, day * ratio^(1-t), so his shadow leaves no edge.  Where the
+        dog is on the rug, where he runs through the large patch, comes from the
+        sun track of the clip (levels, see sun_levels); in the small spots beside
+        it, and by night, where he only sleeps, from the colours."""
         p = self.meta["sun_map"]["dog_weight"]
         lo, hi = p["smoothstep"]
         out = day.copy()
@@ -323,54 +342,79 @@ class Kit:
         lw = np.array([0.299, 0.587, 0.114], np.float32)
         ly, lp, ln = d @ lw + 1.0, plate @ lw + 1.0, (plate * ratio) @ lw + 1.0
         t = np.clip(np.log(ly / lp) / np.minimum(np.log(ln / lp), -0.02), 0.0, 1.0)[:, None]
+        unlike = np.abs(d - plate * np.power(ratio, t)).max(1)
         resid = np.zeros(day.shape[:2], np.float32)
-        resid[sel] = np.abs(d - plate * np.power(ratio, t)).max(1)
+        resid[sel] = unlike
         change = np.zeros(day.shape[:2], np.float32)
         change[sel] = np.abs(d - plate).max(1)
-        s = mean3(resid)[sel]
-        w = p["dog_keep"] * smooth(lo, hi, s)
-        w = np.maximum(w, self.dog_colour(day, sel, s, mean3(change)[sel], moon))[:, None]
-        res = d * np.power(ratio, strength * (1.0 - t) * (1.0 - w))
+        near = mean3(resid)[sel]
+        w = p["dog_keep"] * smooth(lo, hi, near)
+        if moon:
+            w = np.maximum(w, self.night_dog(day, sel, near, mean3(change)[sel]))
+        else:
+            ys, xs = np.nonzero(sel)
+            w = np.where((xs < OFF_RUG_X) | (ys < OFF_RUG_Y),
+                         np.maximum(w, self.dog_beside_rug(day, sel, mean3(change)[sel])),
+                         self.dog_on_rug(d, plate, sel, unlike, levels))
+        res = d * np.power(ratio, strength * (1.0 - t) * (1.0 - w[:, None]))
         out[sel] = np.clip(np.rint(res), 0, 255).astype(np.uint8)
         return out
 
     @staticmethod
-    def dog_colour(day: np.ndarray, sel: np.ndarray, resid: np.ndarray, change: np.ndarray, moon: bool) -> np.ndarray:
-        """0..1: a pixel of the sun patch has a colour of the dog (SHADER.md 3a).
-
-        Day: tan or neutral (tag, eyes), with black fur near it.  Night: anything that
-        is not blue moonlight.  Beside the rug (floor and armchair) the patches are
-        small and the dog stands in front of them, so the test is wider there."""
+    def dog_beside_rug(day: np.ndarray, sel: np.ndarray, change: np.ndarray) -> np.ndarray:
+        """0..1: tan or neutral (tag, eyes) with black fur near it.  The spots on floor and
+        armchair are small and he stands in front of them; his tan fur has the colour
+        of half-shaded wood, so the shade alone would take him for the floor."""
         ys, xs = np.nonzero(sel)
         m = mean3(day.astype(np.float32))[sel]
         r, g, b = m[:, 0], m[:, 1], m[:, 2]
         lum = m @ np.array([0.299, 0.587, 0.114], np.float32)
-        off_rug = (xs < OFF_RUG_X) | (ys < OFF_RUG_Y)
-        if moon:
-            blue = (b + 1.0) / (r + 1.0)
-            moonlit = smooth(1.22, 1.34, blue) * smooth(80.0, 110.0, lum)
-            floor = np.maximum(smooth(5.0, 14.0, change) * (1.0 - moonlit), 1.0 - smooth(1.10, 1.22, blue))
-            beside = np.where(ys < OFF_RUG_Y, 0.0, floor)      # the armchair is not blue; he sleeps on the cushion
-            warm = smooth(1.05, 1.30, r / np.maximum(b, 1.0)) * smooth(35.0, 45.0, r)
-            return np.where(off_rug, beside, warm * smooth(3.0, 10.0, resid))
         gr, br = g / np.maximum(r, 1.0), b / np.maximum(r, 1.0)
-        lit = smooth(55.0, 65.0, lum)
-        wide = np.maximum((1.0 - smooth(0.72, 0.80, gr)) * (1.0 - smooth(0.48, 0.58, br)) * smooth(55.0, 65.0, r)
-                          * smooth(6.0, 16.0, change), smooth(0.80, 0.86, br) * lit)
-        pale = np.maximum(smooth(0.86, 0.94, br) * (1.0 - smooth(200.0, 215.0, lum)), smooth(0.89, 0.93, br))
-        narrow = np.maximum((1.0 - smooth(0.68, 0.74, gr)) * (1.0 - smooth(0.44, 0.52, br)) * smooth(65.0, 75.0, r),
-                            pale * lit) * smooth(3.0, 10.0, resid)
+        tan = (1.0 - smooth(0.72, 0.80, gr)) * (1.0 - smooth(0.48, 0.58, br)) * smooth(55.0, 65.0, r)
+        colour = np.maximum(tan * smooth(6.0, 16.0, change), smooth(0.80, 0.86, br) * smooth(55.0, 65.0, lum))
         black = day.max(2) < 62
         near = np.zeros(len(xs), np.float32)
         for dx, dy in FUR_RING:
             near += black[np.clip(ys + dy, 0, H - 1), np.clip(xs + dx, 0, W - 1)]
-        return np.where(off_rug, wide, narrow) * smooth(0.0, 0.0625, near / len(FUR_RING))
+        return colour * smooth(0.0, 0.0625, near / len(FUR_RING))
 
-    def _light(self, day: np.ndarray, look: dict, room: dict) -> np.ndarray:
+    @staticmethod
+    def dog_on_rug(d: np.ndarray, plate: np.ndarray, sel: np.ndarray, unlike: np.ndarray,
+                   levels: np.ndarray | int) -> np.ndarray:
+        """1 = dog, 0 = room.  The track answers for nearly all pixels; at his edge,
+        where a frame number can be off by one, the pixel itself decides.  Black fur
+        needs no decision: it is darker than any shade and stays as it is."""
+        lw = np.array([0.299, 0.587, 0.114], np.float32)
+        lum = d @ lw
+        # his soft shadow is grey, not only the colour of the shade
+        scale = np.clip((lum + 1.0) / (plate @ lw + 1.0), 0.5, 1.06)[:, None]
+        unlike = np.minimum(unlike, np.abs(d - plate * scale).max(1))
+        br = d[:, 2] / np.maximum(d[:, 0], 1.0)
+        fur = 1.0 - smooth(0.50, 0.60, br)
+        pale = smooth(0.90, 0.97, br) * smooth(90.0, 120.0, lum)
+        w = smooth(18.0, 34.0, unlike) * np.maximum(fur, pale)        # what is cream is the sun on the rug
+        level = levels[sel] if isinstance(levels, np.ndarray) else np.full(len(w), levels, np.uint8)
+        return np.where(level > 191, 1.0, np.where(level < 64, 0.0, w)).astype(np.float32)
+
+    @staticmethod
+    def night_dog(day: np.ndarray, sel: np.ndarray, resid: np.ndarray, change: np.ndarray) -> np.ndarray:
+        """0..1: a pixel of the moonlight has a colour of the dog: anything that is not blue."""
+        ys, xs = np.nonzero(sel)
+        m = mean3(day.astype(np.float32))[sel]
+        r, b = m[:, 0], m[:, 2]
+        lum = m @ np.array([0.299, 0.587, 0.114], np.float32)
+        blue = (b + 1.0) / (r + 1.0)
+        moonlit = smooth(1.22, 1.34, blue) * smooth(80.0, 110.0, lum)
+        floor = np.maximum(smooth(5.0, 14.0, change) * (1.0 - moonlit), 1.0 - smooth(1.10, 1.22, blue))
+        warm = smooth(1.05, 1.30, r / np.maximum(b, 1.0)) * smooth(35.0, 45.0, r) * smooth(3.0, 10.0, resid)
+        # the armchair is not blue; he sleeps on the cushion
+        return np.where(ys < OFF_RUG_Y, 0.0, np.where(xs < OFF_RUG_X, floor, warm))
+
+    def _light(self, day: np.ndarray, look: dict, room: dict, levels: np.ndarray | int) -> np.ndarray:
         """sun removal -> LUT -> matrix+offset -> lightmap -> weather saturation and gain."""
         plate_look = look["type"] == "plate"
         sun_k = max(float(look.get("sun_weight", 0.0)), float(room.get("sun_attenuation", 0.0)))
-        src = self.remove_sun(day, sun_k, moon=plate_look) if sun_k > 0 else day
+        src = self.remove_sun(day, sun_k, moon=plate_look, levels=levels) if sun_k > 0 else day
         if look["type"] != "look":
             rgb = src.astype(np.float32)
         else:
@@ -392,7 +436,7 @@ class Kit:
         if key not in self._lit_plates:
             look = self.meta["looks"][look_name]
             self._lit_plates[key] = self._light(self.night_plate if look["type"] == "plate" else self.day_plate, look,
-                                                self.room(weather, look_name))
+                                                self.room(weather, look_name), 0)
         return self._lit_plates[key]
 
     def _look_float(self, clip_id: str, frame_index: int, day: np.ndarray, look_name: str,
@@ -401,7 +445,7 @@ class Kit:
         ltype = look["type"]
         if weather == "clear" and ltype != "look":
             return (day if ltype == "identity" else self.night_plate).astype(np.float32).copy(), False
-        rgb = self._light(day, look, self.room(weather, look_name))
+        rgb = self._light(day, look, self.room(weather, look_name), self.sun_levels(clip_id, frame_index))
         if ltype == "plate":
             x0, y0, x1, y1 = self.box
             matte = (np.max(cv2.absdiff(day, self.night_plate), axis=2)[y0:y1, x0:x1] > 40).astype(np.float32)
