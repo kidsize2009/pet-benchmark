@@ -26,6 +26,7 @@ NIGHT_LIGHT = {
              "saturation": 0.86, "lift": 12.0},
 }
 LUMA = np.array([0.299, 0.587, 0.114])
+CHAIR_ARM, CHAIR_SUN = (345, 845, 425, 955), 0.55       # box of the sunny arm; share of the sun that leaves it
 ROOMS = {
     "clear": {"gain": [1.0, 1.0, 1.0], "saturation": 1.0, "sun_attenuation": 0.0},
     "overcast": {"gain": [0.93, 0.95, 0.99], "saturation": 0.92, "sun_attenuation": 1.0},
@@ -98,12 +99,26 @@ def write_night_light(kit: dict, tex=None) -> None:
         }
 
 
+def soft_chair(ratio: np.ndarray) -> np.ndarray:
+    """The sunny side of the armchair's arm.  Taking all the sun off it left a flat pale
+    patch with a hard outline (seen in the store video, 29 Dec 2026), while the seat and
+    the back keep their light.  Only a part of the sun leaves it now, with a soft edge."""
+    x0, y0, x1, y1 = CHAIR_ARM
+    logs, where = np.log(np.clip(ratio, 0.05, 1.0)).astype(np.float32), np.zeros(ratio.shape[:2], np.float32)
+    where[y0:y1, x0:x1] = 1.0
+    where = cv2.GaussianBlur(where, (0, 0), 2.0)[..., None]
+    soft = cv2.GaussianBlur(logs, (0, 0), 2.5) * CHAIR_SUN
+    return np.exp(logs * (1.0 - where) + soft * where)
+
+
 def main() -> None:
     path = C.KIT_DIR / "light_kit.json"
     kit = json.loads(path.read_text(encoding="utf-8"))
     day = C.load_rgb(C.PACK / "bg_day.png")
     nosun = np.clip(np.rint(N.build(day)[0]), 0, 255)
     ratio = np.clip((nosun + 1.0) / (day.astype(np.float32) + 1.0), 0.0, 1.0)
+    full = ratio                                             # the moon map is made from the full removal
+    ratio = soft_chair(np.rint(ratio * 255.0) / 255.0)
     C.save_rgb(C.TEX_DIR / "sunmap.png", np.rint(ratio * 255.0).astype(np.uint8))
     kit["sun_map"] = {
         "file": "textures/sunmap.png", "width": C.W, "height": C.H,
@@ -117,7 +132,7 @@ def main() -> None:
                        "smoothstep": [14.0, 40.0], "dog_keep": 0.65},
     }
     night = C.load_rgb(C.PACK / "bg_night.png")
-    C.save_rgb(C.TEX_DIR / "moonmap.png", np.rint(night_ratio(day, nosun, ratio, night) * 255.0).astype(np.uint8))
+    C.save_rgb(C.TEX_DIR / "moonmap.png", np.rint(night_ratio(day, nosun, full, night) * 255.0).astype(np.uint8))
     kit["moon_map"] = {**kit["sun_map"], "file": "textures/moonmap.png",
                        "formula": "the same for the NIGHT frame against night_plate; used at night in every weather except clear"}
     write_night_light(kit)
