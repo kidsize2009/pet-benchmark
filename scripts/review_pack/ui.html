@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Проверка роликов PawScreen</title>
+<style>
+:root{--bg:#1c1c1d;--panel:#262628;--line:#3a3a3d;--text:#ececec;--dim:#a5a5aa;--ok:#4fae6a;--bad:#e0604f;--mid:#e0a63c;--focus:#7db4ff}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.4 system-ui,"Segoe UI",sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 380px;overflow:hidden}
+button{font:inherit;color:inherit;background:#333336;border:1px solid var(--line);border-radius:7px;padding:6px 11px;cursor:pointer}
+button:hover{background:#3d3d41}
+button:focus-visible,textarea:focus-visible,.row:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+main{display:flex;flex-direction:column;min-width:0;height:100vh;padding:10px 12px 8px;gap:8px}
+#stage{flex:1;min-height:0;position:relative;display:flex;justify-content:center;align-items:center}
+canvas{display:block;background:#000;cursor:grab;touch-action:none}
+canvas.drag{cursor:grabbing}
+#labels{position:absolute;pointer-events:none}
+#labels span{position:absolute;top:8px;transform:translateX(-50%);background:rgba(20,20,20,.72);padding:2px 10px;border-radius:6px;font-size:14px;white-space:nowrap}
+#busy{position:absolute;color:var(--dim)}
+#bar{height:30px;position:relative;background:#2c2c2f;border-radius:6px;cursor:pointer;overflow:hidden;flex:none}
+#bar .side{position:absolute;top:0;bottom:0;background:#454549}
+#bar .seam{position:absolute;top:0;bottom:0;width:2px;background:#fff}
+#bar .mark{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--mid)}
+#bar .head{position:absolute;top:0;bottom:0;width:2px;background:var(--focus)}
+#ctl{display:flex;gap:7px;align-items:center;flex-wrap:wrap;flex:none}
+#ctl .sp{flex:1}
+#clock{font-variant-numeric:tabular-nums;color:var(--dim);min-width:150px}
+kbd{font:12px/1 system-ui;border:1px solid #55555a;border-radius:4px;padding:1px 5px;color:var(--dim);margin-left:5px}
+aside{background:var(--panel);border-left:1px solid var(--line);height:100vh;display:flex;flex-direction:column;min-height:0}
+#tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:10px 12px 8px}
+#tabs button{padding:7px 4px;font-size:14px;line-height:1.25}
+#tabs button[aria-pressed=true]{background:#4a5a72;border-color:#6b83a8}
+#tabs small{display:block;color:var(--dim)}
+#card{padding:6px 14px 12px;border-bottom:1px solid var(--line);flex:none}
+h1{font-size:19px;line-height:1.25;margin:4px 0 2px}
+#meta{color:var(--dim);font-size:13px}
+#note{margin:9px 0 0;padding:9px 11px;border-radius:7px;background:#323236}
+#note b{display:block;margin-bottom:2px}
+#note.l3 b{color:#ff9385}#note.l2 b{color:#f3c066}#note.l1 b{color:var(--dim)}
+#note button{padding:2px 9px;margin:7px 6px 0 0;font-size:14px}
+#verdict{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:11px 0 0}
+#verdict button{padding:11px 4px;font-weight:600}
+#verdict .ok{grid-column:1/3}
+#verdict [aria-pressed=true] kbd{color:inherit;border-color:currentColor}
+#verdict .ok[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#0b1a10}
+#verdict .bad[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#200704}
+#verdict .mid[aria-pressed=true]{background:var(--mid);border-color:var(--mid);color:#201400}
+#more{margin-top:10px}
+#chips{display:flex;flex-wrap:wrap;gap:6px}
+#chips button{padding:3px 9px;font-size:13.5px}
+#chips button[aria-pressed=true]{background:#5a4a2a;border-color:var(--mid)}
+textarea{width:100%;margin-top:8px;background:#1f1f21;color:inherit;border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:inherit;resize:none;height:56px}
+#go{width:100%;margin-top:7px}
+#list{flex:1;overflow:auto;padding:6px 8px 20px}
+.row{display:grid;grid-template-columns:74px 1fr 12px;gap:9px;align-items:center;padding:5px 6px;border-radius:7px;cursor:pointer}
+.row:hover{background:#313134}
+.row[aria-current=true]{background:#3b4657}
+.row b{width:74px;height:46px;border-radius:4px;background:#111 no-repeat;display:block}
+.row span{font-size:14px;line-height:1.25}
+.row small{color:var(--dim);display:block;font-size:12px}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid #5b5b60}
+.dot.годен{background:var(--ok);border-color:var(--ok)}
+.dot.брак{background:var(--bad);border-color:var(--bad)}
+.dot.с{background:var(--mid);border-color:var(--mid)}
+#lost{display:none;background:#7a2a20;padding:9px 14px}
+#done{display:none;background:#274a33;padding:9px 14px}
+</style>
+</head>
+<body>
+<main>
+  <div id="stage"><canvas id="cv"></canvas><div id="labels"></div><div id="busy">Загружаю…</div></div>
+  <div id="bar" title="Нажмите, чтобы перейти"></div>
+  <div id="ctl">
+    <button id="play">Пауза<kbd>пробел</kbd></button>
+    <button id="back" title="Кадр назад">◀<kbd>←</kbd></button>
+    <button id="fwd" title="Кадр вперёд">▶<kbd>→</kbd></button>
+    <button id="speed">Скорость 1×<kbd>X</kbd></button>
+    <button id="zoom">Ближе к собаке<kbd>Z</kbd></button>
+    <span id="clock"></span><span class="sp"></span>
+    <button id="prev">Назад<kbd>↑</kbd></button>
+    <button id="next">Дальше<kbd>↓</kbd></button>
+  </div>
+</main>
+<aside>
+  <div id="lost">Оценки не сохраняются на диск: окно с программой закрыто. Запустите её снова, страницу не закрывайте.</div>
+  <div id="done">Всё просмотрено. Напишите в чат: «ролики проверил».</div>
+  <div id="tabs"></div>
+  <div id="card">
+    <h1 id="title"></h1><div id="meta"></div>
+    <div id="note"></div>
+    <div id="verdict">
+      <button class="ok" data-v="годен">Годен<kbd>1</kbd></button>
+      <button class="bad" data-v="брак">Брак<kbd>2</kbd></button>
+      <button class="mid" data-v="с оговоркой">С оговоркой<kbd>3</kbd></button>
+    </div>
+    <div id="more"><div id="chips"></div>
+      <textarea id="text" placeholder="Что не так (можно не писать)"></textarea>
+      <button id="go">Сохранить и дальше<kbd>Enter</kbd></button></div>
+  </div>
+  <div id="list"></div>
+</aside>
+<script>
+const FPS=24,W=720,H=1280,$=id=>document.getElementById(id);
+const ROOM={morning:"Утро",day:"День",evening:"Вечер",night:"Ночь",overcast:"Пасмурно",rain:"Дождь",dusk:"Сумерки",lamp:"Лампа"};
+const DEFECTS=["рывок на стыке","голова","хвост","лапы","лишнее на теле","фон или мебель","цвет или свет","предмет","не похож на Микки"];
+const LEVEL={3:"Советую убрать",2:"Решать вам",1:"Мелочь"};
+const cv=$("cv"),ctx=cv.getContext("2d",{alpha:false});
+let items=[],verdicts={},tab="first",cur=null,video=null,view={x:0,y:0,w:W},speed=1,zoomed=false,cw=0,ch=0,playing=true,pending={};
+const cache=new Map();
+try{pending=JSON.parse(localStorage.getItem("pending")||"{}")}catch{}
+
+const groups={first:["Сначала это",i=>i.level>0],rest:["Остальные",i=>i.pass===1&&!i.level],light:["Свет и погода",i=>i.pass===2&&!i.level]};
+const inTab=t=>items.filter(groups[t][1]).sort((a,b)=>b.level-a.level);
+
+function layout(){
+  if(!cur)return;
+  const s=$("stage"),n=cur.rooms.length,gap=6,dpr=devicePixelRatio||1;
+  let w=(s.clientWidth-gap*(n-1))/n,h=w*H/W;
+  if(h>s.clientHeight){h=s.clientHeight;w=h*W/H}
+  cw=Math.floor(w);ch=Math.floor(h);
+  cv.style.width=cw*n+gap*(n-1)+"px";cv.style.height=ch+"px";
+  cv.width=(cw*n+gap*(n-1))*dpr;cv.height=ch*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality="high";
+  const L=$("labels");L.style.width=cv.style.width;L.style.height=ch+"px";L.replaceChildren(...cur.rooms.map((r,i)=>{const e=document.createElement("span");e.textContent=ROOM[r];e.style.left=i*(cw+gap)+cw/2+"px";return e}));
+  draw();
+}
+function draw(){
+  if(!video||video.readyState<2)return;
+  $("busy").hidden=true;
+  const h=view.w*H/W;
+  ctx.fillStyle="#1c1c1d";ctx.fillRect(0,0,cv.width,cv.height);
+  cur.rooms.forEach((_,i)=>ctx.drawImage(video,i*W+view.x,view.y,view.w,h,i*(cw+6),0,cw,ch));
+  tick();
+}
+const frame=()=>Math.min(total()-1,Math.floor(video.currentTime*FPS+.01));
+const total=()=>cur.pre+cur.frames+cur.post;
+function tick(){
+  const f=frame(),head=$("bar").querySelector(".head");
+  if(head)head.style.left=100*(f+.5)/total()+"%";
+  const t=(f-cur.pre)/FPS,part=f<cur.pre?"до ролика":f>=cur.pre+cur.frames?"после ролика":t.toFixed(1).replace(".",",")+" с из "+(cur.frames/FPS).toFixed(1).replace(".",",");
+  $("clock").textContent=part+"  ·  кадр "+(f-cur.pre);
+}
+function pump(v){
+  const step=()=>{if(v!==video)return;draw();v.requestVideoFrameCallback?v.requestVideoFrameCallback(step):requestAnimationFrame(step)};
+  v.requestVideoFrameCallback?v.requestVideoFrameCallback(step):requestAnimationFrame(step);
+}
+function getVideo(item){
+  let v=cache.get(item.key);
+  if(!v){v=document.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;v.preload="auto";v.src=item.file;v.addEventListener("seeked",()=>v===video&&draw());v.addEventListener("loadeddata",()=>{if(v===video){$("busy").hidden=true;draw()}});v.addEventListener("error",()=>{if(v===video){$("busy").hidden=false;$("busy").textContent="Видео не открылось"}})}
+  cache.delete(item.key);cache.set(item.key,v);
+  while(cache.size>4){const k=cache.keys().next().value,o=cache.get(k);cache.delete(k);o.removeAttribute("src");o.load()}
+  return v;
+}
+function setView(w,cx,cy){w=Math.max(120,Math.min(W,w));const h=w*H/W;view={w,x:Math.max(0,Math.min(W-w,cx-w/2)),y:Math.max(0,Math.min(H-h,cy-h/2))};zoomed=w<W-1;$("zoom").firstChild.textContent=zoomed?"Вся комната":"Ближе к собаке";draw()}
+function toDog(){const[x,y,s]=cur.box;setView(s,x+s/2,y+s/2)}
+function open(item){
+  if(video)video.pause();
+  cur=item;video=getVideo(item);video.currentTime=0;video.playbackRate=speed;$("busy").textContent="Загружаю…";$("busy").hidden=video.readyState>=2;
+  zoomed?toDog():setView(W,W/2,H/2);
+  layout();card();bar();list();pump(video);play(true);
+  location.hash=item.key;
+  const l=inTab(tab),n=l[l.indexOf(item)+1];if(n)getVideo(n),getVideo(item);
+}
+function play(on){playing=on;on?video.play().catch(()=>{}):video.pause();$("play").firstChild.textContent=on?"Пауза":"Пуск"}
+function step(d){play(false);const n=total();video.currentTime=(((frame()+d)%n+n)%n+.5)/FPS}
+function seek(f){play(false);video.currentTime=(Math.max(0,Math.min(total()-1,Math.round(f)))+.5)/FPS}
+function move(d){const l=inTab(tab),n=l[l.indexOf(cur)+d];if(n)open(n);else if(d>0){const order=["first","rest","light"],t=order.find(t=>inTab(t).some(i=>!verdicts[i.key]));if(t){tab=t;tabs();open(inTab(t).find(i=>!verdicts[i.key]))}}}
+function bar(){
+  const b=$("bar"),n=total(),el=(c,l,w)=>{const e=document.createElement("i");e.className=c;e.style.left=l+"%";if(w!=null)e.style.width=w+"%";return e},out=[];
+  if(cur.pre)out.push(el("side",0,100*cur.pre/n),el("seam",100*cur.pre/n));
+  if(cur.post)out.push(el("side",100*(cur.pre+cur.frames)/n,100*cur.post/n),el("seam",100*(cur.pre+cur.frames)/n));
+  (cur.at||[]).forEach(t=>out.push(el("mark",100*(cur.pre+t*FPS)/n)));
+  out.push(el("head",0));b.replaceChildren(...out);
+}
+function card(){
+  const v=verdicts[cur.key]||{};
+  $("title").textContent=cur.title;
+  $("meta").textContent=cur.id.replace("MK-","")+" · "+(cur.pass===2?"погода и вечерний свет рисует телефон":cur.pre?"в начале и в конце кусочек соседнего ролика, белая черта = стык":"");
+  const N=$("note");N.hidden=!cur.level;N.className="l"+cur.level;N.replaceChildren();
+  if(cur.level){const b=document.createElement("b");b.textContent=LEVEL[cur.level];N.append(b,cur.text);N.append(document.createElement("br"));(cur.at||[]).forEach(t=>{const e=document.createElement("button");e.textContent=String(t).replace(".",",")+" с";e.onclick=()=>seek(cur.pre+t*FPS);N.append(e)})}
+  document.querySelectorAll("#verdict button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v.verdict));
+  $("more").hidden=!v.verdict||v.verdict==="годен";
+  $("chips").replaceChildren(...DEFECTS.concat(cur.rooms.length>1?cur.rooms.map(r=>"только "+ROOM[r].toLowerCase()):[]).map(d=>{const e=document.createElement("button");e.textContent=d;e.setAttribute("aria-pressed",(v.defects||[]).includes(d));e.onclick=()=>{const s=new Set(verdicts[cur.key].defects||[]);s.has(d)?s.delete(d):s.add(d);save({...verdicts[cur.key],defects:[...s]});card()};return e}));
+  $("text").value=v.text||"";
+}
+function give(v){
+  const old=verdicts[cur.key]||{};
+  save({verdict:v,defects:v==="годен"?[]:old.defects||[],text:v==="годен"?"":old.text||"",at:new Date().toISOString(),clips:cur.clips});
+  if(v==="годен"){card();list();setTimeout(()=>move(1),140)}else{card();list()}
+}
+function save(record){
+  const key=cur.key;if(record)verdicts[key]=record;else delete verdicts[key];
+  pending[key]=record||null;keep();flush();tabs();list();
+}
+function keep(){try{localStorage.setItem("pending",JSON.stringify(pending));localStorage.setItem("verdicts",JSON.stringify(verdicts))}catch{}}
+let flushing=false;
+async function flush(){
+  if(flushing)return;flushing=true;
+  for(const key of Object.keys(pending)){
+    const record=pending[key];
+    try{const r=await fetch("/api/verdicts",{method:"POST",body:JSON.stringify({key,record})});if(!r.ok)throw 0;if(pending[key]===record)delete pending[key];$("lost").style.display="none"}
+    catch{$("lost").style.display="block";break}
+  }
+  keep();flushing=false;
+}
+setInterval(()=>Object.keys(pending).length&&flush(),4000);
+function tabs(){
+  $("tabs").replaceChildren(...Object.keys(groups).map(t=>{const l=inTab(t),e=document.createElement("button"),s=document.createElement("small");e.textContent=groups[t][0];s.textContent=l.filter(i=>verdicts[i.key]).length+" из "+l.length;e.append(s);e.setAttribute("aria-pressed",t===tab);e.onclick=()=>{tab=t;tabs();open(l.find(i=>!verdicts[i.key])||l[0])};return e}));
+  $("done").style.display=items.every(i=>verdicts[i.key])?"block":"none";
+}
+let shown="";
+function list(){
+  const l=inTab(tab),L=$("list");
+  if(shown!==tab){shown=tab;L.replaceChildren(...l.map(i=>{const r=document.createElement("div");r.className="row";r.dataset.key=i.key;r.tabIndex=-1;const im=document.createElement("b"),n=i.rooms.length;im.style.backgroundImage=`url(${i.thumb})`;im.style.backgroundSize=n*100+"% auto";im.style.backgroundPosition=(n>1?100/(n-1):0)+"% 90%";const s=document.createElement("span");s.textContent=i.title;const m=document.createElement("small");m.textContent=i.level?LEVEL[i.level]+(i.pass===2?", свет":""):i.id.replace("MK-","");s.append(m);const d=document.createElement("i");r.append(im,s,d);r.onclick=()=>open(i);return r}))}
+  for(const r of L.children){const v=verdicts[r.dataset.key];r.lastChild.className="dot "+(v?v.verdict.split(" ")[0]:"");const c=r.dataset.key===cur.key;r.setAttribute("aria-current",c);if(c)r.scrollIntoView({block:"nearest"})}
+}
+$("bar").onclick=e=>{const r=$("bar").getBoundingClientRect();seek((e.clientX-r.left)/r.width*total()-.5)};
+$("play").onclick=()=>play(!playing);$("back").onclick=()=>step(-1);$("fwd").onclick=()=>step(1);$("prev").onclick=()=>move(-1);$("next").onclick=()=>move(1);
+$("speed").onclick=()=>{speed=speed===1?.5:speed===.5?.25:1;video.playbackRate=speed;$("speed").firstChild.textContent="Скорость "+String(speed).replace(".",",")+"×"};
+$("zoom").onclick=()=>zoomed?setView(W,W/2,H/2):toDog();
+$("go").onclick=()=>finish();
+function finish(){if(verdicts[cur.key]){save({...verdicts[cur.key],text:$("text").value.trim()})}$("text").blur();move(1)}
+$("text").onchange=()=>verdicts[cur.key]&&save({...verdicts[cur.key],text:$("text").value.trim()});
+document.querySelectorAll("#verdict button").forEach(b=>b.onclick=()=>{b.blur();give(b.dataset.v)});
+addEventListener("keydown",e=>{
+  if(e.target===$("text")){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();finish()}if(e.key==="Escape")$("text").blur();return}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k={Digit1:()=>give("годен"),Numpad1:()=>give("годен"),Digit2:()=>give("брак"),Numpad2:()=>give("брак"),Digit3:()=>give("с оговоркой"),Numpad3:()=>give("с оговоркой"),Digit0:()=>{save(null);card()},Space:()=>play(!playing),ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),ArrowUp:()=>move(-1),ArrowDown:()=>move(1),KeyZ:()=>$("zoom").click(),KeyX:()=>$("speed").click(),Enter:()=>verdicts[cur.key]&&finish()}[e.code];
+  if(k){e.preventDefault();k()}
+});
+function at(e){const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)%(cw+6),py=e.clientY-r.top;return[view.x+Math.min(px,cw)/cw*view.w,view.y+py/ch*view.w*H/W]}
+cv.addEventListener("wheel",e=>{e.preventDefault();const[x,y]=at(e),w=Math.max(120,Math.min(W,view.w*Math.exp(e.deltaY*.0012))),k=w/view.w;setView(w,x+(view.x+view.w/2-x)*k,y+(view.y+view.w*H/W/2-y)*k)},{passive:false});
+let drag=null;
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY,view.x+view.w/2,view.y+view.w*H/W/2];cv.setPointerCapture(e.pointerId);cv.classList.add("drag")};
+cv.onpointermove=e=>{if(drag){const k=view.w/cw;setView(view.w,drag[2]-(e.clientX-drag[0])*k,drag[3]-(e.clientY-drag[1])*k)}};
+cv.onpointerup=cv.onpointercancel=()=>{drag=null;cv.classList.remove("drag")};
+cv.ondblclick=()=>setView(W,W/2,H/2);
+addEventListener("resize",layout);
+(async()=>{
+  items=(await(await fetch("index.json")).json()).items;
+  let local={};try{local=JSON.parse(localStorage.getItem("verdicts")||"{}")}catch{}
+  verdicts=await(await fetch("/api/verdicts")).json();
+  for(const k of Object.keys(pending))pending[k]?verdicts[k]=pending[k]:delete verdicts[k];
+  const want=items.find(i=>i.key===location.hash.slice(1)),free=t=>inTab(t).find(i=>!verdicts[i.key]);
+  if(want)tab=Object.keys(groups).find(t=>groups[t][1](want));else tab=["first","rest","light"].find(free)||"first";
+  tabs();open(want||free(tab)||inTab(tab)[0]);
+})().catch(e=>{$("busy").textContent="Не удалось открыть список роликов: "+e});
+</script>
+</body>
+</html>
