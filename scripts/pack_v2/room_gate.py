@@ -163,7 +163,7 @@ def _blur_small(arr, small_w, small_h, sigma_small):
 
 
 def measure_clip(path, plate_path, rect=None, loop=False, window_mask_path=None,
-                 frame_count=None, limits=None):
+                 frame_count=None, limits=None, mask_samples=None):
     """Measure one finished clip against its phase plate on static room pixels."""
     w, h = _probe_size(path)
     plate = load_plate(plate_path, rect, w, h)
@@ -178,7 +178,7 @@ def measure_clip(path, plate_path, rect=None, loop=False, window_mask_path=None,
     if n < 1:
         raise RuntimeError(f"no frames in {path}")
     idxs = sorted(set(int(round(x)) for x in np.linspace(
-        max(0, int(n * 0.08)), max(1, int(n * 0.92) - 1), MASK_SAMPLES)))
+        max(0, int(n * 0.08)), max(1, int(n * 0.92) - 1), mask_samples or MASK_SAMPLES)))
     idxs = [min(max(0, i), n - 1) for i in idxs]
     mask_samples = list(_decode_frames(path, w, h, "bt709", select=idxs))
     lums = np.stack([_luma(f) for f in mask_samples], 0)
@@ -306,10 +306,11 @@ def measure_clip(path, plate_path, rect=None, loop=False, window_mask_path=None,
 
 
 def check_clip(path, plate_path, rect=None, loop=False, window_mask_path=None,
-               fail=True, label=None, limits=None, frame_count=None):
+               fail=True, label=None, limits=None, frame_count=None,
+               mask_samples=None):
     rep = measure_clip(path, plate_path, rect=rect, loop=loop,
                        window_mask_path=window_mask_path, limits=limits,
-                       frame_count=frame_count)
+                       frame_count=frame_count, mask_samples=mask_samples)
     name = label or os.path.basename(path)
     print(f"ROOM GATE {name}: signed {rep['signed_room_error_max']} "
           f"step {rep['room_step_max']} loop {rep['room_first_last_max']} "

@@ -2,6 +2,8 @@
 
 **Before a pack goes into the app, run `final-checks.md`: every error that was found on the phone after Mikki's pack was "ready".**
 
+**Finished clips (new, repaired, rebuilt) go through `clip-review.md`: room against the plate x5, whole outline at 3x, joins.**
+
 ## How you look at a clip (every take, before the review page)
 Write helper scripts in `scripts/qa/` (or `build/` for one-offs), output into the batch folder. If the agent cannot view images, say so in the report and list the exact files (strips, crops, pairs) for a human or Claude in chat; never claim a visual check that was not done.
 1. **Animal crop strip:** frames 0, 30, 48, 60, 72, 90, last (121 frames at 24 fps for 5 s) cropped around the animal at 1:1, one row per take. Open it with Read. For two providers or two versions: one row each, same crop.

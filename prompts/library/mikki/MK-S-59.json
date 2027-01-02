@@ -3,11 +3,11 @@
   "animal": "mikki",
   "type": "idle",
   "anchor": "night_donut",
-  "start": "out/loops-20/anchors3/MK-S-59b_anchor.png",
-  "end": "out/loops-20/anchors3/MK-S-59b_anchor.png",
+  "start": "out/retakes-0138/anchors/MK-S-59_from_S-67A.png",
+  "end": "out/retakes-0138/anchors/MK-S-59_from_S-67A.png",
   "duration": 5,
   "family": "donut",
-  "status": "якорь",
+  "status": "годен",
   "registry": null,
   "place": "cushion",
   "versions": [
@@ -44,6 +44,16 @@
       "full_prompt": "Mikki sleeps curled in a tight ring on the cushion, nose tucked under the tail, eyes closed. Slow, deep breathing: the ribcage rises and falls; one ear twitches once; the tip of the tail flicks once. The body stays curled in the same ring the whole time and the head stays tucked; the dog does not stretch, uncurl or lift its head. The action unfolds slowly in the middle of the clip, and in the last second the dog is back in exactly the starting pose. The room stays dark with the same night lighting; nothing gets brighter. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
       "why": "v3 draft (not generated): v1/v2 described only a pose, so Seedance invented the movement - MK-S-59_fal fully uncurls at f56-66 and curls back within ~1 s. v3 names the only allowed motion (breathing, one ear twitch, one tail-tip flick) and forbids stretching, uncurling and lifting the head. Pavel accepted the v2 takes.",
       "status_note": "Pavel accepted the v2 takes"
+    },
+    {
+      "v": 4,
+      "date": "2026-12-31",
+      "action": "Mikki sleeps curled up in a ring on the cushion, his head lying on its side, his eyes closed. Slow, deep breathing: his back and side rise and fall gently three times. Once his upper ear twitches, and once his nose wiggles a little, as if he smells something nice in a dream. His eyes stay closed. His head stays lying in the same place and his body stays curled in the same ring the whole time; he does not lift his head, uncurl, stretch or turn over. No visible breath, steam or mist in the air.",
+      "suffix_ids": [
+        "loop_night@1"
+      ],
+      "full_prompt": "Mikki sleeps curled up in a ring on the cushion, his head lying on its side, his eyes closed. Slow, deep breathing: his back and side rise and fall gently three times. Once his upper ear twitches, and once his nose wiggles a little, as if he smells something nice in a dream. His eyes stay closed. His head stays lying in the same place and his body stays curled in the same ring the whole time; he does not lift his head, uncurl, stretch or turn over. No visible breath, steam or mist in the air. The room stays dark with the same night lighting; nothing gets brighter. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. All four paws stay on the cushion. Movements are slow, smooth and natural, no sudden snaps. The dog begins in the exact pose of the first frame and settles smoothly into the exact pose of the final frame.",
+      "why": "Retake (Pavel, 31 Dec: retake and choose). The old anchor was a pasted, smaller picture. The new pose is the still end of MK-S-67 take A, so the size is real and the loop joins the curl-up clip."
     }
   ],
   "takes": [
@@ -56,10 +66,10 @@
       "cost": 1.517,
       "sha256": "207efb2106086ff00c7206a5290ab81eb5715d211de1e4bb77f03e9f0f011160",
       "drift": "area 0.0%..+12.36% (f48), head reliable 0%; FAIL (limit 7%) - body uncurls mid-clip",
-      "verdict": "годен",
+      "verdict": "с оговоркой",
       "defects": [],
       "verdict_reviewer": "Pavel",
-      "verdict_at": "2026-12-14T16:44:28.222Z",
+      "verdict_at": "2026-12-31T15:00:00.151Z",
       "flags": {
         "jerks": null,
         "ramp": null,
@@ -67,8 +77,14 @@
         "return_to_anchor": null
       },
       "note": "generated 2026-12-14T14:53:09.685Z; run=loops20-stage3b; attempt=1; fal does not report a cost, estimate used",
-      "verdict_comment": "",
-      "pack_variant": true
+      "verdict_comment": "давай так же переснимем и выберем",
+      "pack_variant": true,
+      "previous_verdict": {
+        "verdict": "годен",
+        "at": "2026-12-14T16:44:28.222Z",
+        "comment": ""
+      },
+      "verdict_source": "out/review_0137/verdicts.json (full review of pack 0.1.37, 31 Dec 2026)"
     },
     {
       "v": 1,
@@ -79,11 +95,11 @@
       "cost": 1.512,
       "sha256": "998e0c28a2e3dc474c5a333bbeb9d9ec4fb3f7f8073d1586cdeeae4b4269ae96",
       "drift": "",
-      "verdict": "годен",
+      "verdict": "с оговоркой",
       "defects": [],
       "verdict_reviewer": "Pavel",
-      "verdict_at": "2026-12-14T16:48:18.780Z",
-      "verdict_comment": "",
+      "verdict_at": "2026-12-31T14:59:21.360Z",
+      "verdict_comment": "давай так же переснимем и выберем",
       "flags": {
         "jerks": null,
         "ramp": null,
@@ -91,7 +107,73 @@
         "return_to_anchor": null
       },
       "note": "generated 2026-12-14T14:23:50.640Z; run=loops20-stage3b; duration=5s; completed after the 3b switch",
-      "pack_variant": true
+      "pack_variant": true,
+      "previous_verdict": {
+        "verdict": "годен",
+        "at": "2026-12-14T16:48:18.780Z",
+        "comment": ""
+      },
+      "verdict_source": "out/review_0137/verdicts.json (full review of pack 0.1.37, 31 Dec 2026)"
+    },
+    {
+      "v": 4,
+      "run": "out/retakes-0138/20261231T172748",
+      "file": "out/retakes-0138/raw/MK-S-59_v4a.mp4",
+      "prediction_id": "mazf4q6jwsrmr0d2smj9tj98dc",
+      "cost": 0.9,
+      "verdict": "годен",
+      "defects": [],
+      "start_input": "out/retakes-0138/20261231T172748/inputs/MK-S-59_from_S-67A_night_11accc68_prepared.png",
+      "end_input": "out/retakes-0138/20261231T172748/inputs/MK-S-59_from_S-67A_night_11accc68_prepared.png",
+      "start_input_original": "out/retakes-0138/anchors/MK-S-59_from_S-67A.png",
+      "end_input_original": "out/retakes-0138/anchors/MK-S-59_from_S-67A.png",
+      "input_prepare_json": [
+        "out/retakes-0138/20261231T172748/inputs/MK-S-59_from_S-67A_night_11accc68_prepared.json"
+      ],
+      "note": "generated 2026-12-31T17:31:00.339Z; run=retakes-0138-l1; attempt=1; provider did not report cost; estimate used; inputs prepared: start out/retakes-0138/anchors/MK-S-59_from_S-67A.png -> out/retakes-0138/20261231T172748/inputs/MK-S-59_from_S-67A_night_11accc68_prepared.png (preshrink), end out/retakes-0138/anchors/MK-S-59_from_S-67A.png -> out/retakes-0138/20261231T172748/inputs/MK-S-59_from_S-67A_night_11accc68_prepared.png (preshrink)",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-31T18:04:00.000Z",
+      "verdict_source": "chat, 31 Dec 2026: оба дубля",
+      "verdict_comment": "",
+      "label": "А",
+      "pack_variant": true,
+      "file_original": "out/retakes-0138/20261231T172748/MK-S-59.mp4"
+    },
+    {
+      "v": 4,
+      "run": "out/retakes-0138/20261231T173709",
+      "file": "out/retakes-0138/raw/MK-S-59_v4b.mp4",
+      "prediction_id": "wqr3shq2anrmy0d2smpv7491cg",
+      "cost": 0.9,
+      "verdict": "годен",
+      "defects": [],
+      "start_input": "out/retakes-0138/20261231T173709/inputs/MK-S-59_from_S-67A_night_11accc68_prepared.png",
+      "end_input": "out/retakes-0138/20261231T173709/inputs/MK-S-59_from_S-67A_night_11accc68_prepared.png",
+      "start_input_original": "out/retakes-0138/anchors/MK-S-59_from_S-67A.png",
+      "end_input_original": "out/retakes-0138/anchors/MK-S-59_from_S-67A.png",
+      "input_prepare_json": [
+        "out/retakes-0138/20261231T173709/inputs/MK-S-59_from_S-67A_night_11accc68_prepared.json"
+      ],
+      "note": "generated 2026-12-31T17:39:58.160Z; run=retakes-0138-l2; attempt=1; provider did not report cost; estimate used; inputs prepared: start out/retakes-0138/anchors/MK-S-59_from_S-67A.png -> out/retakes-0138/20261231T173709/inputs/MK-S-59_from_S-67A_night_11accc68_prepared.png (preshrink), end out/retakes-0138/anchors/MK-S-59_from_S-67A.png -> out/retakes-0138/20261231T173709/inputs/MK-S-59_from_S-67A_night_11accc68_prepared.png (preshrink)",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-31T18:04:00.000Z",
+      "verdict_source": "chat, 31 Dec 2026: оба дубля",
+      "verdict_comment": "",
+      "label": "Б",
+      "pack_variant": true,
+      "file_original": "out/retakes-0138/20261231T173709/MK-S-59.mp4"
     }
   ],
   "anchor_candidates": [
@@ -114,5 +196,18 @@
   "anchor_size_gate": "scripts/qa/dog_size.mjs",
   "anchor_size_reference": "out/loops-20/size_reference.json",
   "anchor_size_sheet": "out/loops-20/anchors3_sheet.jpg",
-  "pack_variant_note": "both provider takes kept as pack variants (Pavel, 14 Dec): 2 takes marked"
+  "pack_variant_note": "both provider takes kept as pack variants (Pavel, 14 Dec): 2 takes marked",
+  "start_history": [
+    {
+      "until": "2026-12-31",
+      "start": "out/loops-20/anchors3/MK-S-59b_anchor.png",
+      "end": "out/loops-20/anchors3/MK-S-59b_anchor.png",
+      "note": "replaced by the still end of a birth clip (MK-S-67, take A)"
+    }
+  ],
+  "anchor_from": {
+    "clip": "MK-S-67, take A",
+    "tool": "scripts/anchors/anchor_from_birth.py",
+    "info": "out/retakes-0138/anchors/MK-S-59_from_S-67A.json"
+  }
 }

@@ -131,6 +131,22 @@ changed its size when the app went from one take to the other. The manifest now
 writes the pose `<anchor>_b` for them. A new take made from a new anchor picture
 goes into that list.
 
+## Retakes for 0.1.38 (31 Dec 2026)
+
+Ten takes born from accepted frames (`anchors.md`, section 2) replace eight old ones. They
+are built with `simple_profile.py --jobs scripts/pack_v2/data/jobs_0138.json` into
+`out/retakes-0138/pack/` and put into the app by hand; the full builder still makes v2.2.4.
+Job options added for them:
+
+* `rect`: the patch chosen by hand, with its own colour offset measured inside the patch;
+* `levelEveryFrame`: the room level is held in every frame, with a fixed fine grain before
+  the 8-bit rounding (room step 0.2-0.5 instead of up to 0.85);
+* `bookendAnchor`: all loops of a pose and the movement into it share one picture;
+* `maskSamples`, `gateLimits`, `crf`.
+
+Raw files have one name per take (`MK-S-59_v4a.mp4`): the verdict gate finds a take by its
+file name.
+
 ## Checks run by the builder
 
 * `verdict_gate.check_manifest`: library-only allowlist for every enabled clip;

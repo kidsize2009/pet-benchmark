@@ -378,10 +378,10 @@ def _trial_offset(aligned, plate, room):
     return np.clip(acc, -16, 16).astype(np.float32)
 
 
-def _offset_and_room(raw, p, phase, plate, n, ratio=None):
+def _offset_and_room(raw, p, phase, plate, n, ratio=None, samples=12):
     lo = min(EXPOSURE, max(0, n - 1))
     hi = max(lo + 1, n - EXPOSURE)
-    idxs = sorted(set(int(round(x)) for x in np.linspace(lo, hi - 1, 12)))
+    idxs = sorted(set(int(round(x)) for x in np.linspace(lo, hi - 1, samples)))
     idxs = [min(max(0, i), n - 1) for i in idxs]
     frs = _decode_raw_selected(raw, idxs, W, H)
     aligned = []
@@ -434,6 +434,36 @@ def _offset_and_room(raw, p, phase, plate, n, ratio=None):
                          for f in aligned], 0)
         target = np.median(body, axis=0).astype(np.float32)
     return offset, room, target, aligned, idxs
+
+
+def _rect_offset(raw, p, phase, plate, n, rect, room, aligned, ratio=None,
+                 level_all=False):
+    """The one colour offset of a patch, measured on the static room pixels INSIDE
+    the patch. A Seedance take is not equally darker everywhere, so the offset of
+    the whole frame can leave a step of 2-3 levels at the patch border."""
+    inside = np.zeros_like(room)
+    inside[rect[1]:rect[3], rect[0]:rect[2]] = True
+    local = room & inside
+    if local.sum() < 4000:
+        raise RuntimeError(f"rect {rect}: only {int(local.sum())} static room pixels inside")
+    offset = _trial_offset(aligned, plate, local)
+    if level_all:
+        # every frame is held on the level of the plate (minus the codec shift)
+        acc = np.mean([(f + offset)[local].mean(axis=0, dtype=np.float64) for f in aligned], axis=0)
+        return offset, acc.astype(np.float32)
+    means = []
+    for _, fr in _decode_raw_selected(raw, list(range(EXPOSURE // 2, min(n, EXPOSURE))), W, H):
+        if p is None:
+            f = fr.astype(np.float32)
+        else:
+            f, valid = RS.warp_lanczos(fr, _warp_coords(p, W, H))
+            f = f.astype(np.float32)
+        if ratio is not None:
+            f = f * ratio
+        if p is not None:
+            f[~valid] = plate[~valid]
+        means.append((f + offset)[local].mean(axis=0, dtype=np.float64))
+    return offset, np.median(np.stack(means, 0), axis=0).astype(np.float32)
 
 
 def _bookend_weight(t, n):
@@ -503,7 +533,7 @@ def _first_aligned_phase(raw, p, phase, plate, ratio=None):
 
 def _encode(raw, p, phase, plate, n, out_path, rect=None, offset=None,
             room=None, target=None, canon_first=None, canon_last=None,
-            ratio=None, canon_ratio="same", stats=None):
+            ratio=None, canon_ratio="same", stats=None, level_all=False, crf=None):
     tmp = out_path + ".tmp.mp4"
     cw, ch = (rect[2] - rect[0], rect[3] - rect[1]) if rect else (W, H)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
@@ -511,7 +541,7 @@ def _encode(raw, p, phase, plate, n, out_path, rect=None, offset=None,
            "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{cw}x{ch}",
            "-r", str(FPS), "-i", "-",
            "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", str(CRF),
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf or CRF),
            "-g", "9999", "-sc_threshold", "0", "-pix_fmt", "yuv420p",
            "-x264-params", "chroma-qp-offset=-9:aq-mode=3",
            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
@@ -535,6 +565,9 @@ def _encode(raw, p, phase, plate, n, out_path, rect=None, offset=None,
         target = np.asarray(target, np.float32).reshape(3)
     def write(fr):
         proc.stdin.write(np.ascontiguousarray(np.clip(np.rint(fr), 0, 255).astype(np.uint8)).tobytes())
+    # a fixed fine pattern keeps parts of a level through the 8-bit rounding: without
+    # it a flat wall jumps by one colour step when the correction changes by 0.1
+    grain = (np.random.default_rng(7).random((ch, cw, 1), np.float32) - 0.5) if level_all else None
     t = 0
     for t, f, valid in _aligned_frames(raw, p, phase, plate, n, rect=rect,
                                        ratio=ratio):
@@ -549,11 +582,12 @@ def _encode(raw, p, phase, plate, n, out_path, rect=None, offset=None,
                 f = f * (1.0 - w) + tgt * w
         f = f + offset[None, None, :]
         if target is not None and room_crop is not None and room_crop.sum() >= 200:
-            ew = _exposure_weight(t, n)
+            # level_all: the room level is held in every frame, not only at the ends
+            ew = 1.0 if level_all else _exposure_weight(t, n)
             if ew > 0:
                 corr = np.clip(target - f[room_crop].mean(axis=0, dtype=np.float64), -12.0, 12.0)
                 f = f + (corr * ew)[None, None, :]
-        write(f)
+        write(f if grain is None else f + grain)
         if t + 1 >= n:
             break
     proc.stdin.close()
@@ -566,7 +600,9 @@ def _encode(raw, p, phase, plate, n, out_path, rect=None, offset=None,
 
 
 def _patch_gate(raw, p, phase, plate, n, rect, offset, room, target,
-                ratio=None, plate_path=None, loop=False, window_mask_path=None):
+                ratio=None, plate_path=None, loop=False, window_mask_path=None,
+                canon=None, level_all=False, crf=None, mask_samples=None,
+                limits=None):
     """Encode a patch candidate (and a raw trial) and check edge / near-blotch /
     wrap gates + the room gates. Both encoded files are decoded with bt709,
     the matrix they were encoded with."""
@@ -576,7 +612,8 @@ def _patch_gate(raw, p, phase, plate, n, rect, offset, room, target,
     tmp = os.path.join(work, f"_simple_trial_{tag}.mp4")
     tmp_raw = os.path.join(work, f"_simple_trial_raw_{tag}.mp4")
     _encode(raw, p, phase, plate, n, tmp, rect=rect, offset=offset,
-            room=room, target=target, ratio=ratio)
+            room=room, target=target, ratio=ratio, level_all=level_all,
+            canon_first=canon, canon_last=canon, crf=crf)
     _encode(raw, p, phase, plate, n, tmp_raw, rect=rect, offset=None,
             room=None, target=None, ratio=ratio)
     x0, y0, x1, y1 = rect
@@ -643,7 +680,8 @@ def _patch_gate(raw, p, phase, plate, n, rect, offset, room, target,
     if plate_path and not reasons:
         room_gate = RG.measure_clip(tmp, plate_path, rect=rect, loop=loop,
                                     window_mask_path=window_mask_path,
-                                    frame_count=len(frames))
+                                    frame_count=len(frames),
+                                    mask_samples=mask_samples, limits=limits)
         if not room_gate["ok"]:
             reasons.append("room: " + "; ".join(room_gate["reasons"]))
     return {"edge_signed": round(edge_signed, 3),
@@ -710,7 +748,8 @@ def build_take(job, out, work, pp=None, quiet=False):
     # offsets/room per phase
     base_ratio = _phase_ratio(pp, base_phase)
     offset_base, room, target_base, aligned_base, _ = _offset_and_room(
-        raw, p, base_phase, base_plate, n, ratio=base_ratio)
+        raw, p, base_phase, base_plate, n, ratio=base_ratio,
+        samples=int(job.get("maskSamples") or 12))
     # base plate grade shift for copied phases (day -> morning/evening)
     for phase in phases:
         if phase == "bedtime":
@@ -724,30 +763,48 @@ def build_take(job, out, work, pp=None, quiet=False):
             # same method as the full builder: raw * ratio(phase/day), then one
             # global per-channel offset measured against the phase plate
             offset, room_p, target, aligned_phase, _ = _offset_and_room(
-                raw, p, phase, plate, n, ratio=ratio)
+                raw, p, phase, plate, n, ratio=ratio,
+                samples=int(job.get("maskSamples") or 12))
         is_loop = bool(job.get("loop", False))
         canon_ratio = "same"
-        if is_loop:
+        if is_loop and not job.get("bookendAnchor"):
             # loops use the first aligned body frame as their own bookend
             # (same as the full v2.2.4 builder: no pose canon colour/local step)
             start_img = end_img = _first_aligned_phase(raw, p, phase, plate, ratio)
             canon_ratio = None
         else:
+            # transitions, and loops with "bookendAnchor": several takes of one pose and
+            # its birth clip then share exactly one picture at the joins
             start_img = _anchor_img(pp, job.get("start"))
             end_img = _anchor_img(pp, job.get("end"))
         mode = "fullframe"
         gate = None
         rect = None
         if not job.get("force_fullframe"):
-            rect = _motion_bbox(aligned_base, base_plate, n)
+            # "rect" in the job: the patch chosen by hand (stray flicker makes the
+            # automatic box too large); it gets its own colour offset
+            rect = [int(v) for v in job["rect"]] if job.get("rect") else \
+                _motion_bbox(aligned_base, base_plate, n)
+            if job.get("rect"):
+                offset, target = _rect_offset(raw, p, phase, plate, n, rect, room_p,
+                                              aligned_phase, ratio=ratio,
+                                              level_all=bool(job.get("levelEveryFrame")))
             if rect is not None:
                 gate = _patch_gate(raw, p, phase, plate, n, rect, offset, room_p,
                                    target, ratio=ratio,
                                    plate_path=_plate_rel(pp, phase),
                                    loop=is_loop,
-                                   window_mask_path=pp.get("windowMask"))
+                                   window_mask_path=pp.get("windowMask"),
+                                   canon=start_img if job.get("bookendAnchor") else None,
+                                   level_all=bool(job.get("levelEveryFrame")),
+                                   crf=job.get("crf"),
+                                   mask_samples=job.get("maskSamples"),
+                                   limits=job.get("gateLimits"))
                 if gate["ok"]:
                     mode = "patch"
+                elif job.get("rect"):
+                    raise RuntimeError(f"{take_id} {phase}: patch {rect} rejected: "
+                                       + "; ".join(gate["reasons"]))
                 else:
                     rect = None
         stem = _phase_file_stem(take_id, phase, base_phase)
@@ -760,13 +817,15 @@ def build_take(job, out, work, pp=None, quiet=False):
         _encode(raw, p, phase, plate, n, outp, rect=rect if mode == "patch" else None,
                 offset=offset, room=room_p, target=target,
                 canon_first=start_img, canon_last=end_img, ratio=ratio,
-                canon_ratio=canon_ratio, stats=enc_stats)
+                canon_ratio=canon_ratio, stats=enc_stats,
+                level_all=bool(job.get("levelEveryFrame")), crf=job.get("crf"))
         room_gate = RG.check_clip(
             outp, _plate_rel(pp, phase),
             rect=rect if mode == "patch" else None,
             loop=bool(job.get("loop", False)),
             window_mask_path=pp.get("windowMask"),
-            fail=True, label=f"{take_id} {phase}", frame_count=n)
+            fail=True, label=f"{take_id} {phase}", frame_count=n,
+            mask_samples=job.get("maskSamples"), limits=job.get("gateLimits"))
         qa = {"mode": mode, "hardJoin": not bool(job.get("loop", False)),
               "frames": n, "sec": round(time.time() - t0, 1),
               "registration": reg, "pipeline": "simple_profile",

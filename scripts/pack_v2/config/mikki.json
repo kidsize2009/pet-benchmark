@@ -232,7 +232,9 @@
       "day_sleep_side",
       "night_rest",
       "night_sleeping",
-      "night_sleep_side"
+      "night_sleep_side",
+      "night_lying",
+      "night_donut"
     ],
     "free_habits": [
       "yawn",

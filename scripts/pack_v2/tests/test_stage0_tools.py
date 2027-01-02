@@ -143,7 +143,7 @@ console.log(JSON.stringify({ total: Object.keys(s).length, bad }));
 """
         out = json.loads(node(js).stdout)
         self.assertEqual(out["bad"], [])
-        self.assertEqual(out["total"], 28)
+        self.assertEqual(out["total"], 29)
 
     def test_daisy_tail_uses_cat_and_no_mikki_nouns(self):
         js = r"""
@@ -211,7 +211,8 @@ for (const f of fs.readdirSync('prompts/motions').filter((x) => x.endsWith('.jso
   const j = JSON.parse(fs.readFileSync('prompts/motions/' + f, 'utf8'));
   if (!j.source_entries || !j.source_entries.length) continue;
   const e = JSON.parse(fs.readFileSync('prompts/library/mikki/' + j.source_entries[0] + '.json', 'utf8'));
-  const v = e.versions.slice().sort((a, b) => a.v - b.v).at(-1);
+  // a retake adds a version: the motion keeps the wording of the version it was taken from
+  const v = e.versions.find((x) => x.v === j.source_version) ?? e.versions.slice().sort((a, b) => a.v - b.v).at(-1);
   const sa = String(v.action || '');
   const ren = renderTemplate(j.action_template, m, { supportPlace: j.place });
   if (ren === sa) continue;

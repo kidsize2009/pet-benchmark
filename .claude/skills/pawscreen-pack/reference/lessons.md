@@ -101,6 +101,14 @@ Every line here cost money or a review round on Mikki (Nov-Dec 2026). Format: **
 - **A frame that cuts the animal has no source for the last 8 columns after de-zoom.** MK-S-61 had stripes at the right border -> `edge_stretch`. Better: the whole animal inside the picture.
 - **Transparent clips are looked at on white, black and the theme colours at 3x.** The first screen needed four releases: missing cushion stripe behind the tail, flicker of the first frames, orange crumb between ear and neck, purple-green rim, floor shadow by the paws (27 Dec).
 
+## Room and edges inside the clip (1 Jan 2027)
+- **Check the room and the outline, not only brightness and joins.** Seven new clips passed every number; on the phone Pavel saw the room bend around Mikki: a post on the skirting board, a cut plaid, other door planks, and everything jumping back in the last frames (S-67, S-68, S-69, S-59, S-64). Since then `scripts/qa/clip_review.py` shows the difference from the plate x5 and the outline at 3x, and every sheet is looked at.
+- **A check that looks for one fault does not find the next one.** The audit of 127 clips for a redrawn room called S-50b clean; its torn cut-out edge was seen by Pavel the next morning. Look at the 3x outline of every clip, not at small pictures.
+- **Behind the animal is the plate, not what the generator drew.** Animal and shadow stay from the clip, the rest is replaced ("clean room"). This replaces the old rule "no background lock" of 28 Nov for finished clips: that rule was about warped bridges, here the dog himself is not touched.
+- **A pasted animal stays torn for ever.** S-50, S-50b, S-60 and S-63 started from a cut-out dog pasted into the room, and Seedance copied the dotted edge into all 121 frames. Poses are born from a clip now.
+- **A cushion glued from two renders is seen at once** when its stripes do not meet (day_rest, day_window, night_rest: 29 files repaired).
+- **Ask of every phone recording: which clip, which frame, is it in the file?** Match the recording with the pack first; only then decide between file, join and app.
+
 ## App around the clips (27-29 Dec)
 - **The card picture is cut from the accepted take, and the caption is written after watching it.** 6 of 48 pictures came from other clips and 12 captions told something that does not happen (28 Dec). After any retake look at the row again (`scripts/qa/album_sheet.py`).
 - **The album preview plays the whole clip,** so its first and last seconds are seen too.

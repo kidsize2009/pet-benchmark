@@ -138,5 +138,10 @@
     "date": "2026-12-18",
     "text": "Static tripod shot. The background is one flat, even chroma-key green from edge to edge and it stays exactly the same in every frame: no room, no floor line, no horizon, no wall, no shadows or reflections on the background, no gradient, no vignette, no light changes. The blue-and-white striped cushion remains completely frozen, rigid, and locked in position. Nothing new appears: no people, no hands, no extra objects. The dog stays on the cushion the whole time. The dog begins in the exact pose of the first frame and returns to the exact pose of the final frame.",
     "reason": "Onboarding hero MK-O-03 lively tap reaction on green screen (start = end = G1); green_lock@1 plus the dog-on-cushion and first/final pose clauses."
+  },
+  "pose_birth@1": {
+    "date": "2026-12-31",
+    "text": "Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door, bowls and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. The dog stays inside the frame the whole time. Nothing new appears in the room. Smooth, natural, continuous motion at a natural real-time pace, no teleporting and no sudden snaps. The dog starts in exactly the first image pose.",
+    "reason": "A new pose is born from an accepted frame: Seedance gets only the first frame, the dog takes the pose himself, and the last still frame becomes the new anchor. No last-image sentence and no paws-on-the-cushion clause, so the dog may also walk to a place. Keeps the size, the character and the real shadow (Pavel, 31 Dec, clip review 0.1.37)."
   }
 }

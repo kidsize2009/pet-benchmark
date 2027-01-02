@@ -133,5 +133,10 @@
     "template": "Static tripod shot. The background is one flat, even chroma-key green from edge to edge and it stays exactly the same in every frame: no room, no floor line, no horizon, no wall, no shadows or reflections on the background, no gradient, no vignette, no light changes. The {stillObjects} remains completely frozen, rigid, and locked in position. Nothing new appears: no people, no hands, no extra objects. The {Animal} stays on the cushion the whole time. The {Animal} begins in the exact pose of the first frame and returns to the exact pose of the final frame.",
     "stillObjectsVariant": "cushionOnly",
     "supportPlace": "none"
+  },
+  "pose_birth@1": {
+    "template": "Static tripod shot. The {stillObjects} and room remain completely frozen, rigid, and locked in position. {window} The {Animal} stays inside the frame the whole time. Nothing new appears in the room. Smooth, natural, continuous motion at a natural real-time pace, no teleporting and no sudden snaps. The {Animal} starts in exactly the first image pose.",
+    "stillObjectsVariant": "withBowls",
+    "supportPlace": "run"
   }
 }

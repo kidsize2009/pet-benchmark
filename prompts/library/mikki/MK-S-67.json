@@ -1,0 +1,88 @@
+{
+  "id": "MK-S-67",
+  "animal": "mikki",
+  "type": "transition",
+  "anchor": "night_donut",
+  "start": "out/base-pack/b4/canon/night_rest.png",
+  "end": null,
+  "duration": 6,
+  "family": "curl_up_night",
+  "status": "годен",
+  "registry": null,
+  "place": "cushion",
+  "no_last_frame": true,
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-12-31",
+      "action": "The resting dog slowly lowers his head, turns a little on the spot, tucks in his paws and curls his long body into a ring on the striped cushion, with his nose resting next to his tail. His eyes close and he falls asleep. His head and his body keep their real size the whole time: he only bends, he does not shrink. For the last two seconds he lies still, curled up and asleep. His long floppy ears stay soft and hang down. He keeps the same spiked black collar with the plain blank round tag.",
+      "suffix_ids": [
+        "night@1",
+        "pose_birth@1"
+      ],
+      "full_prompt": "The resting dog slowly lowers his head, turns a little on the spot, tucks in his paws and curls his long body into a ring on the striped cushion, with his nose resting next to his tail. His eyes close and he falls asleep. His head and his body keep their real size the whole time: he only bends, he does not shrink. For the last two seconds he lies still, curled up and asleep. His long floppy ears stay soft and hang down. He keeps the same spiked black collar with the plain blank round tag. The room stays dark with the same night lighting; nothing gets brighter. Static tripod shot. The blue-and-white striped cushion, armchair, plaid blanket, rug, door, bowls and room remain completely frozen, rigid, and locked in position. The window view stays exactly the same. The dog stays inside the frame the whole time. Nothing new appears in the room. Smooth, natural, continuous motion at a natural real-time pace, no teleporting and no sudden snaps. The dog starts in exactly the first image pose.",
+      "why": "Retake of MK-S-37 (Pavel, 31 Dec: the dog changes size while curling up) and the birth of a new night_donut pose for MK-S-59. MK-S-37 had to end on the ready sleeping picture with a much more compact body, so Seedance squeezed the dog in about one second. No last frame here: he curls up himself."
+    }
+  ],
+  "takes": [
+    {
+      "v": 1,
+      "run": "out/retakes-0138/20261231T154543",
+      "file": "out/retakes-0138/raw/MK-S-67_a.mp4",
+      "prediction_id": "35r83gz4dhrmt0d2sk5vpa9h18",
+      "cost": 1.08,
+      "verdict": "годен",
+      "defects": [],
+      "start_input": "out/retakes-0138/20261231T154543/inputs/night_rest_night_1fcca17d_prepared.png",
+      "end_input": null,
+      "start_input_original": "out/base-pack/b4/canon/night_rest.png",
+      "end_input_original": null,
+      "input_prepare_json": [
+        "out/retakes-0138/20261231T154543/inputs/night_rest_night_1fcca17d_prepared.json"
+      ],
+      "note": "generated 2026-12-31T15:53:11.188Z; run=retakes-0138-t1; attempt=1; provider did not report cost; estimate used; inputs prepared: start out/base-pack/b4/canon/night_rest.png -> out/retakes-0138/20261231T154543/inputs/night_rest_night_1fcca17d_prepared.png (preshrink), no last frame",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-31T17:22:00.000Z",
+      "verdict_source": "chat, 31 Dec 2026: S-62 А, S-67 А, S-68 А, S-69 Б",
+      "verdict_comment": "А: встаёт, поворачивается и сворачивается; голова лежит на боку, ошейник закрыт ухом и шеей",
+      "label": "А",
+      "file_original": "out/retakes-0138/20261231T154543/MK-S-67.mp4"
+    },
+    {
+      "v": 1,
+      "run": "out/retakes-0138/20261231T155916",
+      "file": "out/retakes-0138/raw/MK-S-67_b.mp4",
+      "prediction_id": "11s1a4bgmdrmt0d2skbanvmkcc",
+      "cost": 1.08,
+      "verdict": "не берём",
+      "defects": [],
+      "start_input": "out/retakes-0138/20261231T155916/inputs/night_rest_night_1fcca17d_prepared.png",
+      "end_input": null,
+      "start_input_original": "out/base-pack/b4/canon/night_rest.png",
+      "end_input_original": null,
+      "input_prepare_json": [
+        "out/retakes-0138/20261231T155916/inputs/night_rest_night_1fcca17d_prepared.json"
+      ],
+      "note": "generated 2026-12-31T16:04:50.319Z; run=retakes-0138-t2; attempt=1; provider did not report cost; estimate used; inputs prepared: start out/base-pack/b4/canon/night_rest.png -> out/retakes-0138/20261231T155916/inputs/night_rest_night_1fcca17d_prepared.png (preshrink), no last frame",
+      "flags": {
+        "jerks": null,
+        "ramp": null,
+        "cushion": null,
+        "return_to_anchor": null
+      },
+      "verdict_reviewer": "Pavel",
+      "verdict_at": "2026-12-31T17:22:00.000Z",
+      "verdict_source": "chat, 31 Dec 2026: S-62 А, S-67 А, S-68 А, S-69 Б",
+      "verdict_comment": "выбран другой дубль",
+      "label": "Б",
+      "file_original": "out/retakes-0138/20261231T155916/MK-S-67.mp4"
+    }
+  ],
+  "description": "curls up into a ring for the night"
+}

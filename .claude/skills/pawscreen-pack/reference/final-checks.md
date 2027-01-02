@@ -7,6 +7,9 @@ All of these reached Pavel's phone with Mikki in December, after the pack had pa
 |---|---|---|---|---|
 | 1 | N | One picture per pose: the size does not jump where clips join | `python scripts/qa/check_pose_pictures.py <pack or base + plus> --out <sheet.jpg>` -> 0 ends on another picture | tool |
 | 2 | N | Outline of every settled pose at 3x (light line, steps, dark notch) | first and last frame of each anchor on the room plate | Claude, then Pavel |
+| 2a | N | Room behind the animal is the plate in every frame, nothing invented, nothing snaps back in the last frames | `python scripts/qa/clip_review.py <pack> [<plus>] --out <folder>`; top row of every sheet (`clip-review.md`) | Claude, then Pavel |
+| 2b | N | No torn cut-out edge anywhere around the animal, also in the middle of the clip; soft shadow; stripes of the cushion without a break | bottom row of the same sheets, at full size | Claude, then Pavel |
+| 2c | N | Joins with every clip that may play before and after, in every light | `join_out` in `review.csv`; look at everything above 17 | Claude |
 | 3 | N | Border of the picture: stripes where the raw frame cuts the animal | last 40 columns and rows of every clip that touches the border, at 3x | Claude |
 | 4 | N | Sun removed without scraps and dark patches | `python -m light_kit.check_sun ...` (`light-weather.md`) | Claude, then Pavel |
 | 5 | N | It is our character in every frame (not a realistic animal) | animal crop strip of every take; `check_takes.py` does NOT see this | Claude, then Pavel |

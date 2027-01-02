@@ -51,6 +51,7 @@ def mean3(a: np.ndarray) -> np.ndarray:
 class Kit:
     def __init__(self, kit_dir: Path | str = KIT_DIR):
         self.dir = Path(kit_dir)
+        self.clip_dirs = [CLIPS_DIR]           # --clips: the clips of the app instead of the lab's pack
         with open(self.dir / "light_kit.json", encoding="utf-8") as fh:
             self.meta = json.load(fh)
         self.w, self.h, self.fps = self.meta["canvas"]["width"], self.meta["canvas"]["height"], self.meta["canvas"]["fps"]
@@ -170,7 +171,11 @@ class Kit:
         raise KeyError(f"unknown day clip {clip}")
 
     def clip_path(self, base: str) -> Path:
-        return CLIPS_DIR / self.meta["clips"][base]["file"]
+        name = self.meta["clips"][base]["file"]
+        found = [d / name for d in self.clip_dirs if (d / name).is_file()]
+        if not found:
+            raise FileNotFoundError(f"{name} is in none of {[str(d) for d in self.clip_dirs]}")
+        return found[0]
 
     def decode_frames(self, base: str, indices: list[int] | None = None):
         """Yield (frame_index, composited RGB uint8 720x1280)."""
@@ -557,12 +562,15 @@ def main(argv=None):
     ap.add_argument("--flash", type=float, default=0.0, help="thunder flash 0..1")
     ap.add_argument("--out", required=True, help="output .png (frame) or .mp4 (whole clip)")
     ap.add_argument("--kit", default=str(KIT_DIR))
+    ap.add_argument("--clips", action="append", default=None, help="folder with the day clips (repeatable); default: the lab's pack")
     args = ap.parse_args(argv)
     if args.look is None and args.blend is None:
         ap.error("give --look or --blend")
     if args.look is not None and args.blend is not None:
         ap.error("give either --look or --blend")
     kit = Kit(args.kit)
+    if args.clips:
+        kit.clip_dirs = [Path(d) for d in args.clips]
     out = Path(args.out)
     if args.frame:
         if args.look is None:

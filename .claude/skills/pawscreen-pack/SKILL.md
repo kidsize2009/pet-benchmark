@@ -25,7 +25,7 @@ Pilot is always **5 clips** before any batch. Four decision gates for Pavel: **c
 | 6 | Batches | `node scripts/prompts/generate.mjs --animal <id> ... --cap <usd>` or `node scripts/providers/seedance_fallback.mjs --animal <id> --jobs <jobs.json> --cap <usd>`; `prepare_input.py` prepares every new start/end frame; QA per `reference/qa.md` | takes + frame strips + review page, batches <= 16 clips, `costs.csv` | Stop after every batch for verdicts; a defect repeating in 2 takes is a prompt problem -> show Pavel prompt+take+rewrite |
 | 7 | Pack v2 | `python scripts/pack_v2/build_pack.py --animal <id> --out build/pack_<id>` (or update mode `--update-from <accepted pack> --ids A,B,C`; simple profile for a new animal `scripts/pack_v2/simple_profile.py`); verdict gate, graph gate, media gate, split; automatic checks `python scripts/qa/check_takes.py --animal <id> --run <batch>` | raw-built pack (`manifest.json`, `bg_*.png`, `clips/`), QA.json, checks.json + sheets, blind A/B set + key outside | **G4: phone check** - Pavel's blind phone verdicts (decode key after) |
 | 7b | Light and weather | glass mask, window silhouettes, room without sun, sun tracks, weather views: `reference/light-weather.md`; then `python -m light_kit.check_sun` | light kit of this room, check sheets | Pavel looks at the worst frames of every clip; paid weather pictures need his budget |
-| 7c | Final checks | rows 1-6 of `reference/final-checks.md` | table done / found / fixed in the report | nothing goes to the app before all six rows are done |
+| 7c | Final checks | `reference/clip-review.md` on every clip, then rows 1-6 and 2a-2c of `reference/final-checks.md` | table done / found / fixed in the report | nothing goes to the app before all rows are done |
 | 8 | App import | separate session in `C:\MyProjects\petanimation-android` (its own `CLAUDE.md`) | imported pack module / delivery decision | phone test in the app |
 
 ## Read before you start a session
@@ -134,6 +134,7 @@ Recipe and checks: `reference/anchors.md`. Scripts: `scripts/anchors/anchor_tool
 - Batches of <= 16 clips, one take each, budget cap in the command (`--cap`), `costs.csv` in the batch folder.
 - Provider: Replicate primary with fal fallback after 15 min (`scripts/providers/seedance_fallback.mjs --animal <id>`); details in `reference/providers.md`. New runs prepare start/end frames with `prepare_input.py`; both original and prepared paths are logged; library entries keep the original anchor paths.
 - After each batch: drift gate, frame strips, first/last-frame check, your own look at every clip; review page; stop.
+- Before a take is shown to Pavel and again after every repair: the frame check of `reference/clip-review.md` (room against the plate, outline at 3x, cushion, shadow, joins).
 - A random defect (one-frame snap, extra limb) may get one automatic retake inside the batch budget. A defect that repeats in 2 takes is a prompt problem: show Pavel the prompt, the take, what broke (with numbers) and 1-2 rewritten prompts. Never mark an entry "не берём" yourself.
 
 ### Stage 7 - pack v2
@@ -144,6 +145,7 @@ Recipe and checks: `reference/anchors.md`. Scripts: `scripts/anchors/anchor_tool
 Made per room; `reference/light-weather.md`. The tools still carry Mikki's constants: moving them into the passport is the first task (no change in Mikki's kit).
 
 ### Stage 7c - final checks
+First `reference/clip-review.md` on every clip of the pack, then the table below.
 `reference/final-checks.md`: every error that Pavel found on the phone after Mikki's pack had passed its gates (26-29 Dec). Rows marked N are repeated for each new or repaired clip.
 
 ### Stage 8 - app import
@@ -169,6 +171,7 @@ Pavel only sees what you send him. Before you stop:
 - `reference/prompts.md` - Seedance prompt structure, tails/templates, rules, cat specifics, Seedream rules.
 - `reference/anchors.md` - pose anchors: generation, matting, scaling, seating, size and edge sheets, passport values.
 - `reference/qa.md` - what to check at each stage, frame-strip commands, review page, verdicts, blind phone check.
+- `reference/clip-review.md` - frame check of every finished clip: room, torn edges, cushion, shadow, joins; how each fault is repaired.
 - `reference/providers.md` - Replicate / fal parameters, costs, fallback, keys.
 - `reference/pack.md` - pack v2 (E4b from raw) format, gates, encoding, app hand-off.
 - `reference/light-weather.md` - light and weather of a new room: order, tools, checks.

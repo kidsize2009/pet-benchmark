@@ -1974,7 +1974,7 @@
       }
     },
     "night_donut": {
-      "file": "out/loops-20/anchors3/MK-S-59b_anchor.png",
+      "file": "out/retakes-0138/anchors/MK-S-59_from_S-67A.png",
       "pose": "curled",
       "phase": "night",
       "place": "cushion",
@@ -2048,7 +2048,7 @@
       }
     },
     "day_sun_spot": {
-      "file": "out/loops-20/anchors3d/MK-S-61_anchor.png",
+      "file": "out/retakes-0138/anchors/MK-S-61_from_S-68A.png",
       "pose": "side_lying",
       "phase": "day",
       "place": "floor",
@@ -2085,7 +2085,7 @@
       }
     },
     "day_guard_toy": {
-      "file": "out/loops-20/anchors3d/MK-S-62_anchor.png",
+      "file": "out/retakes-0138/anchors/MK-S-62_anchor_one_tail.png",
       "pose": "lying",
       "phase": "day",
       "place": "cushion",
@@ -2159,7 +2159,7 @@
       }
     },
     "day_door_lying": {
-      "file": "out/loops-20/anchors3f/MK-S-64a_c1_anchor.png",
+      "file": "out/retakes-0138/anchors/MK-S-64_from_S-69B.png",
       "pose": "lying",
       "phase": "day",
       "place": "door",

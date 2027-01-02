@@ -97,7 +97,7 @@ for (const job of jobs) {
   console.log("");
   console.log(`[${job.entry.id}] v${job.version.v} ${job.entry.type} ${job.duration}s est=$${job.estimate.toFixed(4)}`);
   console.log(`start: ${job.entry.start}`);
-  console.log(`end:   ${job.entry.end}`);
+  console.log(`end:   ${job.entry.no_last_frame ? "none (the last frame becomes the new pose)" : job.entry.end}`);
   console.log(`prompt: ${job.version.full_prompt}`);
 }
 
@@ -116,6 +116,10 @@ if (total > opts.cap) {
   process.exit(2);
 }
 for (const job of jobs) {
+  if (!job.entry.end && !job.entry.no_last_frame) {
+    console.error(`${job.entry.id}: end is missing; only an entry with no_last_frame: true may have no last frame`);
+    process.exit(2);
+  }
   for (const value of [job.entry.start, job.entry.end]) {
     if (value && !(await exists(resolveRepoPath(value)))) {
       console.error(`${job.entry.id}: file not found: ${value}`);
@@ -278,25 +282,27 @@ for (const job of jobs) {
   }
   const phase = phaseOf(job.entry);
   const startPrep = prepareFrame(job.entry.start, phase, runDir, job.entry.id, "start");
-  const endPrep = job.entry.start === job.entry.end
+  const noEnd = Boolean(job.entry.no_last_frame);
+  const sameFrame = !noEnd && job.entry.start === job.entry.end;
+  const endPrep = noEnd ? null : sameFrame
     ? startPrep
     : prepareFrame(job.entry.end, phase, runDir, job.entry.id, "end");
   console.log("");
   console.log(`[${job.entry.id}] uploading prepared start/end frames (animal ${animal}, phase ${phase})`);
   console.log(`[${job.entry.id}] start: original ${job.entry.start} -> prepared ${startPrep.prepared} (case ${startPrep.case}, measured scale ${startPrep.measured_scale ?? "n/a"})`);
-  console.log(`[${job.entry.id}] end:   original ${job.entry.end} -> prepared ${endPrep.prepared} (case ${endPrep.case}, measured scale ${endPrep.measured_scale ?? "n/a"})`);
+  console.log(noEnd ? `[${job.entry.id}] end:   none` : `[${job.entry.id}] end:   original ${job.entry.end} -> prepared ${endPrep.prepared} (case ${endPrep.case}, measured scale ${endPrep.measured_scale ?? "n/a"})`);
   const startBuffer = await (await import("node:fs/promises")).readFile(resolveRepoPath(startPrep.prepared));
-  const endBuffer = job.entry.start === job.entry.end
+  const endBuffer = noEnd ? null : sameFrame
     ? startBuffer
     : await (await import("node:fs/promises")).readFile(resolveRepoPath(endPrep.prepared));
   const imageUrl = await fal.storage.upload(new Blob([startBuffer], { type: "image/png" }));
-  const lastUrl = job.entry.start === job.entry.end
+  const lastUrl = noEnd ? null : sameFrame
     ? imageUrl
     : await fal.storage.upload(new Blob([endBuffer], { type: "image/png" }));
 
   const input = {
     image: imageUrl,
-    last_frame_image: lastUrl,
+    ...(noEnd ? {} : { last_frame_image: lastUrl }),
     prompt: job.version.full_prompt,
     duration: job.duration,
     resolution: "720p",
@@ -368,11 +374,11 @@ for (const job of jobs) {
     verdict: null,
     defects: [],
     start_input: startPrep.prepared,
-    end_input: endPrep.prepared,
+    end_input: endPrep?.prepared ?? null,
     start_input_original: job.entry.start,
-    end_input_original: job.entry.end,
-    input_prepare_json: [startPrep.json, endPrep.json].filter((value, index, list) => list.indexOf(value) === index),
-    note: `generated ${new Date().toISOString()}; run=${runTag}; attempt=${final.attempt}; ${final.actual == null ? "provider did not report cost; estimate used" : "provider-reported cost"}; inputs prepared: start ${job.entry.start} -> ${startPrep.prepared} (${startPrep.case}), end ${job.entry.end} -> ${endPrep.prepared} (${endPrep.case})`,
+    end_input_original: job.entry.end ?? null,
+    input_prepare_json: [startPrep.json, endPrep?.json].filter((value, index, list) => value && list.indexOf(value) === index),
+    note: `generated ${new Date().toISOString()}; run=${runTag}; attempt=${final.attempt}; ${final.actual == null ? "provider did not report cost; estimate used" : "provider-reported cost"}; inputs prepared: start ${job.entry.start} -> ${startPrep.prepared} (${startPrep.case}), ${noEnd ? "no last frame" : `end ${job.entry.end} -> ${endPrep.prepared} (${endPrep.case})`}`,
     flags: { jerks: null, ramp: null, cushion: null, return_to_anchor: null },
   });
   await writeEntryFile(job.file, job.entry);

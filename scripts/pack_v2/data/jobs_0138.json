@@ -1,0 +1,348 @@
+{
+ "takes": [
+  {
+   "take": "MK-S-59_v4a",
+   "raw": "out/retakes-0138/clean/MK-S-59_v4a.mp4",
+   "phases": [
+    "night"
+   ],
+   "base_phase": "night",
+   "family": "donut",
+   "poseStart": "night_donut",
+   "poseEnd": "night_donut",
+   "start": "out/retakes-0138/anchors/MK-S-59_clean.png",
+   "end": "out/retakes-0138/anchors/MK-S-59_clean.png",
+   "energy": "sleep",
+   "kind": "idle",
+   "loop": true,
+   "bookendAnchor": true,
+   "weight": 0.6,
+   "cooldownMin": 0,
+   "trigger": "none",
+   "rect": [
+    0,
+    786,
+    480,
+    1280
+   ],
+   "levelEveryFrame": true,
+   "maskSamples": 24,
+   "crf": 16,
+   "source_raw": "out/retakes-0138/raw/MK-S-59_v4a.mp4"
+  },
+  {
+   "take": "MK-S-59_v4b",
+   "raw": "out/retakes-0138/clean/MK-S-59_v4b.mp4",
+   "phases": [
+    "night"
+   ],
+   "base_phase": "night",
+   "family": "donut",
+   "poseStart": "night_donut",
+   "poseEnd": "night_donut",
+   "start": "out/retakes-0138/anchors/MK-S-59_clean.png",
+   "end": "out/retakes-0138/anchors/MK-S-59_clean.png",
+   "energy": "sleep",
+   "kind": "idle",
+   "loop": true,
+   "bookendAnchor": true,
+   "weight": 0.6,
+   "cooldownMin": 0,
+   "trigger": "none",
+   "rect": [
+    0,
+    786,
+    480,
+    1280
+   ],
+   "levelEveryFrame": true,
+   "maskSamples": 24,
+   "crf": 16,
+   "source_raw": "out/retakes-0138/raw/MK-S-59_v4b.mp4"
+  },
+  {
+   "take": "MK-S-61_v5a",
+   "raw": "out/retakes-0138/raw/MK-S-61_v5a.mp4",
+   "phases": [
+    "day",
+    "morning",
+    "evening",
+    "bedtime"
+   ],
+   "base_phase": "day",
+   "family": "sun_spot",
+   "poseStart": "day_sun_spot",
+   "poseEnd": "day_sun_spot",
+   "start": "out/retakes-0138/anchors/MK-S-61_from_S-68A.png",
+   "end": "out/retakes-0138/anchors/MK-S-61_from_S-68A.png",
+   "energy": "rest",
+   "hiddenOnly": true,
+   "kind": "idle",
+   "loop": true,
+   "bookendAnchor": true,
+   "weight": 0.6,
+   "cooldownMin": 0,
+   "trigger": "none",
+   "rect": [
+    300,
+    800,
+    720,
+    1280
+   ],
+   "levelEveryFrame": true,
+   "maskSamples": 60,
+   "crf": 16,
+   "gateLimits": {
+    "local_p99_max": 9.5
+   },
+   "gateNote": "his own soft shadow on the sunny rug, next to the paws, counts as a local difference"
+  },
+  {
+   "take": "MK-S-61_v5b",
+   "raw": "out/retakes-0138/raw/MK-S-61_v5b.mp4",
+   "phases": [
+    "day",
+    "morning",
+    "evening",
+    "bedtime"
+   ],
+   "base_phase": "day",
+   "family": "sun_spot",
+   "poseStart": "day_sun_spot",
+   "poseEnd": "day_sun_spot",
+   "start": "out/retakes-0138/anchors/MK-S-61_from_S-68A.png",
+   "end": "out/retakes-0138/anchors/MK-S-61_from_S-68A.png",
+   "energy": "rest",
+   "hiddenOnly": true,
+   "kind": "idle",
+   "loop": true,
+   "bookendAnchor": true,
+   "weight": 0.6,
+   "cooldownMin": 0,
+   "trigger": "none",
+   "rect": [
+    300,
+    800,
+    720,
+    1280
+   ],
+   "levelEveryFrame": true,
+   "maskSamples": 60,
+   "crf": 16,
+   "gateLimits": {
+    "local_p99_max": 9.5
+   },
+   "gateNote": "his own soft shadow on the sunny rug, next to the paws, counts as a local difference"
+  },
+  {
+   "take": "MK-S-64_v5a",
+   "raw": "out/retakes-0138/clean/MK-S-64_v5a.mp4",
+   "phases": [
+    "day",
+    "morning",
+    "evening",
+    "bedtime"
+   ],
+   "base_phase": "day",
+   "family": "door_lying",
+   "poseStart": "day_door_lying",
+   "poseEnd": "day_door_lying",
+   "start": "out/retakes-0138/anchors/MK-S-64_clean.png",
+   "end": "out/retakes-0138/anchors/MK-S-64_clean.png",
+   "energy": "rest",
+   "hiddenOnly": true,
+   "lookAtViewer": true,
+   "kind": "idle",
+   "loop": true,
+   "bookendAnchor": true,
+   "weight": 0.6,
+   "cooldownMin": 0,
+   "trigger": "none",
+   "rect": [
+    340,
+    760,
+    720,
+    1280
+   ],
+   "levelEveryFrame": true,
+   "maskSamples": 24,
+   "crf": 16,
+   "gateLimits": {
+    "local_p99_max": 9.5
+   },
+   "gateNote": "his own soft shadow on the sunny rug, next to the paws, counts as a local difference",
+   "source_raw": "out/retakes-0138/raw/MK-S-64_v5a.mp4"
+  },
+  {
+   "take": "MK-S-64_v5b",
+   "raw": "out/retakes-0138/clean/MK-S-64_v5b.mp4",
+   "phases": [
+    "day",
+    "morning",
+    "evening",
+    "bedtime"
+   ],
+   "base_phase": "day",
+   "family": "door_lying",
+   "poseStart": "day_door_lying",
+   "poseEnd": "day_door_lying",
+   "start": "out/retakes-0138/anchors/MK-S-64_clean.png",
+   "end": "out/retakes-0138/anchors/MK-S-64_clean.png",
+   "energy": "rest",
+   "hiddenOnly": true,
+   "lookAtViewer": true,
+   "kind": "idle",
+   "loop": true,
+   "bookendAnchor": true,
+   "weight": 0.6,
+   "cooldownMin": 0,
+   "trigger": "none",
+   "rect": [
+    340,
+    760,
+    720,
+    1280
+   ],
+   "levelEveryFrame": true,
+   "maskSamples": 24,
+   "crf": 16,
+   "gateLimits": {
+    "local_p99_max": 9.5
+   },
+   "gateNote": "his own soft shadow on the sunny rug, next to the paws, counts as a local difference",
+   "source_raw": "out/retakes-0138/raw/MK-S-64_v5b.mp4"
+  },
+  {
+   "take": "MK-S-62_v3a",
+   "raw": "out/retakes-0138/raw/MK-S-62_v3a.mp4",
+   "phases": [
+    "day",
+    "morning",
+    "evening",
+    "bedtime"
+   ],
+   "base_phase": "day",
+   "family": "toy_guard",
+   "poseStart": "day_guard_toy",
+   "poseEnd": "day_guard_toy",
+   "start": "out/retakes-0138/anchors/MK-S-62_anchor_one_tail.png",
+   "end": "out/retakes-0138/anchors/MK-S-62_anchor_one_tail.png",
+   "energy": "active",
+   "hiddenOnly": true,
+   "lookAtViewer": true,
+   "kind": "idle",
+   "loop": true,
+   "bookendAnchor": true,
+   "weight": 0.6,
+   "cooldownMin": 0,
+   "trigger": "none",
+   "rect": [
+    0,
+    800,
+    560,
+    1280
+   ],
+   "levelEveryFrame": true,
+   "maskSamples": 24,
+   "crf": 16
+  },
+  {
+   "take": "MK-S-67_a",
+   "raw": "out/retakes-0138/clean/MK-S-67_a.mp4",
+   "phases": [
+    "night"
+   ],
+   "base_phase": "night",
+   "family": "curl_up_night",
+   "poseStart": "night_rest",
+   "poseEnd": "night_donut",
+   "start": "out/retakes-0138/anchors/night_rest_straight.png",
+   "end": "out/retakes-0138/anchors/MK-S-59_clean.png",
+   "kind": "transition",
+   "loop": false,
+   "weight": 0.8,
+   "cooldownMin": 0,
+   "trigger": "none",
+   "lookAtViewer": false,
+   "rect": [
+    0,
+    786,
+    480,
+    1280
+   ],
+   "levelEveryFrame": true,
+   "maskSamples": 30,
+   "crf": 16,
+   "source_raw": "out/retakes-0138/raw/MK-S-67_a.mp4"
+  },
+  {
+   "take": "MK-S-68_a",
+   "raw": "out/retakes-0138/clean/MK-S-68_a.mp4",
+   "phases": [
+    "morning"
+   ],
+   "base_phase": "day",
+   "family": "sun_spot_enter",
+   "poseStart": "standing",
+   "poseEnd": "day_sun_spot",
+   "start": "out/base-pack/b1/bookend/canon/day_standing.png",
+   "end": "out/retakes-0138/anchors/MK-S-61_clean_morning.png",
+   "kind": "transition",
+   "loop": false,
+   "weight": 0.8,
+   "cooldownMin": 0,
+   "trigger": "none",
+   "lookAtViewer": false,
+   "rect": [
+    0,
+    760,
+    720,
+    1280
+   ],
+   "levelEveryFrame": true,
+   "maskSamples": 30,
+   "crf": 16,
+   "gateLimits": {
+    "local_p99_max": 9.5
+   },
+   "gateNote": "his own soft shadow on the sunny rug, next to the paws, counts as a local difference",
+   "source_raw": "out/retakes-0138/raw/MK-S-68_a.mp4"
+  },
+  {
+   "take": "MK-S-69_b",
+   "raw": "out/retakes-0138/clean/MK-S-69_b.mp4",
+   "phases": [
+    "day",
+    "morning",
+    "evening",
+    "bedtime"
+   ],
+   "base_phase": "day",
+   "family": "door_lie_down",
+   "poseStart": "day_door",
+   "poseEnd": "day_door_lying",
+   "start": "out/base-pack/b6/bookend/canon/day_door.png",
+   "end": "out/retakes-0138/anchors/MK-S-64_clean.png",
+   "kind": "transition",
+   "loop": false,
+   "weight": 0.8,
+   "cooldownMin": 0,
+   "trigger": "none",
+   "lookAtViewer": false,
+   "rect": [
+    340,
+    700,
+    720,
+    1280
+   ],
+   "levelEveryFrame": true,
+   "maskSamples": 30,
+   "crf": 16,
+   "gateLimits": {
+    "local_p99_max": 9.5
+   },
+   "gateNote": "his own soft shadow on the sunny rug, next to the paws, counts as a local difference",
+   "source_raw": "out/retakes-0138/raw/MK-S-69_b.mp4"
+  }
+ ]
+}
