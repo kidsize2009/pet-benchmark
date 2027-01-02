@@ -11,7 +11,15 @@ import numpy as np
 from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-PACK = REPO_ROOT / "out" / "exp" / "e4b_raw_v2" / "mikki_room_v2_2_4"
+
+
+def _accepted_pack() -> Path:
+    """The pack named in the passport: silhouettes and sun tracks must come from the clips that the app really plays."""
+    with open(REPO_ROOT / "animals" / "mikki" / "animal.json", encoding="utf-8") as fh:
+        return REPO_ROOT / (json.load(fh).get("acceptedPack") or "out/exp/e4b_raw_v2/mikki_room_v2_2_4")
+
+
+PACK = _accepted_pack()
 OLD_GRADE = REPO_ROOT / "out" / "packs" / "mikki_room_v2" / "grade"
 KIT_DIR = REPO_ROOT / "out" / "light_kit" / "mikki_v1"
 TEX_DIR = KIT_DIR / "textures"

@@ -2,9 +2,9 @@
 
 **Before a pack goes into the app, run `final-checks.md`: every error that was found on the phone after Mikki's pack was "ready".**
 
-**Finished clips (new, repaired, rebuilt) go through `clip-review.md`: room against the plate x5, whole outline at 3x, joins.**
+**Order for every take (steps a-g in `SKILL.md`): this page for the raw take -> `room-clean.md` -> `clip_gate.py` -> `clip-review.md` -> joins -> preview film -> Pavel. On the raw take only the ANIMAL is judged; the room behind it is always wrong somewhere and is not a reason to reject.**
 
-## How you look at a clip (every take, before the review page)
+## How you look at a raw take (before it is cleaned)
 Write helper scripts in `scripts/qa/` (or `build/` for one-offs), output into the batch folder. If the agent cannot view images, say so in the report and list the exact files (strips, crops, pairs) for a human or Claude in chat; never claim a visual check that was not done.
 1. **Animal crop strip:** frames 0, 30, 48, 60, 72, 90, last (121 frames at 24 fps for 5 s) cropped around the animal at 1:1, one row per take. Open it with Read. For two providers or two versions: one row each, same crop.
 2. **Seam frames:** frame 0 and the last frame at 2x around the animal outline (halo or edge defects show here and blink at every loop restart).
@@ -25,7 +25,7 @@ ffprobe -v error -show_streams -of json raw/<clip>.mp4               # size, fps
 - Size grows/shrinks inside the clip; the animal differs in size from the anchor.
 - Snaps, teleports, one-frame jerks, slow motion.
 - Extra or missing limbs, paws in the air off the support, tail/fur changes (fluffy/thin).
-- Furniture moves or deforms (cushion rotates, plaid moves), window view changes.
+- The cushion turns or the window view changes. (Plaid, armchair, door and floor behind the animal are repaired by `clean_take.py`: note them, do not reject for them.)
 - Night brighter than the night plate.
 - Seam: frame 0 / last frame differ from the anchor (halo, edge, pose).
 - People, hands, objects from off-screen.
@@ -37,9 +37,11 @@ ffprobe -v error -show_streams -of json raw/<clip>.mp4               # size, fps
 ## Defect checklist (anchors) - see `anchors.md` section 5.
 
 ## Review page (Pavel's verdicts)
+- **Pavel judges the cleaned clip in its chain** (`python scripts/qa/preview_chain.py <pack> --animal <id> --ids <ids> --slow --out <folder>`: neighbour > clip > loop in every light, joins at a quarter of the speed), not the raw take. A verdict on a raw take says nothing about what the phone will show.
+- Only clips with a green gate and looked-at sheets are shown. Say in one line per clip what you saw.
 - Build: `scripts/review/build_review.mjs` (per batch; loops-20 used `out/exp/_work/build_review_loops20.mjs`). Each entry: the clip at phone size, the seam looped, zooms, your hints (drift, notes).
 - Serve: `cd C:\MyProjects\petmotion\tools\pet-benchmark` then `node scripts/review/server.mjs <batch folder>` -> http://127.0.0.1:5178. If the port is busy, a server is already running: tell Pavel to open the URL and press Ctrl+F5.
-- Keys: 1 годен / 2 брак / 3 с оговоркой (+ comment). Saved to `<batch>/review/verdicts.json` (+ csv). Never write or edit `verdicts.json` yourself. Read it after Pavel says he is done, copy verdicts into the library takes, act on comments.
+- Keys: 1 годен / 2 брак / 3 с оговоркой (+ comment). Saved to `<batch>/review/verdicts.json` (+ csv). Never write or edit `verdicts.json` yourself. Read it after Pavel says he is done, copy verdicts into the library takes **the same day** (the build reads only the library), act on comments.
 - Mark obsolete or backup takes on the page with a hint (e.g. "backup: replaced by the clip from the re-sized anchor") instead of hiding them.
 
 ## Blind phone check (pack candidates)

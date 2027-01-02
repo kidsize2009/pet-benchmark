@@ -1,6 +1,6 @@
 # Pack v2 (E4b from raw)
 
-Reference build: `out/exp/e4b_raw_v2/mikki_room_v2/` (`manifest.json`, `APP_SPEC.md`, `QA.json`, `clips/`, `bg_*.png`). Builder: `scripts/pack_v2/` (`python scripts/pack_v2/build_pack.py --animal mikki --out build/pack_v2_repro`; config `scripts/pack_v2/config/mikki.json`, spec `scripts/pack_v2/data/APP_SPEC.md`, tests `python -m unittest discover -s scripts/pack_v2/tests`). Read `APP_SPEC.md` before changing anything - the app implements it exactly.
+Accepted pack of Mikki: `out/exp/e4b_raw_v2/mikki_room_v2_3_0/` (the clips of app 0.1.38 and the base / Mikki+ split in `split.json`; `md5.json` to compare with the app; `QA.json` is still the one of v2.2.4). Older folders next to it are history. Builder: `scripts/pack_v2/` (`python scripts/pack_v2/build_pack.py --animal mikki --out build/pack_v2_repro`; config `scripts/pack_v2/config/mikki.json`, spec `scripts/pack_v2/data/APP_SPEC.md`, tests `python -m unittest discover -s scripts/pack_v2/tests`). Read `APP_SPEC.md` before changing anything - the app implements it exactly.
 
 Zoom note: the one zoom rule is in the skill (after Seedance's 1.021 zoom the room must match the target pack plate; `scripts/anchors/prepare_input.py` prepares new inputs). The pack builder's calibrated per-take de-zoom + registration (0.979 + (7, 13) for Mikki) **stays as the final safety net** for raw takes and does not replace input preparation.
 
@@ -16,7 +16,7 @@ Resampling (24 Dec, v2.2.4): `scripts/pack_v2/resample.py` is the shared output 
 - Mikki v2: 273 enabled / 14 disabled entries, 194 patch / 79 fullframe, ~127 MiB.
 
 ## Build rules
-1. Inputs are the raw Seedance takes only (plus the plates). One step, no intermediate processed clips. Morning/evening versions come from the raw day takes in the same step.
+1. Inputs are the cleaned takes of `clean_take.py` (`room-clean.md`), made from the raw Seedance takes, plus the plates. Nothing else between raw and pack. The builder reads them from `"clean"` in the job (`jobs_clean.json`) or in the library take; they already stand on the plate of their light, so it does no registration, no phase ratio and no colour levelling on them, only the small shift of the encoder (1-2 levels). A take without cleaned files does not enter `--update-from`. Morning/evening versions come from the raw day takes in the same step.
 2. One colour correction per frame, global (whole frame or whole patch, including the animal). No local or spatial fields.
 3. **Verdict gate is an ALLOWLIST:** only takes with an accepted library verdict (`годен` / `с оговоркой`, or explicitly legacy-approved) may be enabled; any `брак` / `не берём` / rejected or missing verdict fails the build. Everything else is excluded and listed; keep pack `verdicts.json` in sync; cross-check csv in the build folder.
 4. **Graph gate:** every enabled clip has a continuation and a path back to the main idle; no dead ends, no islands. Disabling a clip re-runs the gate.
@@ -31,6 +31,12 @@ Sequences per phase (day, morning, evening, night, day with a surprise) and sing
 
 ## Before the hand-off
 Rows 1-6 of `final-checks.md`, and the light and weather kit of the room (`light-weather.md`). Every day clip of the pack must be in the kit.
+
+## One accepted pack, and it lives here
+On 1-2 Jan 2027 the repaired clips were copied straight into the app and the lab kept the old ones: the next `--update-from` would have brought every repaired fault back. So:
+- the accepted pack is ONE folder in the lab, named in `animals/<id>/animal.json -> acceptedPack` (Mikki: `mikki_room_v2_3_0`); the app gets a copy of it; `--update-from` refuses any other folder, and the light kit reads its clips from there;
+- a repair is done in the lab, put into a new folder with the next number, gate and ledger on that folder, then copied to the app;
+- before every `--update-from` compare the md5 of the app's clips with the accepted pack; a difference = stop.
 
 ## Hand-off to the app (stage 8, other repo)
 - `C:\MyProjects\petanimation-android\tools\import_pack_v2.py` copies the pack into the install-time asset pack module (`mikkicontent/` for Mikki) and validates it. A new animal needs its own pack id and delivery decision (another asset pack module, on-demand/fast-follow, or download) - Pavel decides; Play asset pack size limits apply.

@@ -511,6 +511,17 @@ def _prepare_canon(canon, ratio, plate_crop, room_crop, rect, label):
     return out, shift
 
 
+def _anchor_on_plate(img, base_plate, plate, ratio):
+    """Anchor for a cleaned take: the animal and its shadow from the anchor, the room is exactly the plate of the phase.
+    An anchor is the base plate plus the animal, so everything that differs from the base plate is the animal."""
+    if img is None:
+        return None
+    d = np.abs(img.astype(np.float32) - base_plate).max(axis=2)
+    m = Image.fromarray(np.clip(d * 8, 0, 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1.5))
+    m = np.clip((np.asarray(m, np.float32) - 24.0) / 56.0, 0.0, 1.0)[..., None]
+    return plate * (1.0 - m) + img * (ratio if ratio is not None else 1.0) * m
+
+
 def _first_aligned_phase(raw, p, phase, plate, ratio=None):
     """Complete phase-aligned first frame (raw frame 0 * ratio, valid filled)."""
     got = _decode_raw_selected(raw, [0], W, H)
@@ -733,7 +744,14 @@ def build_take(job, out, work, pp=None, quiet=False):
     if pp is None:
         pp = json.load(open(repo_path(f"animals/{job.get('animal', '')}/animal.json"),
                             encoding="utf8"))
-    raw = repo_path(job["raw"])
+    # "clean": {phase: file} written by scripts/room_clean/clean_take.py. Those files already stand on the plate of their phase
+    # (room behind the animal = plate), so they are read without registration and without a phase ratio.
+    cleaned = {k: repo_path(v) for k, v in (job.get("clean") or {}).items()}
+    for k, v in cleaned.items():
+        if not os.path.exists(v):
+            raise RuntimeError(f"{job['take']}: cleaned file for {k} not found {v}")
+    first_phase = job.get("base_phase") or (job.get("phases") or ["day"])[0]
+    raw = cleaned.get(first_phase) or repo_path(job["raw"])
     if not os.path.exists(raw):
         raise RuntimeError(f"{job['take']}: raw not found {raw}")
     take_id = job.get("take") or job.get("id") or os.path.splitext(os.path.basename(raw))[0]
@@ -743,10 +761,17 @@ def build_take(job, out, work, pp=None, quiet=False):
     base_plate = _plate(pp, base_phase)
     reg, p = _measure_registration(raw, base_plate, n)
     os.makedirs(os.path.join(out, "clips"), exist_ok=True)
-    built = {"take": take_id, "raw": raw, "frames": n, "registration": reg,
+    if cleaned:
+        # his own soft shadow on a sunny rug counts as a "local difference" in room_gate.py, which does not know where he is.
+        # The strict question about the room is asked by scripts/qa/clip_gate.py with his silhouette; here only gross errors stop.
+        job = {**job, "gateLimits": {**(job.get("gateLimits") or {}), "local_p99_max": max(16.0, (job.get("gateLimits") or {}).get("local_p99_max", 0))}}
+    if cleaned and reg["applied"] != "identity":
+        raise RuntimeError(f"{take_id}: the cleaned take does not lie on the plate: {reg}")
+    built = {"take": take_id, "raw": raw, "clean": bool(cleaned), "frames": n, "registration": reg,
              "phases": {}}
     # offsets/room per phase
-    base_ratio = _phase_ratio(pp, base_phase)
+    base_raw, base_p = raw, p
+    base_ratio = None if cleaned else _phase_ratio(pp, base_phase)
     offset_base, room, target_base, aligned_base, _ = _offset_and_room(
         raw, p, base_phase, base_plate, n, ratio=base_ratio,
         samples=int(job.get("maskSamples") or 12))
@@ -756,6 +781,11 @@ def build_take(job, out, work, pp=None, quiet=False):
             continue
         plate = _plate(pp, phase)
         ratio = _phase_ratio(pp, phase)
+        raw, p = base_raw, base_p
+        if cleaned:
+            if phase not in cleaned:
+                raise RuntimeError(f"{take_id}: no cleaned file for {phase}; run clean_take.py with this phase in the job")
+            raw, p, ratio = cleaned[phase], None, None
         if phase == base_phase:
             offset, room_p, target = offset_base, room, target_base
             aligned_phase = aligned_base
@@ -777,9 +807,15 @@ def build_take(job, out, work, pp=None, quiet=False):
             # its birth clip then share exactly one picture at the joins
             start_img = _anchor_img(pp, job.get("start"))
             end_img = _anchor_img(pp, job.get("end"))
+            if cleaned:
+                to_phase = _phase_ratio(pp, phase) if phase != base_phase else None
+                start_img = _anchor_on_plate(start_img, base_plate, plate, to_phase)
+                end_img = _anchor_on_plate(end_img, base_plate, plate, to_phase)
         mode = "fullframe"
         gate = None
         rect = None
+        if cleaned:
+            target = None                                       # the room is already the plate in every frame: only the codec shift is taken out
         if not job.get("force_fullframe"):
             # "rect" in the job: the patch chosen by hand (stray flicker makes the
             # automatic box too large); it gets its own colour offset
@@ -789,6 +825,8 @@ def build_take(job, out, work, pp=None, quiet=False):
                 offset, target = _rect_offset(raw, p, phase, plate, n, rect, room_p,
                                               aligned_phase, ratio=ratio,
                                               level_all=bool(job.get("levelEveryFrame")))
+            if cleaned:
+                target = None
             if rect is not None:
                 gate = _patch_gate(raw, p, phase, plate, n, rect, offset, room_p,
                                    target, ratio=ratio,
@@ -815,7 +853,7 @@ def build_take(job, out, work, pp=None, quiet=False):
                   f"scale={reg['scale']} n={n}", flush=True)
         enc_stats = {}
         _encode(raw, p, phase, plate, n, outp, rect=rect if mode == "patch" else None,
-                offset=offset, room=room_p, target=target,
+                offset=offset, room=None if cleaned else room_p, target=target,
                 canon_first=start_img, canon_last=end_img, ratio=ratio,
                 canon_ratio=canon_ratio, stats=enc_stats,
                 level_all=bool(job.get("levelEveryFrame")), crf=job.get("crf"))

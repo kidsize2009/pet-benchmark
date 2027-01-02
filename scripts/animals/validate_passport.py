@@ -117,6 +117,12 @@ def validate_passport(data, problems=None, check_files=True):
                 cp = place["contactPoint"]
                 if not (isinstance(cp, list) and len(cp) == 2 and all(isinstance(v, (int, float)) for v in cp)):
                     problems.append(f"places.{name}.contactPoint must be [x, y] or null")
+        clean = data.get("clean") or {}
+        if not (isinstance(clean.get("support"), list) and len(clean["support"]) == 4):
+            problems.append("clean.support [cx, cy, rx, ry] is required at stage 2+ (reference/room-clean.md)")
+        zones = clean.get("shadow") if isinstance(clean.get("shadow"), list) else None
+        if zones is None or any(len(z.get("polygon") or []) < 3 for z in zones):
+            problems.append("clean.shadow: a list of zones with a polygon of 3+ points is required at stage 2+")
         if not nouns.get("support") or not nouns.get("stillObjects") or not nouns.get("window"):
             problems.append("roomNouns requires support, stillObjects and window")
 

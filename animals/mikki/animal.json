@@ -36,6 +36,16 @@
     "emptyDay": "out/base-pack/b7/bookend/canon/day_empty.png",
     "emptyNight": null
   },
+  "acceptedPack": "out/exp/e4b_raw_v2/mikki_room_v2_3_0",
+  "clean": {
+    "support": [217, 1116, 161, 72],
+    "reach": 260,
+    "shadow": [
+      {"name": "rug and floor", "polygon": [[345, 1012], [720, 1002], [720, 1280], [58, 1280], [58, 1185], [345, 1185]], "sigma": 2},
+      {"name": "door, wall, boards", "polygon": [[424, 560], [720, 560], [720, 1008], [424, 1018]], "sigma": 6}
+    ],
+    "places": {}
+  },
   "cushion": {
     "center": [
       219,

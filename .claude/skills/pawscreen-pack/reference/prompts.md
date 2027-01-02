@@ -73,7 +73,7 @@ Mikki's tails name his room ("blue-and-white striped cushion, armchair, plaid bl
 - Cat motions that read well and are cheap: slow blink, kneading (paws on the cushion or plaid), grooming a paw, tail-tip flick, ear swivel, yawn, stretch, curling up, looking at something unseen. Cat supports: cushion, wide windowsill, shelf, floor.
 - Night: a dark coat on a dark plate - check readability at stage 3 (night anchor) before writing night prompts.
 - Resolution (Pavel's verdict, 24 Dec): SeedVR2 1080p looked best, 720p with sharper resampling + sharpening in the app second, the current pack third. Decision: 720p stays; rebuild with sharp resampling and add sharpening in the app; SeedVR2 for the whole pack is decided later, after a 5-clip test inside the wallpaper.
-- Pilot is always 5 clips: sitting loop (slow blink), night curled sleep loop, lying -> sitting transition, paw grooming 8 s episode, windowsill loop. See `prompts/motions/` for motion sources; where nothing fits it is marked `new motion`.
+- Pilot: the five hardest kinds of clip, see `clip-plan.md`. See `prompts/motions/` for motion sources; where nothing fits it is marked `new motion`.
 
 ## Seedream (anchors, room edits)
 - `fal-ai/bytedance/seedream/v4/edit`, $0.03 per image; references: the room plate (image 1) + the blank-tag character reference (image 2) + `character.md` text.

@@ -1,0 +1,125 @@
+{
+ "note": "Every case was seen on a phone or on a sheet and repaired. before/ must be RED. after/ must be green when it was made by clean_take.py; a hand-made repair of Mikki may keep up to 15 % of the fault (tails and soft shadows that its rough mask does not cover). Add a pair for every new kind of fault, never delete one.",
+ "cases": [
+  {
+   "file": "MK-V-12.mp4",
+   "mask": "MK-V-12_mask.npz",
+   "phase": "day",
+   "rect": [
+    0,
+    786,
+    480,
+    1280
+   ],
+   "place": null,
+   "fault": "the plaid hangs another way behind him",
+   "found": "Pavel, phone, 1 Jan 2027",
+   "after": "scripts/room_clean/clean_take.py"
+  },
+  {
+   "file": "MK-S-10.mp4",
+   "mask": "MK-S-10_mask.npz",
+   "phase": "day",
+   "rect": [
+    0,
+    440,
+    720,
+    1280
+   ],
+   "place": null,
+   "fault": "the plaid is draped another way while he sits down",
+   "found": "second run, 1 Jan 2027",
+   "after": "hand-made repair of 1-2 Jan 2027"
+  },
+  {
+   "file": "MK-H-02.mp4",
+   "mask": "MK-H-02_mask.npz",
+   "phase": "day",
+   "rect": [
+    0,
+    786,
+    720,
+    1280
+   ],
+   "place": null,
+   "fault": "the arm of the chair steps while he stretches",
+   "found": "second run, 1 Jan 2027",
+   "after": "hand-made repair of 1-2 Jan 2027"
+  },
+  {
+   "file": "MK-G-13.mp4",
+   "mask": "MK-G-13_mask.npz",
+   "phase": "day",
+   "rect": [
+    0,
+    786,
+    480,
+    1280
+   ],
+   "place": null,
+   "fault": "plaid and chair leg behind the lying dog",
+   "found": "second run, 1 Jan 2027",
+   "after": "hand-made repair of 1-2 Jan 2027"
+  },
+  {
+   "file": "MK-S-69_b.mp4",
+   "mask": "MK-S-69_b_mask.npz",
+   "phase": "day",
+   "rect": [
+    340,
+    700,
+    720,
+    1280
+   ],
+   "place": null,
+   "fault": "a dark mark at the chair leg vanishes in the last three frames; the number 29.2 stood in the table and nobody opened the clip",
+   "found": "Pavel, phone, 1 Jan 2027",
+   "after": "scripts/room_clean/clean_take.py"
+  },
+  {
+   "file": "MK-S-68_a__morning.mp4",
+   "mask": "MK-S-68_a_mask.npz",
+   "phase": "morning",
+   "rect": [
+    0,
+    760,
+    720,
+    1280
+   ],
+   "place": null,
+   "fault": "the patch of sun behind the cushion comes back late after he has left",
+   "found": "Pavel, phone, 1 Jan 2027",
+   "after": "hand-made repair of 1-2 Jan 2027"
+  },
+  {
+   "file": "MK-G-08.mp4",
+   "mask": "MK-G-08_mask.npz",
+   "phase": "day",
+   "rect": [
+    0,
+    440,
+    720,
+    1280
+   ],
+   "place": null,
+   "fault": "a patch of light crawls over the floor left of the cushion",
+   "found": "quiet room check, 2 Jan 2027",
+   "after": "scripts/room_clean/clean_take.py"
+  },
+  {
+   "file": "MK-S-67_a.mp4",
+   "mask": "MK-S-67_a_mask.npz",
+   "phase": "night",
+   "rect": [
+    0,
+    786,
+    480,
+    1280
+   ],
+   "place": null,
+   "fault": "the arm of the chair grows back at night when he curls up",
+   "found": "Pavel, phone, 1 Jan 2027",
+   "after": "scripts/room_clean/clean_take.py"
+  }
+ ]
+}

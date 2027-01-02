@@ -12,26 +12,26 @@ An anchor is a full 720x1280 frame: the exact room plate with the animal in one 
 **Main way (Pavel, 31 Dec 2026): one mother frame, every other pose is born from it.** Paste nothing.
 1. Make and approve ONE full frame: the animal standing (or sitting) on its cushion. This is the only still picture we draw.
 2. Birth clip: Seedance from an accepted frame, first frame only (`no_last_frame: true`, tail `pose_birth@1`, 5-8 s). The animal takes the pose itself: lies down, curls up, walks to the sun patch or the door and lies down there. Ask for two still seconds at the end. Size, face, paws and the shadow stay real; at a far place perspective makes it smaller by itself.
-3. Take one still frame from the end, register it to the room plate, keep only the zone with the animal and its shadow, the rest is the exact plate. This is the new anchor. Tool: `scripts/anchors/anchor_from_birth.py` (SIFT registration, one gain per channel, zone = animal + shadow, outside = exact plate, check sheet). Do not feed the raw Seedance frame back: its zoom (1.021) and colour would add up.
+3. Clean the birth clip (`room-clean.md`) and take `<take>_last.png`: the still animal and its shadow on the exact plate. This is the new anchor (since 2 Jan 2027; `scripts/anchors/anchor_from_birth.py` on the raw take kept pieces of the redrawn room in the zone around him and is only for a take that cannot be cleaned). Do not feed the raw Seedance frame back: its zoom (1.021) and colour would add up.
 4. The loop is a separate 5 s generation, first = last = the new anchor. A loop cannot be cut from the middle of a long clip: its first and last frames would differ.
 5. The birth clip is not waste: it is the transition into the pose and goes into the pack too.
 6. Never force a transition to end on a ready picture made separately: if its body is drawn smaller, Seedance squeezes the animal on the way (MK-S-37, about one second).
 7. Do not stack births deeper than two steps from the mother frame. Measure the size on every birth clip against its first frame; more than 5 % off (after perspective) = retake before any loop is made from it.
 8. A pose picture is looked at large before generation: count tails, paws and ears. MK-S-62 had two tails in the anchor and gave two rejected clips.
 
-Fallback only when a birth fails twice:
+If a birth fails twice: change the start pose or ask for the pose in two steps, show Pavel both takes, and let him decide. **A cut-out animal is not pasted into the room any more,** also not "only for this pose": S-50, S-50b, S-60, S-63 carried the torn edge through every frame, S-62 two tails. The next lines and sections 3 and 4 are kept for the old anchors of Mikki:
 - Seedream v4 edit on the real room plate + blank-tag reference + `character.md` (see `prompts.md`). 3-4 candidates.
 - New poses that cannot be generated well as stills (side sleep, rest): Seedance with only the first frame, then take the last frame (Mikki b4/b6 method). Never chain a Seedance frame into the next generation as a start frame.
 - Reject now: wrong pose, extra limbs, text on the tag, different character, the animal over/through furniture, paws in the air.
 
-## 3. Matte (cut the animal out)
+## 3. Matte (old anchors only)
 - Soft matte from the ORIGINAL generation with a matting model (BiRefNet `Matting` on fal, ~$0.002). Never erode a hard binary mask; never matte the composite.
 - Clamp alpha to the animal (+ its prop) silhouette dilated ~3 px - otherwise the source cushion/floor comes along (57, 63b).
 - Remove haze: alpha < 0.6 farther than ~3 px from the alpha > 0.9 core -> 0 (64a c1).
 - Keep a soft contact shadow (from the generation, low opacity) or none - never a flat grey ellipse.
 - Tools in `scripts/anchors/`: `matte_fal.mjs` (paid BiRefNet, always behind `--cap`), `rematte.py` (fill/dilate/clean helpers), `matte_color.py` (colour/alpha stats), `anchor_tools.py` (commands `matte`, `clean`, `scale`, `seat`, `composite`, `check`, `size-sheet`, `edges-sheet`), `anchor3d.py` (jobs from JSON, plates/contacts from the passport). Originals in `build/` stay untouched.
 
-## 4. Scale and place
+## 4. Scale and place (old anchors only; placement rules hold for births too)
 - Scale factor from the canon (same-scale sheet, Pavel's verdict), around the contact point (paws/belly bottom centre) from the passport place contact point. `scripts/qa/scale_anchor.mjs --animal <id>` takes its plates from the passport.
 - Resample premultiplied colour and alpha with Lanczos; composite `out = plate*(1-a) + fg*a` on the exact phase plate from the passport.
 - Seat it: belly/paws overlap the support (cushion top, floor, windowsill); no gap or light seam; no centre dip of the cushion visible under the body.

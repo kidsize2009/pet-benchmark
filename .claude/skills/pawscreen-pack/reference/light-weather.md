@@ -4,6 +4,8 @@ What the phone draws by itself: evening, dusk, lamp, night weather, clouds, rain
 
 **State of the tools (29 Dec 2026):** `scripts/light_kit/` works, but it is written for Mikki. Paths, the glass box, the rug box and the clip lists are constants (`common.py`: `PACK`, `KIT_DIR`, `GLASS_BOX`; `render.py`: `OFF_RUG_X`, `OFF_RUG_Y`, `FUR_RING`; `sun_tracks.py`: `BOX`; `glass_matte.py`: clip list). First task of this stage for a new animal: move them into `animals/<id>/animal.json` and prove that Mikki's kit is still built byte for byte.
 
+**One silhouette (2 Jan 2027).** The silhouette comes from `<take>_mask.npz` of the clean room step. `python scripts/room_clean/mask_tracks.py --animal <id> --masks <folder> ...` writes the sun track and the window silhouette from it, so steps 2 and 4 below are no longer cut out separately for new clips. Against Mikki's shipped tracks it disagrees in 0-0.9 % of the "surely" pixels; the window outline covers the same dog with an overlap of .94. If a silhouette is wrong in the weather, correct the mask and make clip, sun track and window silhouette again.
+
 ## Order
 1. **Glass mask** of the window, drawn as vectors along the frame (`glass_mask_v2.py`), and a clean frame without a hem of the old sky (`window_edge.py`).
 2. **Soft silhouettes at the window** (`glass_matte.py`) for EVERY day clip where the animal overlaps the glass. `scan_occlusion.py` finds them. Cats sit on the windowsill: expect far more of them than Mikki's 10.

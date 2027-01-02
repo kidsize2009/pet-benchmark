@@ -2,6 +2,18 @@
 
 Every line here cost money or a review round on Mikki (Nov-Dec 2026). Format: **rule** - what happened (date, clip id). Sources: wiki «14 Решения», «20 Конвейер пака», «21 Бриф — цвет и стыки», `prompts/rules.md`, reports in `C:\MyProjects\_reports`.
 
+## Not in circles (2 Jan 2027, from the whole history of Mikki)
+The story and the numbers are in `error-map.md`; these are the rules that came out of it.
+- **The room is cleaned right after the raw take,** before Pavel sees the clip and before pack, weather and album are made from it. On Mikki it was done last: 197 accepted files were repaired within two days and everything made from them again.
+- **Five clips go the whole way to the phone first, and they are the five hardest,** not the five easiest. Mikki's first pilot was easy and passed; every later fault was in a kind of clip the pilot did not contain.
+- **A fault is a class.** After a find: make the gate red on it, run the gate over all clips, repair all of them with one tool. Three clips repaired because Pavel named three clips meant a next evening with two more.
+- **One question per check, asked of every frame.** A check at three, five or twelve moments found what stood there and nothing between them.
+- **A checker is tested on known faults before it is believed** (`clip_gate.py --self-test`). Twice "all clips are checked" was written although the check could not see the fault.
+- **Repair from the raw take, once.** Steps that repaired the output of earlier steps (colour 28 Nov - 12 Dec) never ended.
+- **One silhouette per take.** Five silhouettes of one dog by five methods gave five sets of scraps.
+- **Two rounds of the same kind, then the method is changed,** not its settings.
+- **What Pavel sees on the phone is compared with the file first.** Twice the phone played the old clips.
+
 ## Process and review
 - **Pavel's verdict is the only acceptance.** Metrics and VLM sort; they never accept. A VLM (GPT-4o) passed a mosaic plaid (S-55/56), a wrong pose (S-50) and a dog floating over the armchair (64a, 3c) - 14 Dec.
 - **Look at every sheet and frame strip yourself before the gate.** A free agent with no image preview reported "0 fringe px" while a dark stair-step outline was visible on every anchor (3c, 14 Dec). Numbers that were not looked at are not a result.
@@ -44,6 +56,7 @@ Every line here cost money or a review round on Mikki (Nov-Dec 2026). Format: **
 - **Rule 26 - sniffing/breathing/panting/yawning adds `No visible breath, steam or mist in the air.`** (24 Dec, native 1080p take of MK-S-45 drew steam from the nose). Lint warns for NEW entries only (latest version date 2026-12-24 or later) whose action has sniff/breath/pant/yawn and lacks the sentence; old entries are not rewritten.
 
 ## Pose anchors and size
+*(Rules about matte, haze, scaling, seating and pasted pieces belong to the old way of pasting a cut-out animal. New poses are born from a clip (`anchors.md` 2) and never pasted; these lines stay only for old anchors.)*
 - **Same size everywhere.** The animal is the same size in every anchor and every clip, and does not grow or shrink inside a clip (Pavel, 14 Dec). Across poses judge with a same-scale sheet: anchor next to the size canon, identical crop windows, 1:1, no rescaling, cushion/door as the ruler. Cross-pose area numbers are hints only.
 - **Measure size on the HEAD: +/-5% per place** (after 15 Dec). Use the GroundedSAM `head` box (head width = max bbox side) against that place's own canon: cushion median 151 px, door 101 px, window 133 px, armchair 108 px; floor places use the perspective fit on contact Y. Body length and dog-mask area are pose-dependent hints only (loops-20 showed -44%..+31% area on valid poses) - never a cross-pose verdict. Head boxes must be checked for sanity on tilted/tucked poses (belly-up, donut, lowered head -> n/a, not a fail).
 - **In-clip drift gate: <= +/-7% visible-area change** vs frame 0 (every 6th frame). It is a hint: a pose change (uncurling) also moves the area; look at the strip before calling it a size problem.
@@ -70,11 +83,11 @@ Every line here cost money or a review round on Mikki (Nov-Dec 2026). Format: **
 - **One take per entry by default;** a provider rejection gets one retry.
 
 ## Processing, colour and the pack
-- **Everything is built from the raw Seedance takes in one step.** Never process already processed output. The colourfix chain created the blotch around Mikki; the raw clips had none (10 Dec).
+- **Everything is built from the raw Seedance takes in one step** (since 2 Jan 2027: raw take -> `clean_take.py` -> pack builder, nothing else between). Never process already processed output. The colourfix chain created the blotch around Mikki; the raw clips had none (10 Dec).
 - **One colour correction per frame, global.** A local/spatial colour field (sigma-72) brightened R-06's head by +20..58 and darkened the cushion (S-16c/17c). Full-frame clips get one global per-phase level offset; patch clips a 16-frame exposure ramp (13 Dec).
 - **Raw is always a variant in blind checks,** metrics are measured against raw too ("did we harm it?"), and a processing step stays only if it clearly helps against raw on Pavel's phone (10 Dec).
 - **Pack v2 = static room plate + video patch around the animal** (E4b from raw): "practically perfect" seams and colour in Pavel's blind checks, pack 128 MB instead of 259 (12-13 Dec).
-- **No RIFE bridges, no per-frame registration, no background lock, no trimming.** v3c bridges warped the room and changed the dog's size; Pavel rejected all 9 (28 Nov). Trimming H-09 to 2 s cut out the action (13 Dec).
+- **No RIFE bridges, no per-frame registration, no trimming.** ("No background lock" stood here too; since 1 Jan 2027 the room behind the animal IS replaced by the plate, by `clean_take.py`, without touching the animal.) v3c bridges warped the room and changed the dog's size; Pavel rejected all 9 (28 Nov). Trimming H-09 to 2 s cut out the action (13 Dec).
 - **Every clip needs a way on and a way back.** `avoidNext` flags created dead ends and an island (H-09, S-16b/17b). The graph gate (no dead ends, no islands, path back to the main idle) runs in every build (13 Dec).
 - **BT.709 tags must match the data.** BT.601 data under BT.709 tags gave a warm cast (8 Dec). The Android emulator decodes BT.601; judge colour on a real phone.
 - **Look at the loop seam on the phone.** A halo in the anchor shows on frames 0 and last and disappears mid-clip, so it blinks at every loop restart (60 v2, 14 Dec).
@@ -102,9 +115,10 @@ Every line here cost money or a review round on Mikki (Nov-Dec 2026). Format: **
 - **Transparent clips are looked at on white, black and the theme colours at 3x.** The first screen needed four releases: missing cushion stripe behind the tail, flicker of the first frames, orange crumb between ear and neck, purple-green rim, floor shadow by the paws (27 Dec).
 
 ## Room and edges inside the clip (1 Jan 2027)
+- **A frame edge has no source after the de-zoom.** The lowest 10-12 rows of some of Mikki's clips show the boards smeared downwards (V-12, V-13, E-01; seen 2 Jan 2027 while the gate was tested). Where the raw frame has no pixels the plate is used, never a stretched border; `clean_take.py` does it.
 - **Check the room and the outline, not only brightness and joins.** Seven new clips passed every number; on the phone Pavel saw the room bend around Mikki: a post on the skirting board, a cut plaid, other door planks, and everything jumping back in the last frames (S-67, S-68, S-69, S-59, S-64). Since then `scripts/qa/clip_review.py` shows the difference from the plate x5 and the outline at 3x, and every sheet is looked at.
 - **A check that looks for one fault does not find the next one.** The audit of 127 clips for a redrawn room called S-50b clean; its torn cut-out edge was seen by Pavel the next morning. Look at the 3x outline of every clip, not at small pictures.
-- **Behind the animal is the plate, not what the generator drew.** Animal and shadow stay from the clip, the rest is replaced ("clean room"). This replaces the old rule "no background lock" of 28 Nov for finished clips: that rule was about warped bridges, here the dog himself is not touched.
+- **Behind the animal is the plate, not what the generator drew.** Animal and shadow stay from the clip, the rest is replaced ("clean room"). This replaces the old rule "no background lock" of 28 Nov: that rule was about warped bridges, here the dog himself is not touched. It is the first step after the raw take, not a repair (`room-clean.md`).
 - **A pasted animal stays torn for ever.** S-50, S-50b, S-60 and S-63 started from a cut-out dog pasted into the room, and Seedance copied the dotted edge into all 121 frames. Poses are born from a clip now.
 - **A cushion glued from two renders is seen at once** when its stripes do not meet (day_rest, day_window, night_rest: 29 files repaired).
 - **Ask of every phone recording: which clip, which frame, is it in the file?** Match the recording with the pack first; only then decide between file, join and app.

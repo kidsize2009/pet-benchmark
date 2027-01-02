@@ -1,3 +1,11 @@
+# Clean room
+
+**Use `clean_take.py` (any animal, any take) and `mask_tracks.py`.** How, and the passport block `clean`: skill `pawscreen-pack`, `reference/room-clean.md`. Then `scripts/qa/clip_gate.py`.
+
+Everything else in this folder was written by hand on 1-2 Jan 2027 for single clips of Mikki. It stays as an example for a clip that the common tool cannot do; do not copy a script of this kind for a new clip without trying `clean_take.py` first and writing down why it failed.
+
+---
+
 # Clean room for finished clips (1 Jan 2027, app 0.1.38)
 
 Seedance redraws the room behind the dog: a post on the skirting board, a cut plaid, other door planks.

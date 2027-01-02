@@ -464,6 +464,14 @@ def run_update(args):
     if not ids:
         raise SystemExit("--ids is required in update mode")
     known_stems, unknown = resolve_ids(ids, ac_man)
+    allow = os.environ.get("PACK_V2_ALLOW_RAW")
+    passport = P.REPO_ROOT / "animals" / os.environ.get("PACK_V2_ANIMAL", "mikki") / "animal.json"
+    current = json.load(open(passport, encoding="utf8")).get("acceptedPack") if os.path.exists(passport) else None
+    if current and not allow and os.path.normcase(os.path.abspath(P.REPO_ROOT / current)) != os.path.normcase(accepted):
+        raise SystemExit(f"--update-from must be the accepted pack of the passport ({current}): an older pack brings repaired faults back")
+    if known_stems and ac_man.get("cleanRoom") and not allow:
+        raise SystemExit(f"{known_stems}: these clips were repaired after the raw build (clean room). Building them from raw again would "
+                         "bring the old room back. Clean the raw take (clean_take.py) and give it a new take id.")
     print(f"[update] accepted={accepted} out={out} ids={ids}", flush=True)
     print(f"[update] known stems: {known_stems}; new takes: {unknown}", flush=True)
 
@@ -554,9 +562,13 @@ def run_update(args):
                 specs.append({"id": eid, "phase": phase})
             base_phase = next((p for _, p in phases if p in ("day", "night", "morning")),
                               phases[0][1])
+            if not take.get("clean") and not os.environ.get("PACK_V2_ALLOW_RAW"):
+                raise RuntimeError(f"{raw_id}: the take has no cleaned files (field \"clean\" of the take: {{phase: file}}). "
+                                   "Run scripts/room_clean/clean_take.py first, see reference/room-clean.md")
             job = {
                 "take": raw_id,
                 "raw": take["file"],
+                "clean": take.get("clean"),
                 "phases": [p for _, p in phases if p != "bedtime"],
                 "base_phase": base_phase,
                 "entry": entry,

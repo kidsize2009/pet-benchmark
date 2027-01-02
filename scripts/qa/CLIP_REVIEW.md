@@ -2,6 +2,13 @@
 
 Run it on every finished clip (new, repaired or rebuilt) **before** it goes into the pack and again before the app. It exists because the older checks (brightness, size, one picture per pose) passed clips in which Pavel then saw distortions around Mikki on his phone. The first full run of this check led, together with Pavel's finds, to the repair of 72 files, and was declared complete too early: it looked at three to five moments per clip and waved small steps through. Pavel found the next faults on the phone the same day, and a second run with twelve moments per clip led to 110 more files. Numbers only sort; the sheets are looked at at full size, one by one. An agent that cannot see pictures makes the sheets, writes "not looked at" and lists the files.
 
+## 0. First the gate, then eyes (since 2 Jan 2027)
+```
+python scripts/qa/clip_gate.py --animal <id> --self-test
+python scripts/qa/clip_gate.py --animal <id> --masks <folder with *_mask.npz> --out build/gate/<batch> <pack folder> [<second half>]
+```
+The gate answers rows 0, 1, 2 and 2a of the table below for every frame: does the room equal the plate outside the animal? Red goes back to `room-clean.md`; nobody writes "the number is a bit high". Green means the room is right and **nothing else**: a hole in the animal, a torn edge, a second tail are green, because there the plate shows through. The sheets are for those.
+
 ## 1. Make the sheets
 ```
 cd C:\MyProjects\petmotion\tools\pet-benchmark
@@ -20,7 +27,7 @@ Two sheets per clip. `<id>.jpg`: on top the difference from the room plate x5 at
 | 3 | **No torn cut-out edge.** Light dots, dashes or stair-steps along the back, tail, ears, collar, paws; a dotted line between muzzle and toy | bottom row, all three pictures | S-50, S-50b, S-60, S-63 |
 | 4 | **The support is one object.** Stripes of the cushion run on without a break, also under the paws and at its lower half | bottom row | day_rest, day_window, night_rest |
 | 5 | **The shadow is soft.** No ellipse with a hard border under him, no shadow that flickers | bottom row, then the clip itself | S-50b |
-| 6 | **He is whole.** Two ears, one tail with its tip, four paws, the tag, the collar with its spikes in every frame; nothing fades in or out | bottom row; go through the clip frame by frame at the fast moments and through the last five frames | S-62 (two tails), S-60 (the tail melted away in the last 3 frames) |
+| 6 | **He is whole.** Two ears, one tail with its tip, four paws, the tag, the collar with its spikes in every frame; nothing fades in or out | bottom row; go through the clip frame by frame at the fast moments and through the last five frames | S-62 (two tails), S-60 (the tail melted away in the last 3 frames). First open the clips with `look=True` in `clean.csv`, at the frame `lost_at` |
 | 7 | **The joins hold.** First and last frame are the picture of the pose; compare with what may play before and after | `join_out` (Mikki: 9-17 in the resting poses, up to 26 in standing and sitting; look at the spot of everything higher), `check_pose_pictures.py` = 0 | S-68 -> S-61 in the morning |
 | 8 | **The size does not change** inside the clip and against the pose before it | `qa.md` point 4 | S-37, S-62 |
 | 8a | **He is whole in front of the glass in every weather.** Ragged chin, dots at the collar, a cut nose, a pale wedge between ear and collar come from the silhouette track, not from the clip: the clip itself is clean | render rain at dusk, snow and fog (`light_kit.render --clip ... --weather rain --look dusk --clips <app clips>`), zoom 2x on the head, every 4th frame | S-41, S-54, H-03 (found by Pavel); repaired with `scripts/room_clean/glass_outline.py` |
@@ -29,7 +36,7 @@ Two sheets per clip. `<id>.jpg`: on top the difference from the room plate x5 at
 A clip that the phone shows wrong although its sheet is clean is a fault of the app or of the join: compare a frame of the phone recording with the same frame of the file before repairing the file. First check that the phone has the new file at all: on 1 Jan 2027 it still played the old Mikki+ clips, because the check build had the same version number. The developer screen says "from this build" or "OLD Mikki+ clips" above the list.
 
 ## 3. Repair
-Never generate again before trying this; it costs nothing. Work from the raw take where it exists, otherwise from the pack file once (CRF 20), never twice.
+**Always first the common tool:** `scripts/room_clean/clean_take.py` from the raw take (`room-clean.md`); correct the silhouette, the zones or the model size there. The hand-made scripts in the table are the tools of 1-2 Jan; use one only when the common tool was tried and the reason is in the report. Never generate again for a room fault. Work from the raw take where it exists, otherwise from the pack file once (CRF 20), never twice.
 | Fault | Method | Tool |
 |---|---|---|
 | 1, 2 redrawn room | **clean room:** align the raw frames to the plate, track the animal (SAM 2.1), keep animal + shadow, everything else is the exact plate. The first ~20 frames dissolve from the old room so that the join with the clip before stays | `scripts/room_clean/` (`prep.py`, `sam.py`, `c67b.py`, `c68.py`, `c69.py`, `loops.py`) |

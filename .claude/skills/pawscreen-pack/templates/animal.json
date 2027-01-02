@@ -36,6 +36,25 @@
     "emptyDay": null,
     "emptyNight": null
   },
+  "acceptedPack": null,
+  "clean": {
+    "_help": "Fill at stage 2 with the room, see reference/room-clean.md. support = centre x, y and half axes of the thing that bends under the animal; shadow = only where the light of THIS room can throw one; places = other zones for the armchair, the window ...",
+    "support": null,
+    "reach": 260,
+    "shadow": [
+      {
+        "name": "<floor and rug>",
+        "polygon": [],
+        "sigma": 2
+      },
+      {
+        "name": "<wall, door>",
+        "polygon": [],
+        "sigma": 6
+      }
+    ],
+    "places": {}
+  },
   "cushion": {
     "center": null,
     "ellipse": null,

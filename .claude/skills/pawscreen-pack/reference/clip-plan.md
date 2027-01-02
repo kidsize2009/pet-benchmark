@@ -7,7 +7,7 @@ Each screen-on is one short visit: the state where the animal was -> 0-2 clips -
 - Every pose needs loops; new poses and places need only a loop at the place plus `hiddenOnly` entry.
 - Transitions are needed only between poses that are shown with the screen on.
 - Viewer looks mostly right after screen-on; long viewing gets calm clips and naps.
-- **Pilot is always 5 clips** before any batch: sitting slow-blink loop, curled night sleep loop, lying -> sitting transition, paw grooming 8 s episode, windowsill loop.
+- **Pilot is always the five HARDEST kinds of clip** and goes all the way to the phone (gate G3, `SKILL.md` step 5): a cushion loop with a fast tail or ear; a clip where the animal leaves the cushion and crosses the sun patch; a loop in front of the window; a night birth (lies down, curls up); the loop of that new pose. The old pilot (slow blink, sleep, lying -> sitting, grooming, windowsill) was easy and passed while every later fault was in the other kinds.
 - **Resolution (Pavel's verdict, 24 Dec):** SeedVR2 1080p looked best, 720p with sharper resampling + sharpening in the app second, the current pack third. Decision: **720p stays**; rebuild with sharp resampling (Lanczos) and add sharpening in the app. SeedVR2 for the whole pack is decided later, after a 5-clip test inside the wallpaper.
 
 ## Mikki as the template (what a full pack contained)
@@ -20,7 +20,7 @@ Each screen-on is one short visit: the state where the animal was -> 0-2 clips -
 - Supports: cushion, wide windowsill, shelf, floor/rug, armchair. Cats sit on the windowsill and shelf; check the room has them (stage 2).
 - General cat block (from the cat habit table, wiki «10 Привычки кошек»): yawn + stretch, grooming (paw, face), curled-up sleep, slow blink at the viewer, kneading, tail-tip flick, ear swivel, watching something unseen, meowing at the empty bowl, night zoomies (round trip, fast).
 - Daisy's card traits: "kneading the plaid before a nap", "stares at nothing like she sees a ghost", "the innocent face after knocking things off the table"; site card motion: slow blink, kneads the floor, tail curls.
-- Suggested pilot (stage 5, 5 clips): day sitting loop with slow blink; sleeping curled loop (night); lying -> sitting transition; grooming episode 8 s; windowsill loop.
+- Suggested pilot for Daisy (stage 5, about $6-8): 1 sitting loop, the fluffy tail sweeps the cushion; 2 steps down from the cushion, crosses the sun patch and sits on the rug (birth, 8 s); 3 loop on the windowsill, tail hanging over the edge; 4 night: lies down and curls up (birth, 8 s); 5 curled night sleep loop.
 - Suggested base pack (stage 4 proposal, Pavel decides): loops in every pose x day/night (~10), transitions between the 4 poses (~6), exit + enter (round trip), 6-8 viewer reactions (slow blink, head tilt, meow, paw reach, ...), 8-10 cat habits; then places and surprises.
 
 ## Budget guide
